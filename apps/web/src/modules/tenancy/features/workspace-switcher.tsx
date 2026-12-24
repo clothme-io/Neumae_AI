@@ -11,6 +11,8 @@ import {
   Plus,
   LogIn,
 } from 'lucide-react';
+import { productName } from '@neumae/brand';
+import { productHome } from '../domain/experience';
 import { Button, Dialog, DialogContent, DialogTrigger, Alert, buttonClass } from '@neumae/ui';
 import { usePreview } from './preview-context';
 import { accessibleWorkspaces, makeScope, roleLabels, resolveScope } from '../domain/workspace';
@@ -49,7 +51,13 @@ export function WorkspaceSwitcher({ onNavigate }: { onNavigate?: () => void }) {
           </span>
           <span className="picker-copy">
             <strong>{current?.workspace.name ?? 'Select workspace'}</strong>
-            <small>{current ? roleLabels[current.membership.role] : 'No workspace selected'}</small>
+            <small>
+              {current
+                ? productName(current.workspace.product) +
+                  ' · ' +
+                  roleLabels[current.membership.role]
+                : 'No workspace selected'}
+            </small>
           </span>
           <ChevronsUpDown size={15} />
         </button>
@@ -82,7 +90,7 @@ export function WorkspaceSwitcher({ onNavigate }: { onNavigate?: () => void }) {
                   }
                   setOpen(false);
                   onNavigate?.();
-                  router.push('/workspaces/' + workspace.id);
+                  router.push(productHome(workspace.product));
                 }}
               >
                 <span className="workspace-icon">
@@ -91,7 +99,7 @@ export function WorkspaceSwitcher({ onNavigate }: { onNavigate?: () => void }) {
                 <span className="picker-copy">
                   <strong>{workspace.name}</strong>
                   <small>
-                    {tenant.kind} · {roleLabels[membership.role]}
+                    {productName(workspace.product)} · {roleLabels[membership.role]}
                   </small>
                 </span>
                 {state.active?.workspaceId === workspace.id && <Check size={17} />}
@@ -99,6 +107,16 @@ export function WorkspaceSwitcher({ onNavigate }: { onNavigate?: () => void }) {
             );
           })}
         </div>
+        <Link
+          className={buttonClass('secondary')}
+          href="/labs"
+          onClick={() => {
+            setOpen(false);
+            onNavigate?.();
+          }}
+        >
+          Explore Labs
+        </Link>
         {error && <Alert tone="danger" title={error} announce />}
         <Link
           className={buttonClass('secondary')}

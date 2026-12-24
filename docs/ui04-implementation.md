@@ -7,16 +7,16 @@ The approved UI-04 plan is implemented as an in-memory Next.js preview. No infra
 | UI-04A | /sign-in, /sign-up, /verify-email, /forgot-password, /reset-password, /two-factor, /passkey, /recover, /sso, /session-expired, /accept-invitation; account profile/security/sessions |
 | UI-04B | /onboarding: role-intent selection, configuration, review, completion, back navigation                                                                                               |
 | UI-04C | /onboarding/[path]: all nine role-specific routes and views, with structured synthetic preferences                                                                                   |
-| UI-04D | /workspaces: directory, organization creation, invitation acceptance, active workspace selection; product-specific directory routes                                                  |
+| UI-04D | /workspaces: directory, organization creation, invitation acceptance, active workspace selection; product-specific dashboards                                                        |
 | UI-04E | /workspaces/[workspaceId] and settings, members, permissions, invitations; conditional presentation and read-only views                                                              |
 | UI-04F | Typed mock contracts, state transitions, domain tests, browser paths and accessibility smoke checks                                                                                  |
 
 ## Try the preview
 
-1. Visit /sign-up or /sign-in. Choose Alex Morgan (personal owner, organization owner, research member) or Jordan Lee (personal owner, institutional viewer). Use only the displayed synthetic credential. Verification code: 123456.
+1. Start at /. Create account with a fictional name and a new @example.test email, the sample password, and verification code 123456. Complete onboarding to enter the appropriate product. Or log in with Alex Morgan (personal owner, organization owner, research member) or Jordan Lee (personal owner, institutional viewer) for seeded scenarios.
 2. Use Add experience to start any onboarding path. Select fictional names/preferences.
-3. Open Northstar Studio as Alex to edit assignable roles and create or revoke draft invitations using @example.test addresses.
-4. Switch to Research Collective as Alex or Atlas Institute as Jordan to see read-only management controls.
+3. Switch to Northstar Studio as Alex, then use Current workspace to edit assignable roles and create or revoke draft invitations using @example.test addresses.
+4. Switch to Research Collective as Alex or Atlas Institute as Jordan and open Current workspace to see read-only management controls.
 5. Accept the synthetic invitation using RESEARCH-DEMO. No actual invitation email is sent.
 6. Sign out, refresh, or change identity to discard session changes. The public model registry still works.
 

@@ -4,8 +4,11 @@ async function signIn(page: Page, id: string) {
   await page.goto('/sign-in');
   await page.getByLabel('Demo identity').selectOption(id);
   await page.getByRole('button', { name: 'Enter demo workspace' }).click();
-  await expect(page.getByRole('heading', { name: 'Workspaces', exact: true })).toBeVisible();
-  await page.getByRole('link', { name: 'Research projects', exact: true }).click();
+  await page.waitForURL('**/labs');
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'Research projects', exact: true })
+    .click();
 }
 async function openProject(page: Page, name: string) {
   await page.getByRole('link', { name, exact: false }).first().click();

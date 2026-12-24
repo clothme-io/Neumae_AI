@@ -80,6 +80,21 @@ export function ContributorDashboard() {
         </div>
       </div>
       <PreviewNotice />
+      <div className="journey-card">
+        <Link
+          className={buttonClass()}
+          href={
+            profile.primary === 'data-contributor'
+              ? '/labs/datasets/opportunities'
+              : '/labs/research'
+          }
+        >
+          {profile.primary === 'data-contributor'
+            ? 'Find data contribution opportunities'
+            : 'Explore research projects'}{' '}
+          <ArrowUpRight size={16} />
+        </Link>
+      </div>
       <div className="contributor-grid four">
         {[
           { name: 'Accepted contributions', value: '0' },
@@ -135,7 +150,9 @@ export function ContributorDashboard() {
             {
               icon: Database,
               name: 'Datasets',
-              description: 'Dataset creation, rights review, and validation are planned.',
+              description:
+                'Create knowledge, contribute examples and independently review datasets.',
+              href: '/labs/datasets',
             },
             {
               icon: GitPullRequest,
@@ -161,7 +178,9 @@ export function ContributorDashboard() {
                 <Link className="text-link" href={o.href}>
                   {o.href === '/labs/research'
                     ? 'Explore research projects'
-                    : 'Explore model registry'}
+                    : o.href === '/labs/datasets'
+                      ? 'Explore datasets'
+                      : 'Explore model registry'}
                 </Link>
               ) : (
                 <span className="muted-copy">Not available in this release</span>

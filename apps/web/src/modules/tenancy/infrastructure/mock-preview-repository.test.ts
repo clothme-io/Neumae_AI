@@ -161,3 +161,44 @@ describe('in-memory tenant preview', () => {
       expect(view?.membership.role).toBe('member');
   });
 });
+
+describe('fresh demo account', () => {
+  it('requires verification, creates no workspace before onboarding and clears on sign-out', () => {
+    const start = repo.initial();
+    expect(repo.apply(start, { type: 'verify-registration', code: '123456' }).ok).toBe(false);
+    expect(
+      repo.apply(start, {
+        type: 'register',
+        id: 'new',
+        displayName: 'Jamie Example',
+        email: 'alex@example.test',
+      }).ok,
+    ).toBe(false);
+    const pending = apply(start, {
+      type: 'register',
+      id: 'new',
+      displayName: 'Jamie Example',
+      email: 'jamie@example.test',
+    });
+    expect(pending.identityId).toBeNull();
+    expect(pending.pendingIdentity?.id).toBe('new');
+    expect(repo.apply(pending, { type: 'verify-registration', code: '111111' }).ok).toBe(false);
+    const verified = apply(pending, { type: 'verify-registration', code: '123456' });
+    expect(verified.identityId).toBe('new');
+    expect(verified.pendingIdentity).toBeNull();
+    expect(accessibleWorkspaces(verified)).toHaveLength(0);
+    const done = apply(verified, {
+      type: 'complete-onboarding',
+      id: 'new-workspace',
+      draft: {
+        path: 'family',
+        workspaceName: 'Family demo',
+        focus: 'Learning',
+        preference: 'Independent profiles later',
+      },
+    });
+    expect(done.active?.workspaceId).toBe('new-workspace');
+    expect(done.interests[0]).toMatchObject({ workspaceId: 'new-workspace', path: 'family' });
+    expect(apply(done, { type: 'sign-out' }).identities.some((i) => i.id === 'new')).toBe(false);
+  });
+});

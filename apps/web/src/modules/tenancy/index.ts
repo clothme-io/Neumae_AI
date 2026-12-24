@@ -16,3 +16,4 @@ export { WorkspaceSwitcher } from './features/workspace-switcher';
 export { WorkspaceDirectory } from './features/directory';
 export { WorkspaceDetail } from './features/workspace-detail';
 export { workspaceSections, type WorkspaceSection } from './domain/workspace';
+export { activeExperience, accountHome, productHome } from './domain/experience';

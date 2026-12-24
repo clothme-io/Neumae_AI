@@ -2,14 +2,51 @@ import type { PreviewState } from '@neumae/contracts';
 export function initialPreview(identityId: string | null = 'alex'): PreviewState {
   const state: PreviewState = {
     identityId: null,
+    pendingIdentity: null,
     active: null,
     identities: [
-      { id: 'alex', displayName: 'Alex Morgan', email: 'alex@example.test', synthetic: true },
-      { id: 'jordan', displayName: 'Jordan Lee', email: 'jordan@example.test', synthetic: true },
-      { id: 'casey', displayName: 'Casey Chen', email: 'casey@example.test', synthetic: true },
-      { id: 'riley', displayName: 'Riley Park', email: 'riley@example.test', synthetic: true },
-      { id: 'taylor', displayName: 'Taylor Reed', email: 'taylor@example.test', synthetic: true },
-      { id: 'drew', displayName: 'Drew Kim', email: 'drew@example.test', synthetic: true },
+      {
+        id: 'alex',
+        defaultExperience: 'personal',
+        displayName: 'Alex Morgan',
+        email: 'alex@example.test',
+        synthetic: true,
+      },
+      {
+        id: 'jordan',
+        defaultExperience: 'data-contributor',
+        displayName: 'Jordan Lee',
+        email: 'jordan@example.test',
+        synthetic: true,
+      },
+      {
+        id: 'casey',
+        defaultExperience: 'engineer',
+        displayName: 'Casey Chen',
+        email: 'casey@example.test',
+        synthetic: true,
+      },
+      {
+        id: 'riley',
+        defaultExperience: 'researcher',
+        displayName: 'Riley Park',
+        email: 'riley@example.test',
+        synthetic: true,
+      },
+      {
+        id: 'taylor',
+        defaultExperience: 'researcher',
+        displayName: 'Taylor Reed',
+        email: 'taylor@example.test',
+        synthetic: true,
+      },
+      {
+        id: 'drew',
+        defaultExperience: 'engineer',
+        displayName: 'Drew Kim',
+        email: 'drew@example.test',
+        synthetic: true,
+      },
     ],
     tenants: [
       { id: 'personal-taylor', name: 'Taylor’s personal tenant', kind: 'personal' },

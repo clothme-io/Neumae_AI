@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowRight, ShieldCheck, KeyRound, Mail, Lock, Building2, UserRound } from 'lucide-react';
 import { brand } from '@neumae/brand';
 import { Alert, Button, Field, Select, TextField, buttonClass } from '@neumae/ui';
-import { usePreview } from '@/modules/tenancy';
+import { accountHome, usePreview } from '@/modules/tenancy';
 import { isDemoEmail, verifyDemoCode, type AuthFlow } from '../domain/auth-preview';
 const titles: Record<AuthFlow, { title: string; description: string }> = {
   'sign-in': {
@@ -14,7 +14,7 @@ const titles: Record<AuthFlow, { title: string; description: string }> = {
   },
   'sign-up': {
     title: 'Create your account',
-    description: 'Start with a demo identity, then personalize your experience.',
+    description: 'Create a fictional account, then personalize your experience.',
   },
   'verify-email': {
     title: 'Verify your email',
@@ -57,6 +57,8 @@ export function AuthView({ flow, continuation }: { flow: AuthFlow; continuation?
   const router = useRouter();
   const { state, dispatch } = usePreview();
   const [identity, setIdentity] = useState('alex');
+  const [displayName, setDisplayName] = useState('');
+  const [email, setEmail] = useState('');
   const [samplePassword, setSamplePassword] = useState('demo-password');
   const [value, setValue] = useState(flow === 'accept-invitation' ? 'RESEARCH-DEMO' : '');
   const [error, setError] = useState('');
@@ -73,12 +75,17 @@ export function AuthView({ flow, continuation }: { flow: AuthFlow; continuation?
         setError('Use only the sample password demo-password.');
         return;
       }
-      const result = dispatch({ type: 'sign-in', identityId: identity });
+      const result =
+        flow === 'sign-up'
+          ? dispatch({ type: 'register', id: crypto.randomUUID(), displayName, email })
+          : dispatch({ type: 'sign-in', identityId: identity });
       if (!result.ok) {
         setError(result.error);
         return;
       }
-      router.push(flow === 'sign-up' ? '/verify-email' : (continuation ?? '/workspaces'));
+      router.push(
+        flow === 'sign-up' ? '/verify-email' : (continuation ?? accountHome(result.state)),
+      );
       return;
     }
     if (codeFlow) {
@@ -86,7 +93,16 @@ export function AuthView({ flow, continuation }: { flow: AuthFlow; continuation?
         setError('Enter the sample code 123456.');
         return;
       }
-      router.push(flow === 'verify-email' ? '/onboarding' : '/workspaces');
+      if (flow === 'verify-email') {
+        const result = dispatch({ type: 'verify-registration', code: value });
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        router.push(accountHome(result.state));
+      } else {
+        router.push(accountHome(state));
+      }
       return;
     }
     if (emailFlow) {
@@ -180,28 +196,56 @@ export function AuthView({ flow, continuation }: { flow: AuthFlow; continuation?
           <form className="auth-form" onSubmit={submit} noValidate>
             {accountFlow && (
               <>
-                <Field id="demo-identity" label="Demo identity">
-                  <Select
-                    id="demo-identity"
-                    value={identity}
-                    onChange={(e) => setIdentity(e.target.value)}
-                  >
-                    {state.identities.map((i) => (
-                      <option key={i.id} value={i.id}>
-                        {i.displayName} · {i.email}
-                        {['casey', 'riley'].includes(i.id) ? ' · programme reviewer' : ''}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <TextField
-                  id="demo-email"
-                  label="Email address"
-                  type="email"
-                  readOnly
-                  value={state.identities.find((i) => i.id === identity)?.email ?? ''}
-                  hint="Fixed fictional email address."
-                />
+                {flow === 'sign-up' ? (
+                  <>
+                    <TextField
+                      id="fictional-name"
+                      label="Fictional full name"
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                      placeholder="Jamie Example"
+                      required
+                      maxLength={64}
+                    />
+                    <TextField
+                      id="fictional-email"
+                      label="Fictional email address"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="jamie@example.test"
+                      type="email"
+                      hint="Use a new @example.test address, not your actual email."
+                      required
+                    />
+                  </>
+                ) : (
+                  <>
+                    <Field id="demo-identity" label="Demo identity">
+                      <Select
+                        id="demo-identity"
+                        value={identity}
+                        onChange={(e) => setIdentity(e.target.value)}
+                      >
+                        {state.identities
+                          .filter((i) => i.defaultExperience)
+                          .map((i) => (
+                            <option key={i.id} value={i.id}>
+                              {i.displayName} · {i.email}
+                              {['casey', 'riley'].includes(i.id) ? ' · programme reviewer' : ''}
+                            </option>
+                          ))}
+                      </Select>
+                    </Field>
+                    <TextField
+                      id="demo-email"
+                      label="Email address"
+                      type="email"
+                      readOnly
+                      value={state.identities.find((i) => i.id === identity)?.email ?? ''}
+                      hint="Fixed fictional email address."
+                    />
+                  </>
+                )}
                 <TextField
                   id="demo-password"
                   label="Sample password"
@@ -229,6 +273,14 @@ export function AuthView({ flow, continuation }: { flow: AuthFlow; continuation?
                   demonstrate future methods.
                 </p>
               </>
+            )}
+            {flow === 'verify-email' && state.pendingIdentity && (
+              <p className="muted-copy">Verifying {state.pendingIdentity.email}</p>
+            )}
+            {flow === 'verify-email' && !state.pendingIdentity && (
+              <Alert tone="warning" title="No pending demo account">
+                <Link href="/sign-up">Create an account first</Link>.
+              </Alert>
             )}
             {codeFlow && (
               <TextField
@@ -282,7 +334,11 @@ export function AuthView({ flow, continuation }: { flow: AuthFlow; continuation?
             )}
             {error && accountFlow && <Alert tone="danger" title={error} announce />}
             {notice && <Alert tone="success" title={notice} announce />}
-            <Button type="submit" size="lg">
+            <Button
+              type="submit"
+              size="lg"
+              disabled={flow === 'verify-email' && !state.pendingIdentity}
+            >
               {accountFlow
                 ? flow === 'sign-up'
                   ? 'Continue to verification'

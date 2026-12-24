@@ -1,4 +1,4 @@
-import { WorkspaceDirectory } from '@/modules/tenancy';
+import { CloudHome } from '@/modules/cloud';
 export default function Page() {
-  return <WorkspaceDirectory product="cloud" />;
+  return <CloudHome />;
 }
