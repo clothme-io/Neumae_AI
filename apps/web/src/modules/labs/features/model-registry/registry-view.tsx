@@ -48,6 +48,9 @@ export function RegistryView({
         </div>
         <div className="release-heading-actions">
           <Badge tone="info">Preview data</Badge>
+          <Link href="/contribute" className={buttonClass('secondary')}>
+            Contribute
+          </Link>
           <Link href="/labs/playground" className={buttonClass()}>
             <Play size={16} /> Open playground
           </Link>

@@ -53,3 +53,16 @@ Validated in the development workspace on 24 December 2026.
 - No new dependencies. Canonical engineering standard unchanged.
 
 All records and benchmark chart samples are fictional. No trained model, actual evaluation scores, artifacts, model license, inference, token metering, billing or real release/approval has been implemented. Temperature and output token budget are configuration previews only. Custom prompts receive a fixed demonstration; available sample prompts produce fixed scripts. Multimodal and archived examples cannot run. The full contributor application workflow is pending UI-06. Accessibility smoke checks do not constitute WCAG certification. No local Mac verification. Vitest retains the non-blocking Vite config-loader migration warning.
+
+# UI-06 validation
+
+Validated in the development workspace on 24 December 2026.
+
+- Architecture dependency check: passed (113 TypeScript source files).
+- ESLint, strict TypeScript, Prettier and Next.js production build: passed (42 generated pages plus dynamic routes).
+- Vitest: 72 tests passed, including six new contributor programme workflow tests. Covers all three disciplines, data-only and multi-track applications, duplicate and invitation validation, scoped applicant/profile projections, review assignment, recusal, independent admission, information response, withdrawal, appeal and invitation permissions.
+- Playwright: 28 tests passed (20 existing regression checks and 8 UI-06 browser checks) using the separately installed Chromium browser in the development workspace. Covers public programme, sign-in continuation, data-only and multi-track applications, validation, withdrawal, applicant information/appeal scenarios, reviewer filters and decisions, invitation drafts, role-specific dashboards, profile visibility preferences, and mobile overflow. Automated axe checks cover the programme, application, admitted dashboard and review queue in both light and dark themes.
+- Visual review: public programme in light and mobile dark themes, dark application and contributor dashboard, light review console. No page-level JavaScript errors in the visual run; no page-level horizontal mobile overflow.
+- Resolved a Next.js server-only/client import boundary, safe sign-in continuation for contribution tracks, browser test locator ambiguity, and accessible link-name mismatch. No new dependencies.
+
+All applicants, reviewers, grants, decisions, evidence and profiles are synthetic. Application state is local to one demo session, and identity changes or refresh reset it. Independent actor workflows were validated against a common mock snapshot in unit tests, and seeded separate role scenarios in browsers; no production cross-user communication, evidence file upload, persistent storage, live invitations, admission, authorization, compute, compensation or public profile publishing exists. Review authority, operational criteria, actual eligibility and rollout remain pending. Accessibility checks are targeted smoke tests, not a WCAG compliance certificate. The project has not been verified on the founder's Mac. The existing Vite config-loader migration warning is non-blocking.

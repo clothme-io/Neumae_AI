@@ -4,6 +4,7 @@ import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
 import './globals.css';
 import { WorkspacePreviewProvider } from '@/modules/tenancy';
+import { ContributorPreviewProvider } from '@/modules/labs';
 export const metadata: Metadata = {
   title: { default: brand.name, template: `%s · ${brand.name}` },
   description: 'Frontend development preview for the Neumae ecosystem.',
@@ -21,7 +22,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
       </head>
       <body>
-        <WorkspacePreviewProvider>{children}</WorkspacePreviewProvider>
+        <WorkspacePreviewProvider>
+          <ContributorPreviewProvider>{children}</ContributorPreviewProvider>
+        </WorkspacePreviewProvider>
       </body>
     </html>
   );

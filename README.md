@@ -1,4 +1,4 @@
-# Neumae frontend — UI-05 public model registry, release and playground
+# Neumae frontend — UI-06 founding contributor programme
 
 A pnpm/Turborepo Next.js workspace. The root engineering standard and AGENTS.md are the instructions for contributors and coding agents.
 
@@ -11,7 +11,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open http://localhost:3000. The development default is a Labs model registry with fictional data and searchable capabilities. Model records have version-specific cards, licensing, evaluation evidence and release-readiness views. Visit /labs/playground for scripted text/code examples (no inference); see docs/ui05-implementation.md. Open /sign-in to choose a fictional identity, /onboarding after signing in, or /workspaces to manage demo workspaces. Read docs/ui04-implementation.md for exact demo steps. Visit /components for the interactive design system workshop: Foundations, Inputs & Actions, Feedback & States, and Data & Overlays. Theme selection persists on this device. There is no production authentication, tenancy, inference, model release or infrastructure provisioning. Demo session and workspace changes are in memory only and reset on refresh, sign-out or identity change.
+Open http://localhost:3000. The development default is a Labs model registry with fictional data and searchable capabilities. Model records have version-specific cards, licensing, evaluation evidence and release-readiness views. Visit /labs/playground for scripted text/code examples (no inference); see docs/ui05-implementation.md. Open /sign-in to choose a fictional identity, /onboarding after signing in, or /workspaces to manage demo workspaces. Read docs/ui04-implementation.md for exact demo steps. Visit /components for the interactive design system workshop: Foundations, Inputs & Actions, Feedback & States, and Data & Overlays. Visit /contribute to explore the programme, /contribute/apply to submit a fictional application, and /labs/contributors to see your status and admitted contributor dashboard. Casey and Riley have explicit demo programme review grants; Jordan, Casey and Riley demonstrate data, engineering and research contributor profiles. Taylor and Drew demonstrate information requests and appeals. See docs/ui06-implementation.md. Theme selection persists on this device. There is no production authentication, tenancy, inference, model release or infrastructure provisioning. Demo session and workspace changes are in memory only and reset on refresh, sign-out or identity change.
 
 ## Quality checks
 
@@ -36,6 +36,6 @@ For an already installed system Chromium, pass `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/
 
 ## Next increment
 
-UI-06: founding contributor applications and review. Integrate Rust only after UI/API contract review.
+UI-07: research workspaces and collaboration. Integrate Rust only after UI/API contract review.
 
 The symbol is the supplied raster artwork, not a reinterpreted monogram. The revised wordmark is a raster reference, not a final vector master. The UI uses CSS theme treatment; Geist Sans and Mono are the provisional interface fonts, and polished vector assets remain pending. No external AI or cloud service is contacted.

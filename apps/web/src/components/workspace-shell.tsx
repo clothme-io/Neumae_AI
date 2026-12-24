@@ -17,11 +17,16 @@ import {
   Code2,
   UserRound,
   Play,
+  ClipboardList,
+  UsersRound,
+  ShieldCheck,
+  UserRoundCheck,
 } from 'lucide-react';
 import { brand, productName } from '@neumae/brand';
 import { ThemeControl } from './theme-control';
 import { BrandLockup } from './brand-lockup';
 import { usePreview, WorkspaceSwitcher, resolveScope } from '@/modules/tenancy';
+import { useContributor } from '@/modules/labs/client';
 const products = [
   { product: 'personal', Icon: MessageCircle },
   { product: 'labs', Icon: FlaskConical },
@@ -33,22 +38,31 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const { state } = usePreview();
+  const { reviewer, profile } = useContributor();
   const selected = resolveScope(state, state.active);
   const person = state.identities.find((i) => i.id === state.identityId);
   const currentProduct = products.find((p) => pathname === '/' + p.product);
   const currentLabel = pathname.startsWith('/components')
     ? 'Design system'
-    : pathname.startsWith('/labs/playground')
-      ? 'Model playground'
-      : pathname.startsWith('/labs/models')
-        ? 'Model registry'
-        : pathname.startsWith('/account')
-          ? 'Account settings'
-          : currentProduct
-            ? productName(currentProduct.product)
-            : pathname.startsWith('/workspaces/')
-              ? 'Workspace details'
-              : 'Workspaces';
+    : pathname.startsWith('/labs/review')
+      ? 'Contributor review'
+      : pathname.startsWith('/labs/contributors/application')
+        ? 'My application'
+        : pathname.startsWith('/labs/contributors/profile')
+          ? 'Contributor profile'
+          : pathname.startsWith('/labs/contributors')
+            ? 'Contributor dashboard'
+            : pathname.startsWith('/labs/playground')
+              ? 'Model playground'
+              : pathname.startsWith('/labs/models')
+                ? 'Model registry'
+                : pathname.startsWith('/account')
+                  ? 'Account settings'
+                  : currentProduct
+                    ? productName(currentProduct.product)
+                    : pathname.startsWith('/workspaces/')
+                      ? 'Workspace details'
+                      : 'Workspaces';
   const currentNav = [
     { href: '/workspaces', label: 'All workspaces', Icon: Layers },
     ...(selected
@@ -59,6 +73,17 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
     { href: '/labs/models', label: 'Model registry', Icon: Box },
     { href: '/labs/playground', label: 'Model playground', Icon: Play },
     { href: '/components', label: 'Design system', Icon: PanelsTopLeft },
+  ];
+  const contributorNav = [
+    { href: '/contribute', label: 'Contribute', Icon: UsersRound },
+    { href: '/labs/contributors/application', label: 'My application', Icon: ClipboardList },
+    { href: '/labs/contributors', label: 'Contributor dashboard', Icon: FlaskConical },
+    ...(profile
+      ? [{ href: '/labs/contributors/profile', label: 'Contributor profile', Icon: UserRoundCheck }]
+      : []),
+    ...(reviewer
+      ? [{ href: '/labs/review/contributors', label: 'Contributor review', Icon: ShieldCheck }]
+      : []),
   ];
   const productNav = products.map(({ product, Icon }) => ({
     href: '/' + product,
@@ -104,6 +129,8 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
           {renderNav(productNav)}
           <p className="nav-section-label">Public & development</p>
           {renderNav(publicNav)}
+          <p className="nav-section-label">Labs community</p>
+          {renderNav(contributorNav)}
           <p className="nav-section-label">Account</p>
           {renderNav([
             {
