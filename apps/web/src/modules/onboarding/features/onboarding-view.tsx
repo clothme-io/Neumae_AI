@@ -90,8 +90,12 @@ export function OnboardingView({ initialPath }: { initialPath?: OnboardingPath }
         </p>
         {['researcher', 'engineer', 'data-contributor'].includes(wizard.draft.path) && (
           <Alert title="Contributor interest recorded locally">
-            The Founding Contributor application and review are part of UI-06. No membership level
-            has been granted.
+            Continue to the Founding Contributor application. Creating a workspace does not grant
+            programme membership.
+            <Link className="text-link" href={'/contribute/apply?track=' + wizard.draft.path}>
+              {' '}
+              Start contributor application
+            </Link>
           </Alert>
         )}
         <Link className={buttonClass('primary', 'lg')} href={'/workspaces/' + wizard.workspaceId}>

@@ -21,3 +21,5 @@ export type RegistryFilter = Readonly<{
 
 export * from './workspace-preview';
 export * from './model-release';
+
+export * from './contributor-preview';

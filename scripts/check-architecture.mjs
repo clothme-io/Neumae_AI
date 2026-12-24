@@ -57,7 +57,7 @@ function inspectImport(from, specifier) {
   if (targetIsModule) {
     if (
       (!isModule || domain !== targetRelative[0]) &&
-      targetRelative.slice(1).join('/') !== 'index.ts'
+      !['index.ts', 'client.ts'].includes(targetRelative.slice(1).join('/'))
     )
       errors.push(`${from}: import public module entry point instead of ${specifier}`);
     if (isModule && domain === targetRelative[0]) {

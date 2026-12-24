@@ -2,7 +2,11 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import type { PreviewCommand, PreviewResult, PreviewState } from '@neumae/contracts';
 import { executePreview, type PreviewRepository } from '../application/preview-repository';
-type ContextValue = { state: PreviewState; dispatch: (command: PreviewCommand) => PreviewResult };
+type ContextValue = {
+  state: PreviewState;
+  sessionRevision: number;
+  dispatch: (command: PreviewCommand) => PreviewResult;
+};
 const Context = createContext<ContextValue | null>(null);
 export function PreviewProvider({
   repository,
@@ -12,12 +16,19 @@ export function PreviewProvider({
   children: ReactNode;
 }) {
   const [state, setState] = useState(() => repository.initial());
+  const [sessionRevision, setSessionRevision] = useState(0);
   function dispatch(command: PreviewCommand) {
     const result = executePreview(repository, state, command);
-    if (result.ok) setState(result.state);
+    if (result.ok) {
+      setState(result.state);
+      if (command.type === 'sign-in' || command.type === 'sign-out')
+        setSessionRevision((value) => value + 1);
+    }
     return result;
   }
-  return <Context.Provider value={{ state, dispatch }}>{children}</Context.Provider>;
+  return (
+    <Context.Provider value={{ state, dispatch, sessionRevision }}>{children}</Context.Provider>
+  );
 }
 export function usePreview() {
   const value = useContext(Context);

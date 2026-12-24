@@ -53,7 +53,7 @@ const titles: Record<AuthFlow, { title: string; description: string }> = {
     description: 'Return to the sign-in screen to start another local preview.',
   },
 };
-export function AuthView({ flow }: { flow: AuthFlow }) {
+export function AuthView({ flow, continuation }: { flow: AuthFlow; continuation?: string }) {
   const router = useRouter();
   const { state, dispatch } = usePreview();
   const [identity, setIdentity] = useState('alex');
@@ -78,7 +78,7 @@ export function AuthView({ flow }: { flow: AuthFlow }) {
         setError(result.error);
         return;
       }
-      router.push(flow === 'sign-up' ? '/verify-email' : '/workspaces');
+      router.push(flow === 'sign-up' ? '/verify-email' : (continuation ?? '/workspaces'));
       return;
     }
     if (codeFlow) {
@@ -186,13 +186,12 @@ export function AuthView({ flow }: { flow: AuthFlow }) {
                     value={identity}
                     onChange={(e) => setIdentity(e.target.value)}
                   >
-                    {state.identities
-                      .filter((i) => i.id !== 'casey')
-                      .map((i) => (
-                        <option key={i.id} value={i.id}>
-                          {i.displayName} · {i.email}
-                        </option>
-                      ))}
+                    {state.identities.map((i) => (
+                      <option key={i.id} value={i.id}>
+                        {i.displayName} · {i.email}
+                        {['casey', 'riley'].includes(i.id) ? ' · programme reviewer' : ''}
+                      </option>
+                    ))}
                   </Select>
                 </Field>
                 <TextField

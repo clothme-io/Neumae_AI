@@ -1,7 +1,7 @@
 export const brand = {
   name: 'Neumae',
   wordmark: 'neumae',
-  previewVersion: '0.4.0',
+  previewVersion: '0.5.0',
   products: {
     labs: 'Labs',
     cloud: 'Cloud',
