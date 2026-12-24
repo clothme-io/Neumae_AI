@@ -1,6 +1,5 @@
 'use client';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
 import { buttonClass } from '@neumae/ui';
 import { accountHome, usePreview } from '@/modules/tenancy';
 
@@ -9,7 +8,7 @@ export function LandingActions({ hero = false }: { hero?: boolean }) {
   if (state.identityId)
     return (
       <Link href={accountHome(state)} className={buttonClass('primary', hero ? 'lg' : 'md')}>
-        Continue to account <ArrowRight size={16} />
+        Continue to account
       </Link>
     );
   return (
@@ -20,13 +19,8 @@ export function LandingActions({ hero = false }: { hero?: boolean }) {
         </Link>
       )}
       <Link className={buttonClass('primary', hero ? 'lg' : 'md')} href="/sign-up">
-        Create account {hero && <ArrowRight size={16} />}
+        Create account
       </Link>
-      {hero && (
-        <Link className={buttonClass('secondary', 'lg')} href="/sign-in">
-          Log in
-        </Link>
-      )}
     </div>
   );
 }

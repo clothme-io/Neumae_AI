@@ -1,8 +1,9 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, ShieldCheck, KeyRound, Mail, Lock, Building2, UserRound } from 'lucide-react';
+import { ArrowRight, KeyRound, Lock, Building2, UserRound } from 'lucide-react';
 import { brand } from '@neumae/brand';
 import { Alert, Button, Field, Select, TextField, buttonClass } from '@neumae/ui';
 import { accountHome, usePreview } from '@/modules/tenancy';
@@ -148,7 +149,13 @@ export function AuthView({ flow, continuation }: { flow: AuthFlow; continuation?
       <div className="auth-intro">
         <div className="auth-intro-inner">
           <div className="auth-lock">
-            <ShieldCheck size={30} />
+            <Image
+              src={brand.assets.symbol}
+              width={72}
+              height={72}
+              className="brand-symbol"
+              alt=""
+            />
           </div>
           <h2>
             One identity.
@@ -179,7 +186,7 @@ export function AuthView({ flow, continuation }: { flow: AuthFlow; continuation?
           <p>{content.description}</p>
         </div>
         <Alert title="Local preview" tone="info">
-          No credentials, messages, passkeys or authentication requests are submitted.
+          Use fictional details only. No real credentials or verification emails are submitted.
         </Alert>
         {flow === 'passkey' || flow === 'session-expired' ? (
           <div className="auth-form">
@@ -257,21 +264,6 @@ export function AuthView({ flow, continuation }: { flow: AuthFlow; continuation?
                   hint="Use only demo-password. Do not enter real credentials."
                   required
                 />
-                <div className="auth-methods">
-                  <span>
-                    <Mail size={15} /> Email/password
-                  </span>
-                  <span>
-                    <KeyRound size={15} /> Passkey
-                  </span>
-                  <span>
-                    <Building2 size={15} /> Enterprise SSO
-                  </span>
-                </div>
-                <p className="muted-copy">
-                  This form accepts only sample credentials. The configuration screens below
-                  demonstrate future methods.
-                </p>
               </>
             )}
             {flow === 'verify-email' && state.pendingIdentity && (
@@ -355,11 +347,13 @@ export function AuthView({ flow, continuation }: { flow: AuthFlow; continuation?
             <Link href={flow === 'sign-in' ? '/sign-up' : '/sign-in'}>
               {flow === 'sign-in' ? 'Create an account' : 'Already have an account? Sign in'}
             </Link>
-            <Link href="/forgot-password">Forgot password?</Link>
-            <Link href="/passkey">Passkey</Link>
-            <Link href="/sso">Organization SSO</Link>
-            <Link href="/two-factor">Two-step verification</Link>
-            <Link href="/recover">Account recovery</Link>
+            <div className="auth-secondary-links">
+              <Link href="/forgot-password">Forgot password?</Link>
+              <Link href="/passkey">Passkey</Link>
+              <Link href="/sso">Organization SSO</Link>
+              <Link href="/two-factor">Two-step verification</Link>
+              <Link href="/recover">Account recovery</Link>
+            </div>
           </div>
         ) : (
           flow !== 'session-expired' &&
