@@ -34,6 +34,12 @@ const icons = {
   academic: GraduationCap,
 };
 const stepLabels = ['Choose experience', 'Configure workspace', 'Review'];
+const groups: readonly { title: string; paths: readonly OnboardingPath[] }[] = [
+  { title: 'Individuals and families', paths: ['personal', 'family'] },
+  { title: 'Research and contributions', paths: ['researcher', 'engineer', 'data-contributor'] },
+  { title: 'Developers and teams', paths: ['developer', 'team'] },
+  { title: 'Institutions', paths: ['enterprise', 'academic'] },
+];
 export function OnboardingView({ initialPath }: { initialPath?: OnboardingPath }) {
   const router = useRouter();
   const initial: WizardState = initialPath
@@ -91,7 +97,13 @@ export function OnboardingView({ initialPath }: { initialPath?: OnboardingPath }
       </div>
     );
   return (
-    <div className={wizard.step === 'choose' ? 'onboard-wide' : 'onboard-narrow'}>
+    <div
+      className={
+        wizard.step === 'choose'
+          ? 'onboard-wide entry-onboarding'
+          : 'onboard-narrow entry-onboarding'
+      }
+    >
       <ol className="onboard-steps" aria-label="Onboarding progress">
         {stepLabels.map((label, i) => (
           <li
@@ -108,40 +120,56 @@ export function OnboardingView({ initialPath }: { initialPath?: OnboardingPath }
         <>
           <div className="onboard-heading">
             <h1>How will you use {brand.name}?</h1>
-            <p>Choose where you’d like to begin. You can add other experiences later.</p>
+            <p>
+              Choose your starting point. You can add more experiences to the same account later.
+            </p>
           </div>
-          <fieldset className="path-grid">
+          <fieldset className="path-grid path-groups">
             <legend className="sr-only">Choose your first experience</legend>
-            {onboardingPaths.map((path) => {
-              const item = paths[path],
-                Icon = icons[path];
-              return (
-                <label
-                  className={'path-card ' + (draft?.path === path ? 'path-selected' : '')}
-                  key={path}
-                >
-                  <input
-                    type="radio"
-                    name="onboarding-path"
-                    value={path}
-                    checked={draft?.path === path}
-                    onChange={() => send({ type: 'select', path })}
-                  />
-                  <div className="path-icon">
-                    <Icon size={22} />
-                  </div>
-                  <strong>{item.title}</strong>
-                  <p>{item.description}</p>
-                </label>
-              );
-            })}
+            {groups.map((group) => (
+              <div className="path-group" key={group.title}>
+                <h2>{group.title}</h2>
+                <div className="path-group-options">
+                  {onboardingPaths
+                    .filter((path) => group.paths.includes(path))
+                    .map((path) => {
+                      const item = paths[path],
+                        Icon = icons[path];
+                      return (
+                        <label
+                          className={'path-card ' + (draft?.path === path ? 'path-selected' : '')}
+                          key={path}
+                        >
+                          <input
+                            type="radio"
+                            name="onboarding-path"
+                            value={path}
+                            checked={draft?.path === path}
+                            onChange={() => send({ type: 'select', path })}
+                          />
+                          <div className="path-icon">
+                            <Icon size={21} />
+                          </div>
+                          <div className="path-card-copy">
+                            <strong>{item.title}</strong>
+                            <p>{item.description}</p>
+                          </div>
+                        </label>
+                      );
+                    })}
+                </div>
+              </div>
+            ))}
           </fieldset>
         </>
       ) : wizard.step === 'configure' ? (
         <>
           <div className="onboard-heading">
             <h1>Set up your {paths[wizard.draft.path].title.toLowerCase()} experience</h1>
-            <p>Use fictional preferences. You can adjust them later.</p>
+            <p>
+              Configure your {productName(onboardingTargets[wizard.draft.path].product)} workspace
+              using fictional preferences.
+            </p>
           </div>
           <form
             id="onboard-config"
@@ -200,7 +228,7 @@ export function OnboardingView({ initialPath }: { initialPath?: OnboardingPath }
         <>
           <div className="onboard-heading">
             <h1>Review your setup</h1>
-            <p>Confirm the synthetic workspace before continuing.</p>
+            <p>Confirm your demo workspace and start exploring.</p>
           </div>
           <dl className="review-list ui-card">
             <div>
