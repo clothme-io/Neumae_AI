@@ -1,0 +1,234 @@
+import type {
+  Baseline,
+  ResearchProject,
+  ResearchMember,
+  ResearchOwner,
+  Experiment,
+} from '@neumae/contracts';
+import type { ResearchCandidate } from '../../application/ports/research-repository';
+import { examples } from './mock-model-repository';
+export const baselineModels: readonly Baseline[] = examples.map((m) => ({
+  id: m.id,
+  version: m.version,
+  label: m.displayName,
+  capability: m.capability,
+}));
+export const candidates: readonly ResearchCandidate[] = [
+  { identityId: 'casey', name: 'Casey Chen', disciplines: ['engineer'] },
+  { identityId: 'riley', name: 'Riley Park', disciplines: ['researcher'] },
+  { identityId: 'jordan', name: 'Jordan Lee', disciplines: ['data-contributor'] },
+];
+const lead: ResearchMember = { identityId: 'casey', name: 'Casey Chen', role: 'lead' };
+const reviewer: ResearchMember = { identityId: 'riley', name: 'Riley Park', role: 'reviewer' };
+const data: ResearchMember = { identityId: 'jordan', name: 'Jordan Lee', role: 'data-contributor' };
+const owner: ResearchOwner = {
+  tenantId: 'research',
+  workspaceId: 'research-labs',
+  label: 'Research Collective',
+  kind: 'community',
+};
+export function blankExperiment(
+  id: string,
+  title: string,
+  hypothesis: string,
+  baseline: Baseline,
+  author: string,
+): Experiment {
+  return {
+    id,
+    title,
+    hypothesis,
+    baseline,
+    author,
+    contributors: [author],
+    methodology: '',
+    dataset: '',
+    metric: '',
+    criterion: '',
+    reviewer: '',
+    baselineValue: '',
+    candidateValue: '',
+    results: '',
+    limitations: '',
+    reproduction: '',
+    stage: 'Draft',
+    history: [],
+  };
+}
+export function initialResearch(): ResearchProject[] {
+  const sample: ResearchProject = {
+    id: 'efficient-inference',
+    name: 'Efficient inference',
+    description:
+      'Explore lightweight evaluation strategies for reducing inference overhead while preserving answer quality.',
+    category: 'Efficiency',
+    visibility: 'public',
+    baseline: baselineModels[0],
+    disciplines: ['engineer', 'researcher', 'data-contributor'],
+    status: 'active',
+    owner,
+    objectives: 'Compare evaluation methods and document reproducible efficiency evidence.',
+    hypothesis: 'A smaller evaluation batch can preserve comparative signal.',
+    evaluation:
+      'Record synthetic accuracy, latency, limitations and repeatability before any independent decision.',
+    members: [lead, reviewer, data],
+    requests: [],
+    tasks: [
+      {
+        id: 'task-fixture',
+        title: 'Review sample evaluation labels',
+        description: 'Inspect the fictional labels for consistency.',
+        assignee: 'jordan',
+        priority: 'Normal',
+        status: 'In progress',
+        experimentId: 'baseline-comparison',
+      },
+    ],
+    discussions: [
+      {
+        id: 'discussion-fixture',
+        title: 'Evaluation protocol',
+        body: 'Which samples should be reviewed before comparing results? Use fictional examples only.',
+        author: 'casey',
+        replies: [
+          { author: 'jordan', body: 'I can review language coverage and label consistency.' },
+        ],
+      },
+    ],
+    documents: [
+      {
+        id: 'doc-fixture',
+        title: 'Research notes',
+        revisions: [
+          {
+            revision: 1,
+            author: 'casey',
+            body: 'Synthetic protocol: record model version and evaluation criteria.',
+          },
+          {
+            revision: 2,
+            author: 'jordan',
+            body: 'Synthetic protocol: record model version, evaluation criteria and language coverage.',
+          },
+        ],
+      },
+    ],
+    experiments: [
+      {
+        ...blankExperiment(
+          'baseline-comparison',
+          'Baseline comparison',
+          'A modest batch may preserve quality.',
+          baselineModels[0],
+          'casey',
+        ),
+        methodology: 'Compare fictional paired evaluation summaries.',
+        dataset: 'Example evaluation set · v0.1 (metadata only)',
+        metric: 'Accuracy (%)',
+        criterion: 'Candidate at least baseline accuracy',
+        reviewer: 'riley',
+        baselineValue: '82',
+        candidateValue: '84',
+        results: 'Illustrative comparison: +2 percentage points.',
+        limitations: 'Fabricated metrics; no model was run.',
+        reproduction: 'Compare the supplied synthetic numbers.',
+        stage: 'Independent validation',
+        history: [
+          {
+            actor: 'casey',
+            stage: 'Independent validation',
+            note: 'Fictional evidence submitted for independent review.',
+          },
+        ],
+      },
+    ],
+    activity: [
+      { actor: 'casey', message: 'Recorded a fictional baseline comparison.' },
+      { actor: 'jordan', message: 'Revised research notes.' },
+    ],
+  };
+  const base = {
+    ...sample,
+    tasks: [],
+    discussions: [],
+    documents: [],
+    experiments: [],
+    activity: [],
+    requests: [],
+  };
+  return [
+    sample,
+    {
+      ...base,
+      id: 'multilingual-intelligence',
+      name: 'Multilingual intelligence',
+      description: 'Collaborate on language coverage and multilingual evaluation methodology.',
+      category: 'Data & languages',
+      visibility: 'community',
+      owner: {
+        tenantId: 'personal-riley',
+        workspaceId: 'riley-personal',
+        label: 'Riley’s personal workspace',
+        kind: 'personal',
+      },
+      members: [{ ...reviewer, role: 'lead' }, data],
+      disciplines: ['researcher', 'data-contributor'],
+    },
+    {
+      ...base,
+      id: 'code-quality',
+      name: 'Code quality evaluation',
+      description: 'Establish an evaluation plan for reproducible code understanding research.',
+      category: 'Evaluation',
+      baseline: baselineModels[1],
+      members: [lead],
+      disciplines: ['engineer', 'researcher'],
+      requests: [
+        {
+          identityId: 'riley',
+          name: 'Riley Park',
+          role: 'reviewer',
+          kind: 'invitation',
+          status: 'pending',
+        },
+        {
+          identityId: 'jordan',
+          name: 'Jordan Lee',
+          role: 'data-contributor',
+          kind: 'request',
+          status: 'pending',
+        },
+      ],
+    },
+    {
+      ...base,
+      id: 'alignment-evaluation',
+      name: 'Alignment evaluation',
+      description: 'Explore fictional rubrics for consistent evaluation of model behavior.',
+      category: 'Safety',
+      owner: {
+        tenantId: 'personal-riley',
+        workspaceId: 'riley-personal',
+        label: 'Riley’s personal workspace',
+        kind: 'personal',
+      },
+      members: [{ ...reviewer, role: 'lead' }],
+      disciplines: ['researcher', 'data-contributor', 'engineer'],
+    },
+    {
+      ...base,
+      id: 'atlas-private',
+      name: 'Atlas internal research',
+      description: 'Private fictional institutional evaluation.',
+      visibility: 'private',
+      owner: {
+        tenantId: 'institute',
+        workspaceId: 'atlas-enterprise',
+        label: 'Atlas Institute',
+        kind: 'institution',
+      },
+      members: [lead],
+      objectives: 'Institution-scoped fictional evaluation notes.',
+    },
+  ];
+}

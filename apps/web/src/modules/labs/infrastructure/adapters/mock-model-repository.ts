@@ -1,6 +1,6 @@
 import type { Model } from '../../domain/model';
 import type { ModelRepository } from '../../application/ports/model-repository';
-const examples = [
+export const examples = [
   {
     id: 'text-reference',
     displayName: 'Text reference',

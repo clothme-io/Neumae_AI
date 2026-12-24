@@ -12,3 +12,5 @@ export { ContributorReview } from './features/contributor-review/review';
 export { ContributorDashboard } from './features/contributor-dashboard/dashboard';
 export { ContributorProfile } from './features/contributor-profile/profile';
 export { isDiscipline } from './domain/contributors';
+export { ResearchDirectory, NewResearchProject } from './features/research/directory';
+export { ResearchProjectView } from './features/research/project';

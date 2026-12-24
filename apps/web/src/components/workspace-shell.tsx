@@ -21,6 +21,7 @@ import {
   UsersRound,
   ShieldCheck,
   UserRoundCheck,
+  FolderKanban,
 } from 'lucide-react';
 import { brand, productName } from '@neumae/brand';
 import { ThemeControl } from './theme-control';
@@ -44,25 +45,27 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const currentProduct = products.find((p) => pathname === '/' + p.product);
   const currentLabel = pathname.startsWith('/components')
     ? 'Design system'
-    : pathname.startsWith('/labs/review')
-      ? 'Contributor review'
-      : pathname.startsWith('/labs/contributors/application')
-        ? 'My application'
-        : pathname.startsWith('/labs/contributors/profile')
-          ? 'Contributor profile'
-          : pathname.startsWith('/labs/contributors')
-            ? 'Contributor dashboard'
-            : pathname.startsWith('/labs/playground')
-              ? 'Model playground'
-              : pathname.startsWith('/labs/models')
-                ? 'Model registry'
-                : pathname.startsWith('/account')
-                  ? 'Account settings'
-                  : currentProduct
-                    ? productName(currentProduct.product)
-                    : pathname.startsWith('/workspaces/')
-                      ? 'Workspace details'
-                      : 'Workspaces';
+    : pathname.startsWith('/labs/research')
+      ? 'Research projects'
+      : pathname.startsWith('/labs/review')
+        ? 'Contributor review'
+        : pathname.startsWith('/labs/contributors/application')
+          ? 'My application'
+          : pathname.startsWith('/labs/contributors/profile')
+            ? 'Contributor profile'
+            : pathname.startsWith('/labs/contributors')
+              ? 'Contributor dashboard'
+              : pathname.startsWith('/labs/playground')
+                ? 'Model playground'
+                : pathname.startsWith('/labs/models')
+                  ? 'Model registry'
+                  : pathname.startsWith('/account')
+                    ? 'Account settings'
+                    : currentProduct
+                      ? productName(currentProduct.product)
+                      : pathname.startsWith('/workspaces/')
+                        ? 'Workspace details'
+                        : 'Workspaces';
   const currentNav = [
     { href: '/workspaces', label: 'All workspaces', Icon: Layers },
     ...(selected
@@ -75,6 +78,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
     { href: '/components', label: 'Design system', Icon: PanelsTopLeft },
   ];
   const contributorNav = [
+    { href: '/labs/research', label: 'Research projects', Icon: FolderKanban },
     { href: '/contribute', label: 'Contribute', Icon: UsersRound },
     { href: '/labs/contributors/application', label: 'My application', Icon: ClipboardList },
     { href: '/labs/contributors', label: 'Contributor dashboard', Icon: FlaskConical },
@@ -95,7 +99,9 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
       const active =
         pathname === href ||
         (href !== '/workspaces' &&
-          (href.startsWith('/workspaces/') || href === '/labs/models') &&
+          (href.startsWith('/workspaces/') ||
+            href === '/labs/models' ||
+            href === '/labs/research') &&
           pathname.startsWith(href + '/'));
       return (
         <Link

@@ -66,3 +66,16 @@ Validated in the development workspace on 24 December 2026.
 - Resolved a Next.js server-only/client import boundary, safe sign-in continuation for contribution tracks, browser test locator ambiguity, and accessible link-name mismatch. No new dependencies.
 
 All applicants, reviewers, grants, decisions, evidence and profiles are synthetic. Application state is local to one demo session, and identity changes or refresh reset it. Independent actor workflows were validated against a common mock snapshot in unit tests, and seeded separate role scenarios in browsers; no production cross-user communication, evidence file upload, persistent storage, live invitations, admission, authorization, compute, compensation or public profile publishing exists. Review authority, operational criteria, actual eligibility and rollout remain pending. Accessibility checks are targeted smoke tests, not a WCAG compliance certificate. The project has not been verified on the founder's Mac. The existing Vite config-loader migration warning is non-blocking.
+
+# UI-07 validation
+
+Validated in the development workspace on 24 December 2026.
+
+- Architecture dependency check: passed (133 TypeScript source files). ESLint, strict TypeScript, Prettier and production build passed (45 generated pages plus dynamic routes).
+- Vitest: 79 tests passed (7 new research workflow tests). Includes public projection, admission and ownership constraints, cross-tenant and stale-scope rejection, project request/invitation grants, data-only collaboration, experiment author and independent reviewer transitions, finite metrics, archive locks.
+- Playwright: 33 tests passed (28 existing + 5 research checks) using development Chromium. Covers guest discovery, protected route denial, join request, assigned task completion, replies, document history, creation, experiment draft transitions, seeded invitation acceptance, independent negative result, and representative light/dark/mobile automated accessibility checks.
+- Visual review: desktop light directory and dark project overview, mobile dark project overview at 390px. No page errors or page-level mobile overflow. No new dependencies.
+
+Everything is synthetic and resets on refresh or identity switch. Shared multi-user communication and actual persistence, institutional private invitations, actual data/compute, authorization, release and compensation remain unimplemented. Automated accessibility checks are representative and not a certification. Not verified on the founder's local Mac. Existing Vite migration warning is non-blocking.
+
+GitHub PR #2's initial browser run detected transient insufficient contrast while switching to dark theme. The fix removes asynchronous theme-background transitions from shared buttons, switches and onboarding path cards (the switch thumb retains its motion). The regression test explicitly confirms the applied light/dark theme before auditing, without disabling contrast checks.

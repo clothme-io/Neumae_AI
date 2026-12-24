@@ -129,7 +129,8 @@ export function ContributorDashboard() {
             {
               icon: Users,
               name: 'Research projects',
-              description: 'Shared browser-based environments are planned.',
+              description: 'Discover and collaborate in browser-based research projects.',
+              href: '/labs/research',
             },
             {
               icon: Database,
@@ -158,7 +159,9 @@ export function ContributorDashboard() {
               <p>{o.description}</p>
               {o.href ? (
                 <Link className="text-link" href={o.href}>
-                  Explore model registry
+                  {o.href === '/labs/research'
+                    ? 'Explore research projects'
+                    : 'Explore model registry'}
                 </Link>
               ) : (
                 <span className="muted-copy">Not available in this release</span>
