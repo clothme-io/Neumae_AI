@@ -104,10 +104,13 @@ test('seeded team invitation and independent validation by assigned reviewer', a
 });
 test('research directory and project overview support both themes and mobile', async ({ page }) => {
   await signIn(page, 'jordan');
+  await page.getByRole('button', { name: 'Light theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await audit(page);
   await openProject(page, 'Efficient inference');
   await audit(page);
   await page.getByRole('button', { name: 'Dark theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await audit(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole('heading', { name: 'Efficient inference' })).toBeVisible();

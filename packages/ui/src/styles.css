@@ -1,3 +1,4 @@
+/* Keep theme-dependent foreground and background changes atomic. */
 .ui-button {
   border: 1px solid transparent;
   display: inline-flex;
@@ -11,7 +12,6 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.15s;
 }
 .ui-button--primary {
   background: var(--primary);
@@ -166,7 +166,7 @@
   border-radius: 16px;
   background: var(--surface-muted);
   cursor: pointer;
-  transition: background 0.16s;
+
   flex: none;
 }
 .ui-switch::after {

@@ -1089,7 +1089,6 @@ h3 {
   border: 1px solid var(--control-line);
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: background 0.15s;
 }
 .path-card:hover {
   background: var(--surface-muted);

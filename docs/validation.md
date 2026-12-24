@@ -77,3 +77,5 @@ Validated in the development workspace on 24 December 2026.
 - Visual review: desktop light directory and dark project overview, mobile dark project overview at 390px. No page errors or page-level mobile overflow. No new dependencies.
 
 Everything is synthetic and resets on refresh or identity switch. Shared multi-user communication and actual persistence, institutional private invitations, actual data/compute, authorization, release and compensation remain unimplemented. Automated accessibility checks are representative and not a certification. Not verified on the founder's local Mac. Existing Vite migration warning is non-blocking.
+
+GitHub PR #2's initial browser run detected transient insufficient contrast while switching to dark theme. The fix removes asynchronous theme-background transitions from shared buttons, switches and onboarding path cards (the switch thumb retains its motion). The regression test explicitly confirms the applied light/dark theme before auditing, without disabling contrast checks.
