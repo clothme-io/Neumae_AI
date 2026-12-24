@@ -4,6 +4,13 @@ async function signIn(page: Page, identity = 'alex') {
   await page.goto('/sign-in');
   await page.getByLabel('Demo identity').selectOption(identity);
   await page.getByRole('button', { name: 'Enter demo workspace' }).click();
+  await page.waitForURL(/\/(personal|labs)$/);
+  const mobileMenu = page.getByRole('button', { name: 'Open menu' });
+  if (await mobileMenu.isVisible()) await mobileMenu.click();
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'All workspaces' })
+    .click();
   await expect(page.getByRole('heading', { name: 'Workspaces', exact: true })).toBeVisible();
 }
 async function switchWorkspace(page: Page, name: string) {
@@ -12,10 +19,16 @@ async function switchWorkspace(page: Page, name: string) {
     .getByRole('dialog', { name: 'Switch workspace' })
     .getByRole('button', { name: new RegExp(name) })
     .click();
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'Current workspace' })
+    .click();
   await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
 }
 test('sign-up verification and sidebar-free data contributor onboarding', async ({ page }) => {
   await page.goto('/sign-up');
+  await page.getByLabel('Fictional full name').fill('Jamie Example');
+  await page.getByLabel('Fictional email address').fill('jamie@example.test');
   await page.getByRole('button', { name: 'Continue to verification' }).click();
   await expect(page.getByRole('heading', { name: 'Verify your email' })).toBeVisible();
   await page.getByLabel('Verification code').fill('111111');
@@ -42,9 +55,9 @@ test('sign-up verification and sidebar-free data contributor onboarding', async 
   await expect(page.getByLabel('Workspace name')).toHaveValue('Dataset team demo');
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Create demo workspace' }).click();
-  await expect(page.getByRole('heading', { name: 'Welcome to Neumae Labs' })).toBeVisible();
-  await page.getByRole('link', { name: 'Open workspace' }).click();
-  await expect(page.getByRole('heading', { name: 'Dataset team demo' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Data contribution', exact: true })).toBeVisible();
+  await expect(page.getByText('Dataset team demo', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Start contributor application' })).toBeVisible();
 });
 test('organization creation, membership roles, invitations and tenant switching', async ({
   page,
@@ -139,9 +152,13 @@ for (const theme of ['light', 'dark'] as const) {
     }
     await audit('sign in');
     await page.getByRole('button', { name: 'Enter demo workspace' }).click();
+    await page
+      .getByRole('navigation', { name: 'Main navigation' })
+      .getByRole('link', { name: 'All workspaces' })
+      .click();
     await expect(page.getByRole('heading', { name: 'Workspaces', exact: true })).toBeVisible();
     await audit('directory');
-    await page.getByRole('link', { name: 'Add experience' }).click();
+    await page.getByRole('main').getByRole('link', { name: 'Add experience' }).click();
     await expect(page.getByRole('radio')).toHaveCount(9);
     await audit('onboarding chooser');
     await page.getByRole('radio', { name: /Enterprise/ }).check();
@@ -152,12 +169,12 @@ for (const theme of ['light', 'dark'] as const) {
 test('mobile onboarding and workspace drawer operate without page overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await signIn(page);
-  await page.getByRole('link', { name: 'Add experience' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Add experience' }).click();
   await page.getByRole('radio', { name: /Personal/ }).check();
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Create demo workspace' }).click();
-  await page.getByRole('link', { name: 'Open workspace' }).click();
+  await expect(page.getByRole('heading', { name: 'How can I help you, Alex?' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );

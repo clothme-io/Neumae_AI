@@ -1,4 +1,4 @@
-import { WorkspaceDirectory } from '@/modules/tenancy';
+import { redirect } from 'next/navigation';
 export default function Page() {
-  return <WorkspaceDirectory product="developer" />;
+  redirect('/cloud');
 }

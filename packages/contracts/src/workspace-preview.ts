@@ -30,6 +30,7 @@ export type PreviewIdentity = Readonly<{
   displayName: string;
   email: string;
   synthetic: true;
+  defaultExperience?: OnboardingPath;
 }>;
 export type Tenant = Readonly<{ id: string; name: string; kind: TenantKind }>;
 export type Workspace = Readonly<{ id: string; tenantId: string; name: string; product: Product }>;
@@ -59,17 +60,20 @@ export type OnboardingDraft = Readonly<{
 }>;
 export type PreviewState = Readonly<{
   identityId: string | null;
+  pendingIdentity: PreviewIdentity | null;
   active: WorkspaceScope | null;
   identities: readonly PreviewIdentity[];
   tenants: readonly Tenant[];
   workspaces: readonly Workspace[];
   memberships: readonly Membership[];
   invitations: readonly Invitation[];
-  interests: readonly OnboardingDraft[];
+  interests: readonly (OnboardingDraft & { workspaceId: string })[];
 }>;
 export type PreviewCommand =
   | { type: 'sign-in'; identityId: string }
   | { type: 'sign-out' }
+  | { type: 'register'; id: string; displayName: string; email: string }
+  | { type: 'verify-registration'; code: string }
   | { type: 'switch'; scope: WorkspaceScope }
   | { type: 'complete-onboarding'; draft: OnboardingDraft; id: string }
   | {

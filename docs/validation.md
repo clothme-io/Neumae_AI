@@ -90,3 +90,13 @@ Validated in the development workspace on 24 December 2026.
 - Visual review at 1200px: light dataset directory and dark Knowledge Studio. Dark Knowledge Studio at 390px: no page-level horizontal overflow. No page-level JavaScript errors observed in the visual run. No new dependencies.
 
 All examples and decisions are fictional and reset on refresh or identity change. Local imports support only the bounded text-example format; real file ingestion, secure storage, rights verification, privacy scanning, production authorization, private reviewer onboarding, multi-user review, training and reward services remain pending. Historical references are preserved, not effective rights guarantees. Automated accessibility checks are representative, not a certification. The project has not been verified on the founder's Mac. Existing Vite config-loader migration warning is non-blocking.
+
+# Connected account experience — v0.7.1
+
+Validated in the development workspace on 24 December 2026. The UI-08 branch retains the dataset, research, contributor, registry and workspace implementation and adds the founder-approved connected customer journey.
+
+- Architecture check: passed (168 TypeScript files). ESLint, strict TypeScript, Prettier and production build passed (51 generated pages plus dynamic routes).
+- Vitest: 91 tests passed; the additional test verifies pending fictional registration, verification, workspace-linked onboarding and session reset.
+- Playwright: 50 tests passed (39 regression checks and 11 new connected-experience checks). All nine journeys run from the public landing page through fresh registration, verification, onboarding, role-specific dashboard and contextual navigation. Returning seeded login, product switching, personal scripted chat, local family profile separation and accessibility in both themes/mobile also passed.
+- Visual review: landing light/dark at 1200px, Personal and Cloud dark at 1200px, landing and Personal dark at 390px. Simplified the narrow landing header after inspection; no page-level JavaScript errors or horizontal overflow observed in mobile visual runs. Fixed initial test failures caused by an ambiguous enterprise heading and a closed mobile navigation drawer; full suite passed.
+- No new dependencies. New accounts and changes reset on refresh or identity change; seeded login demonstrates returning accounts. Cloud and Enterprise are correctly scoped empty dashboard previews. No real authentication, database, inference, family safeguards, model or infrastructure provisioning, rewards or billing. Existing Vite config-loader warning is non-blocking; not verified on the founder's Mac.

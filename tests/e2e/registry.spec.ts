@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 test('registry search, model detail, navigation and theme', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/labs/models');
   await expect(page.getByRole('heading', { name: 'Model registry' })).toBeVisible();
   await expect(page.getByText('Preview data')).toBeVisible();
   await page.getByRole('textbox', { name: 'Search models' }).fill('Code');
@@ -14,7 +14,7 @@ test('registry search, model detail, navigation and theme', async ({ page }) => 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.getByRole('link', { name: 'Design system' }).click();
+  await page.goto('/components');
   await expect(page.getByRole('heading', { name: 'Design system' })).toBeVisible();
   await page.getByRole('button', { name: 'Light theme' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -24,8 +24,8 @@ test('mobile menu and empty result', async ({ page }) => {
   await page.goto('/labs/models?q=not-found');
   await expect(page.getByRole('heading', { name: 'No matching models' })).toBeVisible();
   await page.getByRole('button', { name: 'Open menu' }).click();
-  await expect(page.getByRole('link', { name: 'Design system' })).toBeVisible();
-  await page.getByRole('link', { name: 'Design system' }).click();
+  await expect(page.getByRole('link', { name: 'Model registry' })).toBeVisible();
+  await page.goto('/components');
   await expect(page.getByRole('heading', { name: 'Design system' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,

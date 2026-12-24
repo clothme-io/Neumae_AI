@@ -1,4 +1,4 @@
-import { WorkspaceDirectory } from '@/modules/tenancy';
+import { LabsHome } from '@/modules/labs';
 export default function Page() {
-  return <WorkspaceDirectory product="labs" />;
+  return <LabsHome />;
 }

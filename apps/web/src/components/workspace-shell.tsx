@@ -13,8 +13,6 @@ import {
   MessageCircle,
   FlaskConical,
   Cloud,
-  Building2,
-  Code2,
   UserRound,
   Play,
   ClipboardList,
@@ -23,27 +21,29 @@ import {
   UserRoundCheck,
   FolderKanban,
   Database,
+  Home,
+  Plus,
+  Brain,
 } from 'lucide-react';
 import { brand, productName } from '@neumae/brand';
 import { ThemeControl } from './theme-control';
 import { BrandLockup } from './brand-lockup';
-import { usePreview, WorkspaceSwitcher, resolveScope } from '@/modules/tenancy';
+import { usePreview, WorkspaceSwitcher, resolveScope, activeExperience } from '@/modules/tenancy';
 import { useContributor } from '@/modules/labs/client';
-const products = [
-  { product: 'personal', Icon: MessageCircle },
-  { product: 'labs', Icon: FlaskConical },
-  { product: 'cloud', Icon: Cloud },
-  { product: 'enterprise', Icon: Building2 },
-  { product: 'developer', Icon: Code2 },
-] as const;
+import type { Product } from '@neumae/contracts';
+type NavigationItem = { href: string; label: string; Icon: typeof Box };
+const products: readonly Product[] = ['personal', 'labs', 'cloud', 'enterprise', 'developer'];
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const { state } = usePreview();
-  const { reviewer, profile } = useContributor();
+  const { reviewer, profile, applicant } = useContributor();
   const selected = resolveScope(state, state.active);
   const person = state.identities.find((i) => i.id === state.identityId);
-  const currentProduct = products.find((p) => pathname === '/' + p.product);
+  const routeProduct = products.find(
+    (p) => pathname === '/' + p || pathname.startsWith('/' + p + '/'),
+  );
+  const product = routeProduct ?? selected?.workspace.product ?? 'labs';
   const currentLabel = pathname.startsWith('/components')
     ? 'Design system'
     : pathname.startsWith('/labs/datasets')
@@ -64,49 +64,90 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
                     ? 'Model registry'
                     : pathname.startsWith('/account')
                       ? 'Account settings'
-                      : currentProduct
-                        ? productName(currentProduct.product)
+                      : routeProduct
+                        ? productName(routeProduct)
                         : pathname.startsWith('/workspaces/')
                           ? 'Workspace details'
                           : 'Workspaces';
-  const currentNav = [
-    { href: '/workspaces', label: 'All workspaces', Icon: Layers },
-    ...(selected
-      ? [{ href: '/workspaces/' + selected.workspace.id, label: 'Current workspace', Icon: Box }]
+  const workspacePath = selected ? '/workspaces/' + selected.workspace.id : '';
+  const personal: NavigationItem[] = [
+    { href: '/personal', label: 'Chat', Icon: MessageCircle },
+    ...(activeExperience(state) === 'family'
+      ? [{ href: '/personal#family', label: 'Family profiles', Icon: UsersRound }]
       : []),
   ];
-  const publicNav = [
+  const labs: NavigationItem[] = [
+    ...(person ? [{ href: '/labs', label: 'Overview', Icon: Home }] : []),
     { href: '/labs/models', label: 'Model registry', Icon: Box },
     { href: '/labs/playground', label: 'Model playground', Icon: Play },
-    { href: '/components', label: 'Design system', Icon: PanelsTopLeft },
-  ];
-  const contributorNav = [
     { href: '/labs/research', label: 'Research projects', Icon: FolderKanban },
     { href: '/labs/datasets', label: 'Datasets', Icon: Database },
-    { href: '/contribute', label: 'Contribute', Icon: UsersRound },
-    { href: '/labs/contributors/application', label: 'My application', Icon: ClipboardList },
-    { href: '/labs/contributors', label: 'Contributor dashboard', Icon: FlaskConical },
-    ...(profile
-      ? [{ href: '/labs/contributors/profile', label: 'Contributor profile', Icon: UserRoundCheck }]
-      : []),
-    ...(reviewer
-      ? [{ href: '/labs/review/contributors', label: 'Contributor review', Icon: ShieldCheck }]
+  ];
+  const contributor: NavigationItem[] = person
+    ? [
+        { href: '/labs/contributors', label: 'Contributor dashboard', Icon: FlaskConical },
+        ...(applicant || !profile
+          ? [
+              {
+                href: '/labs/contributors/application',
+                label: 'My application',
+                Icon: ClipboardList,
+              },
+            ]
+          : []),
+        ...(profile
+          ? [
+              {
+                href: '/labs/contributors/profile',
+                label: 'Contributor profile',
+                Icon: UserRoundCheck,
+              },
+            ]
+          : []),
+        ...(reviewer
+          ? [{ href: '/labs/review/contributors', label: 'Contributor review', Icon: ShieldCheck }]
+          : []),
+      ]
+    : [{ href: '/contribute', label: 'Contribute', Icon: UsersRound }];
+  const cloud: NavigationItem[] = [
+    { href: '/cloud', label: 'Projects', Icon: Cloud },
+    ...(workspacePath &&
+    selected?.workspace.product === 'cloud' &&
+    selected.tenant.kind === 'organization'
+      ? [{ href: workspacePath + '/members', label: 'Team', Icon: UsersRound }]
       : []),
   ];
-  const productNav = products.map(({ product, Icon }) => ({
-    href: '/' + product,
-    label: brand.products[product],
-    Icon,
-  }));
-  function renderNav(list: typeof currentNav) {
+  const enterprise: NavigationItem[] = [
+    { href: '/enterprise', label: 'Living Models', Icon: Brain },
+    ...(workspacePath && selected?.workspace.product === 'enterprise'
+      ? [
+          { href: workspacePath + '/members', label: 'Team and access', Icon: UsersRound },
+          { href: workspacePath + '/permissions', label: 'Governance', Icon: ShieldCheck },
+        ]
+      : []),
+  ];
+  const nav =
+    product === 'personal'
+      ? personal
+      : product === 'labs'
+        ? labs
+        : product === 'enterprise'
+          ? enterprise
+          : cloud;
+  const account: NavigationItem[] = person
+    ? [
+        { href: '/workspaces', label: 'All workspaces', Icon: Layers },
+        ...(workspacePath ? [{ href: workspacePath, label: 'Current workspace', Icon: Box }] : []),
+        { href: '/onboarding', label: 'Add experience', Icon: Plus },
+        { href: '/account/profile', label: 'Account settings', Icon: Settings },
+      ]
+    : [{ href: '/sign-in', label: 'Log in', Icon: UserRound }];
+  function renderNav(list: NavigationItem[]) {
     return list.map(({ href, label, Icon }) => {
       const active =
         pathname === href ||
         (href !== '/workspaces' &&
-          (href.startsWith('/workspaces/') ||
-            href === '/labs/models' ||
-            href === '/labs/research' ||
-            href === '/labs/datasets') &&
+          (href === '/labs/models' || href === '/labs/research' || href === '/labs/datasets') &&
           pathname.startsWith(href + '/'));
       return (
         <Link
@@ -134,22 +175,18 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
         <BrandLockup onClick={() => setMenuOpen(false)} />
         <WorkspaceSwitcher onNavigate={() => setMenuOpen(false)} />
         <nav className="sidebar-nav expanded-nav" aria-label="Main navigation">
-          <p>Workspace</p>
-          {renderNav(currentNav)}
-          <p className="nav-section-label">Products</p>
-          {renderNav(productNav)}
-          <p className="nav-section-label">Public & development</p>
-          {renderNav(publicNav)}
-          <p className="nav-section-label">Labs community</p>
-          {renderNav(contributorNav)}
+          <p>{productName(product)}</p>
+          {renderNav(nav)}
+          {product === 'labs' && (activeExperience(state) !== 'academic' || !!profile) && (
+            <>
+              <p className="nav-section-label">Community</p>
+              {renderNav(contributor)}
+            </>
+          )}
+          {pathname.startsWith('/components') &&
+            renderNav([{ href: '/components', label: 'Design system', Icon: PanelsTopLeft }])}
           <p className="nav-section-label">Account</p>
-          {renderNav([
-            {
-              href: person ? '/account/profile' : '/sign-in',
-              label: person ? 'Account settings' : 'Sign in',
-              Icon: Settings,
-            },
-          ])}
+          {renderNav(account)}
         </nav>
         <div className="sidebar-bottom account-footer">
           <div className="preview-avatar">

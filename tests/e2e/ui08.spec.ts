@@ -10,7 +10,7 @@ async function signIn(page: Page, id: string) {
   await page.goto('/sign-in');
   await page.getByLabel('Demo identity').selectOption(id);
   await page.getByRole('button', { name: 'Enter demo workspace' }).click();
-  await expect(page.getByRole('heading', { name: 'Workspaces', exact: true })).toBeVisible();
+  await page.waitForURL('**/labs');
   await nav(page, 'Datasets');
 }
 async function openDataset(page: Page, name: string) {

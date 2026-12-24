@@ -21,7 +21,7 @@ export function PreviewProvider({
     const result = executePreview(repository, state, command);
     if (result.ok) {
       setState(result.state);
-      if (command.type === 'sign-in' || command.type === 'sign-out')
+      if (['sign-in', 'sign-out', 'register', 'verify-registration'].includes(command.type))
         setSessionRevision((value) => value + 1);
     }
     return result;

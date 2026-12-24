@@ -80,6 +80,21 @@ export function ContributorDashboard() {
         </div>
       </div>
       <PreviewNotice />
+      <div className="journey-card">
+        <Link
+          className={buttonClass()}
+          href={
+            profile.primary === 'data-contributor'
+              ? '/labs/datasets/opportunities'
+              : '/labs/research'
+          }
+        >
+          {profile.primary === 'data-contributor'
+            ? 'Find data contribution opportunities'
+            : 'Explore research projects'}{' '}
+          <ArrowUpRight size={16} />
+        </Link>
+      </div>
       <div className="contributor-grid four">
         {[
           { name: 'Accepted contributions', value: '0' },

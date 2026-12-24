@@ -1,10 +1,10 @@
 'use client';
 import { useReducer, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
   MessageCircle,
   Users,
   FlaskConical,
@@ -20,7 +20,7 @@ import {
 import { Alert, Button, Field, Select, TextField, buttonClass } from '@neumae/ui';
 import { brand, productName } from '@neumae/brand';
 import { onboardingPaths, type OnboardingPath } from '@neumae/contracts';
-import { usePreview, onboardingTargets } from '@/modules/tenancy';
+import { usePreview, onboardingTargets, accountHome } from '@/modules/tenancy';
 import { paths, draftFor, wizardReducer, type WizardState } from '../domain/paths';
 const icons = {
   personal: MessageCircle,
@@ -35,6 +35,7 @@ const icons = {
 };
 const stepLabels = ['Choose experience', 'Configure workspace', 'Review'];
 export function OnboardingView({ initialPath }: { initialPath?: OnboardingPath }) {
+  const router = useRouter();
   const initial: WizardState = initialPath
     ? { step: 'configure', draft: draftFor(initialPath) }
     : { step: 'choose', draft: null };
@@ -75,35 +76,17 @@ export function OnboardingView({ initialPath }: { initialPath?: OnboardingPath }
       setError(result.error);
       return;
     }
-    if (result.state.active) send({ type: 'finish', workspaceId: result.state.active.workspaceId });
+    if (result.state.active) {
+      send({ type: 'finish', workspaceId: result.state.active.workspaceId });
+      router.replace(accountHome(result.state));
+    }
   }
   if (wizard.step === 'complete')
     return (
-      <div className="onboard-narrow onboard-complete">
-        <div className="completion-icon">
-          <CheckCircle2 size={36} />
-        </div>
-        <h1>Welcome to {productName(onboardingTargets[wizard.draft.path].product)}</h1>
-        <p className="lead">
-          Your fictional workspace is ready. No account, model or infrastructure has been created
-          outside this preview.
-        </p>
-        {['researcher', 'engineer', 'data-contributor'].includes(wizard.draft.path) && (
-          <Alert title="Contributor interest recorded locally">
-            Continue to the Founding Contributor application. Creating a workspace does not grant
-            programme membership.
-            <Link className="text-link" href={'/contribute/apply?track=' + wizard.draft.path}>
-              {' '}
-              Start contributor application
-            </Link>
-          </Alert>
-        )}
-        <Link className={buttonClass('primary', 'lg')} href={'/workspaces/' + wizard.workspaceId}>
-          Open workspace
-          <ArrowRight size={16} />
-        </Link>
-        <Link className="text-link" href="/workspaces">
-          View all workspaces
+      <div className="onboard-narrow">
+        <p role="status">Opening your account…</p>
+        <Link className={buttonClass()} href={accountHome(state)}>
+          Continue to account
         </Link>
       </div>
     );
@@ -250,8 +233,8 @@ export function OnboardingView({ initialPath }: { initialPath?: OnboardingPath }
       )}
       <div className="onboard-actions">
         {wizard.step === 'choose' ? (
-          <Link className={buttonClass('ghost')} href="/workspaces">
-            <ArrowLeft size={16} /> Workspaces
+          <Link className={buttonClass('ghost')} href={state.active ? '/workspaces' : '/'}>
+            <ArrowLeft size={16} /> {state.active ? 'Workspaces' : 'Home'}
           </Link>
         ) : (
           <Button

@@ -57,16 +57,59 @@ function create(
             { id: `membership-${id}`, tenantId, identityId, role: membership },
           ],
       active: { identityId, tenantId, workspaceId: workspace.id },
-      interests: draft ? [...state.interests, draft] : state.interests,
+      interests: draft
+        ? [
+            ...state.interests.filter((i) => i.workspaceId !== workspace.id),
+            { ...draft, workspaceId: workspace.id },
+          ]
+        : state.interests,
     },
     'Preview workspace ready.',
   );
 }
 function apply(state: PreviewState, command: PreviewCommand): PreviewResult {
+  if (command.type === 'register') {
+    const base = initialPreview(null);
+    const email = command.email.trim().toLowerCase();
+    if (
+      !validName(command.displayName) ||
+      !/^[a-z0-9._%+-]+@example\.test$/i.test(email) ||
+      !command.id ||
+      base.identities.some((i) => i.email === email || i.id === command.id)
+    )
+      return fail('Use a fictional name and a new @example.test email.');
+    return ok(
+      {
+        ...base,
+        pendingIdentity: {
+          id: command.id,
+          displayName: command.displayName.trim(),
+          email,
+          synthetic: true,
+        },
+      },
+      'Fictional account awaiting verification.',
+    );
+  }
+  if (command.type === 'verify-registration') {
+    if (!state.pendingIdentity || command.code.trim() !== '123456')
+      return fail('Create a demo account and enter the sample code 123456.');
+    const identity = state.pendingIdentity;
+    return ok(
+      {
+        ...state,
+        pendingIdentity: null,
+        identities: [...state.identities, identity],
+        identityId: identity.id,
+        active: null,
+      },
+      'Demo account verified.',
+    );
+  }
   if (command.type === 'sign-out')
     return ok(initialPreview(null), 'Preview signed out; local changes cleared.');
   if (command.type === 'sign-in') {
-    if (!state.identities.some((i) => i.id === command.identityId))
+    if (!initialPreview(null).identities.some((i) => i.id === command.identityId))
       return fail('Choose a demo identity.');
     return ok(
       initialPreview(command.identityId),
