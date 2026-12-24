@@ -1,0 +1,23 @@
+/** Public-facing mock registry contract v0.1. Not an approved backend API. */
+export type ModelCapability = 'Text' | 'Code' | 'Multimodal';
+export type ModelStage = 'Research' | 'Candidate' | 'Archive';
+export type RegistryModelDto = Readonly<{
+  id: string;
+  displayName: string;
+  family: string;
+  version: string;
+  description: string;
+  capability: ModelCapability;
+  stage: ModelStage;
+  parametersLabel: string;
+  updatedOn: string;
+  synthetic: true;
+}>;
+export type RegistryFilter = Readonly<{
+  query: string;
+  capability: ModelCapability | 'All';
+  stage?: ModelStage | 'All';
+}>;
+
+export * from './workspace-preview';
+export * from './model-release';

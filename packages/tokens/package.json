@@ -1,0 +1,8 @@
+{
+  "name": "@neumae/tokens",
+  "version": "0.2.0",
+  "private": true,
+  "exports": {
+    "./theme.css": "./src/theme.css"
+  }
+}

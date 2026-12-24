@@ -1,0 +1,96 @@
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --canvas: #fafaf8;
+  --surface: #fff;
+  --surface-muted: #f4f4f2;
+  --surface-soft: #f0f0ee;
+  --ink: #151515;
+  --secondary: #414141;
+  --muted: #686866;
+  --line: #e2e2df;
+  --control-line: #898986;
+  --primary: #151515;
+  --on-primary: #fafaf8;
+  --selected: #e8e8e5;
+  --focus: #6d6d6c;
+  --success: #236b44;
+  --success-bg: #e7f1e9;
+  --warning: #805715;
+  --warning-bg: #fff1d8;
+  --danger: #a13030;
+  --danger-bg: #fce8e8;
+  --info: #355987;
+  --info-bg: #e8effa;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --text-xs: 11px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-lg: 17px;
+  --text-xl: 24px;
+  --text-display: 34px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --font-sans: var(--font-geist-sans, Arial), Helvetica, sans-serif;
+  --font-mono: var(--font-geist-mono, ui-monospace), SFMono-Regular, Consolas, monospace;
+  --shadow: 0 1px 2px #1515150d;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #151515;
+  --surface: #1d1d1d;
+  --surface-muted: #252525;
+  --surface-soft: #292929;
+  --ink: #fafaf8;
+  --secondary: #e8e8e5;
+  --muted: #b5b5b2;
+  --line: #353535;
+  --control-line: #777775;
+  --primary: #fafaf8;
+  --on-primary: #151515;
+  --selected: #333;
+  --focus: #b5b5b2;
+  --success: #8cd6a9;
+  --success-bg: #20382a;
+  --warning: #f0ca87;
+  --warning-bg: #382d19;
+  --danger: #f6a6a6;
+  --danger-bg: #3d2424;
+  --info: #afc9f3;
+  --info-bg: #253449;
+  --shadow: 0 1px 2px #00000030;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --canvas: #151515;
+    --surface: #1d1d1d;
+    --surface-muted: #252525;
+    --surface-soft: #292929;
+    --ink: #fafaf8;
+    --secondary: #e8e8e5;
+    --muted: #b5b5b2;
+    --line: #353535;
+    --control-line: #777775;
+    --primary: #fafaf8;
+    --on-primary: #151515;
+    --selected: #333;
+    --focus: #b5b5b2;
+    --success: #8cd6a9;
+    --success-bg: #20382a;
+    --warning: #f0ca87;
+    --warning-bg: #382d19;
+    --danger: #f6a6a6;
+    --danger-bg: #3d2424;
+    --info: #afc9f3;
+    --info-bg: #253449;
+  }
+}

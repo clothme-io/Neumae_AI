@@ -1,0 +1,55 @@
+# UI-02 validation
+
+Validated in the development workspace on 23 December 2026.
+
+- pnpm install: completed; pnpm-lock.yaml generated.
+- Architecture dependency check: passed (20 source TypeScript files).
+- ESLint, TypeScript strict check and Prettier: passed.
+- Vitest: 4 tests passed.
+- Next.js production build: passed.
+- Playwright: 2 tests passed, using a separately installed Chromium 158 binary in the QA environment. Browser tests cover search, model detail, navigation, theme persistence, mobile menu and empty results.
+- HTTP smoke: public registry, filtered records, empty results, detail page and component workshop rendered; unknown model route verified as 404 after placing the loading boundary inside the registry page.
+- Visually reviewed light and dark registry screenshots at 1440px; no page-level JavaScript errors during the visual check.
+
+This is a UI-only starter, not a security, production readiness or WCAG compliance certification. It has not been run on the founder's local Mac. The default Playwright browser packages require installation on that machine as described in README.
+
+# UI-03 validation
+
+Validated in the development workspace on 23 December 2026.
+
+- Architecture dependency check: passed (36 TypeScript source files).
+- ESLint, TypeScript strict check and Prettier: passed.
+- Vitest: 22 tests passed, including 18 semantic contrast checks.
+- Next.js production build: passed.
+- Playwright: 7 tests passed, including the registry regression tests, component interaction, keyboard support, responsive layout, and automated axe accessibility smoke tests for all four workshop tabs and the open dialog in both themes.
+- Visual inspection: light and dark desktop layouts and dark mobile layout. The table is intentionally horizontally scrollable below its minimum content width.
+
+The workshop uses synthetic, in-memory data. Automated contrast and accessibility checks are not a WCAG compliance certification. The provisional Geist typography and raster wordmark remain subject to final brand asset approval. No production identity, tenant authorization, model inference or cloud service is connected. This release has not been run on the founder's local Mac.
+
+# UI-04 validation
+
+Validated in the development workspace on 23 December 2026.
+
+- Architecture dependency check: passed (76 TypeScript source files).
+- ESLint, TypeScript strict check and Prettier: passed.
+- Vitest: 52 tests passed, including all nine onboarding state-machine paths and mock tenant outcomes, stale-scope rejection, role restrictions, invite validation, identity changes, previous registry tests and token contrast tests.
+- Next.js production build: passed; 35 static pages generated plus dynamic workspace and registry routes.
+- Playwright: 14 tests passed (7 existing regression tests, 7 UI-04 tests). Representative browser flows include signup/verification, data-contributor and personal onboarding, enterprise configuration, owner/viewer/researcher workspaces, member role changes, invitations, joining, sign-out, recovery, mobile navigation, and light/dark automated axe checks. All nine role paths are unit-tested; not all nine were individually traversed end-to-end in the browser.
+- Visual review: sign-in and workspace directory in light theme at 1440px; onboarding selector in both themes at 1440px and dark at 390px. No page-level JavaScript errors observed during the visual run and no horizontal overflow on the mobile selector.
+- Corrected the first-run browser issue where the wizard's button type changed from button to submit while the click was being processed, and an accessible-name mismatch on the workspace picker. Full suite passed after fixes.
+
+The frontend does not provide production authentication, authorization, tenant isolation or contributor membership approval. All fixtures are publicly inspectable, all preview changes are in memory, and the demo uses fictional identities and email addresses. The sign-in/reset forms accept only sample credentials. Family and personal paths reuse the existing personal workspace (custom names entered there are not applied to an existing workspace; use its settings to rename it). Full family profiles, detailed contributor applications, live identity providers and private data handling are pending. Accessibility checks are targeted smoke tests, not full WCAG certification. No local Mac verification. Vitest emits a non-blocking Vite config-loader migration warning.
+
+# UI-05 validation
+
+Validated in the development workspace on 24 December 2026.
+
+- Architecture dependency check: passed (91 TypeScript source files).
+- ESLint, TypeScript strict check and Prettier: passed.
+- Vitest: 66 tests passed, including 14 new model release / playground tests and all existing registry, tenancy, onboarding and token tests.
+- Next.js production build: passed; 36 static pages generated, plus dynamic registry, playground and workspace routes.
+- Playwright: 20 tests passed (14 prior regression tests and 6 UI-05 tests). Browser checks cover model stage filtering, version selection, evidence and licensing navigation, archive/unavailable state, scripted output, stop, retries, simulated failure and limit, model change during a run, unknown version 404, mobile overflow, and light/dark automated axe smoke checks of release overview, evaluation evidence and playground.
+- Visual review at 1440px: registry and model overview in light theme; evaluation evidence and scripted response in dark theme. Dark playground checked at 390px with zero page-level horizontal overflow. No page-level JavaScript errors observed in visual run.
+- No new dependencies. Canonical engineering standard unchanged.
+
+All records and benchmark chart samples are fictional. No trained model, actual evaluation scores, artifacts, model license, inference, token metering, billing or real release/approval has been implemented. Temperature and output token budget are configuration previews only. Custom prompts receive a fixed demonstration; available sample prompts produce fixed scripts. Multimodal and archived examples cannot run. The full contributor application workflow is pending UI-06. Accessibility smoke checks do not constitute WCAG certification. No local Mac verification. Vitest retains the non-blocking Vite config-loader migration warning.
