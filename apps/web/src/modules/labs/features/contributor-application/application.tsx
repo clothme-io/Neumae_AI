@@ -108,7 +108,7 @@ export function ContributorApplicationWizard({
     router.push('/labs/contributors/application');
   }
   return (
-    <section className={step === 0 ? 'onboard-wide' : 'onboard-narrow'}>
+    <section className={step === 0 ? 'onboard-wide labs-application-refined' : 'onboard-narrow'}>
       <div className="contributor-step-label">
         <span>Founding Contributor application</span>
         <span>
@@ -187,6 +187,9 @@ export function ContributorApplicationWizard({
                     <Icon size={25} />
                     <strong>{tracks[d].label}</strong>
                     <p>{tracks[d].description}</p>
+                    {d === 'data-contributor' && (
+                      <span className="labs-no-code">No coding required.</span>
+                    )}
                   </label>
                 );
               })}

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, FlaskConical, Play, GitBranch } from 'lucide-react';
+import { ArrowLeft, FlaskConical, Play } from 'lucide-react';
 import { Badge, Card, buttonClass } from '@neumae/ui';
 import type { ModelReleaseDto, RegistryModelDto } from '@neumae/contracts';
 import {
@@ -43,7 +43,7 @@ export function ModelDetail({
   tab: ReleaseTab;
 }) {
   return (
-    <div className="page-stack model-release-page">
+    <div className="page-stack model-release-page labs-release-refined">
       <Link className="text-link back-link" href="/labs/models">
         <ArrowLeft size={16} /> All models
       </Link>
@@ -52,6 +52,7 @@ export function ModelDetail({
           <FlaskConical size={30} />
         </div>
         <div>
+          <p className="eyebrow">Model documentation</p>
           <div className="release-title-row">
             <h1>{model.displayName}</h1>
             <Badge tone="warning">Not released</Badge>
@@ -68,14 +69,18 @@ export function ModelDetail({
           <Link className={buttonClass('primary')} href={playgroundHref(model.id, release.version)}>
             <Play size={16} /> Preview playground
           </Link>
-          <Link
-            className={buttonClass('secondary')}
-            href={modelHref(model.id, release.version, 'versions')}
-          >
-            <GitBranch size={16} /> Versions
+          <Link className={buttonClass('secondary')} href="/contribute">
+            Become a contributor
           </Link>
         </div>
       </header>
+      <div className="labs-release-notice">
+        <strong>Research preview, not a public release.</strong>
+        <span>
+          Explore the documentation and scripted playground. Weights and live inference are
+          unavailable.
+        </span>
+      </div>
       <nav className="workspace-tabs release-tabs" aria-label="Model release information">
         {releaseTabs.map((item) => (
           <Link
@@ -93,16 +98,16 @@ export function ModelDetail({
       {tab === 'evaluations' && <EvaluationsPanel release={release} />}
       {tab === 'versions' && <VersionsPanel model={model} release={release} history={history} />}
       {tab === 'licensing' && <LicensingPanel release={release} />}
-      <Card className="release-contribute">
+      <Card className="release-contribute labs-contribution-banner">
         <div>
           <h2>Help build the intelligence</h2>
           <p>
-            Explore the researcher, engineer and data contributor onboarding paths. Formal
-            applications will follow in the next milestone.
+            Discover how researchers, engineers and subject experts can help improve models like
+            this one. Explore the application preview.
           </p>
         </div>
-        <Link className={buttonClass('secondary')} href="/sign-up">
-          Explore contribution <ArrowRight size={16} />
+        <Link className={buttonClass('primary')} href="/contribute">
+          Explore contribution
         </Link>
       </Card>
     </div>

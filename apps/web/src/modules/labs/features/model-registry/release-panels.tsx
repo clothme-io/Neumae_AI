@@ -22,6 +22,37 @@ export function ReleaseOverview({
 }) {
   return (
     <div className="release-panel-stack">
+      <Card className="release-card labs-readiness">
+        <div className="release-section-title">
+          <FileCheck2 size={21} />
+          <h2>Release readiness</h2>
+          <Badge tone="warning">0 of {release.gates.length} completed</Badge>
+        </div>
+        <p>Public release requires verified evidence, independent review and authorization.</p>
+        <div
+          className="labs-gate-rail"
+          role="img"
+          aria-label={`0 of ${release.gates.length} release requirements completed`}
+        >
+          {release.gates.map((gate) => (
+            <span key={gate.id} />
+          ))}
+        </div>
+        <div className="release-gates">
+          {release.gates.map((gate) => (
+            <div className="release-gate" key={gate.id}>
+              <Clock3 size={19} aria-hidden="true" />
+              <div>
+                <strong>{gate.label}</strong>
+                <p>{gate.detail}</p>
+              </div>
+              <Badge tone={gate.status === 'pending' ? 'warning' : 'neutral'}>
+                {gate.status === 'pending' ? 'Pending' : 'Not started'}
+              </Badge>
+            </div>
+          ))}
+        </div>
+      </Card>
       <div className="release-overview-grid">
         <Card className="release-card">
           <h2>Release summary</h2>
@@ -52,28 +83,6 @@ export function ReleaseOverview({
           </dl>
         </Card>
       </div>
-      <Card className="release-card">
-        <div className="release-section-title">
-          <FileCheck2 size={21} />
-          <h2>Release readiness</h2>
-          <Badge tone="warning">0 of {release.gates.length} completed</Badge>
-        </div>
-        <p>Public release requires verified evidence, independent review and authorization.</p>
-        <div className="release-gates">
-          {release.gates.map((gate) => (
-            <div className="release-gate" key={gate.id}>
-              <Clock3 size={19} aria-hidden="true" />
-              <div>
-                <strong>{gate.label}</strong>
-                <p>{gate.detail}</p>
-              </div>
-              <Badge tone={gate.status === 'pending' ? 'warning' : 'neutral'}>
-                {gate.status === 'pending' ? 'Pending' : 'Not started'}
-              </Badge>
-            </div>
-          ))}
-        </div>
-      </Card>
     </div>
   );
 }
