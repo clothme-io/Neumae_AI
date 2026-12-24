@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { ExperimentDatasetLink, useDatasets } from '@/modules/datasets/client';
 import { Badge, Card, EmptyState, Alert, Checkbox, buttonClass } from '@neumae/ui';
 import type { Experiment, ExperimentDraft, ExperimentResults } from '@neumae/contracts';
 import type { ResearchDetail } from '../../application/ports/research-repository';
@@ -154,6 +155,8 @@ export function ExperimentPanel({ detail, id }: { detail: ResearchDetail; id: st
   const { project: p, role } = detail;
   const e = p.experiments.find((e) => e.id === id);
   const { actor } = useResearch();
+  const { links } = useDatasets();
+  const pinned = links(p.id, id).at(-1);
   const { act, feedback } = useProjectActions(detail);
   if (!e)
     return (
@@ -168,7 +171,15 @@ export function ExperimentPanel({ detail, id }: { detail: ResearchDetail; id: st
       />
     );
   const author = writable(detail) && e.author === detail.scope.identityId;
-  const next = p.status === 'active' ? nextStages(e, actor, role) : [];
+  const next =
+    p.status === 'active'
+      ? nextStages(e, actor, role).filter(
+          (stage) =>
+            !pinned ||
+            pinned.usable ||
+            ['Needs revision', 'Negative results', 'Draft'].includes(stage),
+        )
+      : [];
   return (
     <div className="page-stack">
       <Link href={projectPath(p.id) + '/experiments'} className="text-link">
@@ -205,6 +216,7 @@ export function ExperimentPanel({ detail, id }: { detail: ResearchDetail; id: st
           ))}
         </dl>
       </Card>
+      <ExperimentDatasetLink scope={detail.scope} experimentId={e.id} />
       {author && e.stage === 'Draft' && (
         <FormCard
           title="Edit methodology"
@@ -246,7 +258,7 @@ export function ExperimentPanel({ detail, id }: { detail: ResearchDetail; id: st
           </dl>
         </Card>
       )}
-      {author && e.stage === 'Exploration authorized' && (
+      {author && e.stage === 'Exploration authorized' && (!pinned || pinned.usable) && (
         <FormCard
           title="Record synthetic results"
           submit="Record results"
