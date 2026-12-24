@@ -23,3 +23,4 @@ export * from './workspace-preview';
 export * from './model-release';
 
 export * from './contributor-preview';
+export * from './research-preview';

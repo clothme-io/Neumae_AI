@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { usePreview } from '@/modules/tenancy';
 import { ContributorSession } from '../features/contributor-programme/context';
 import { mockContributorRepository } from '../infrastructure/adapters/mock-contributor-repository';
+import { ResearchPreviewProvider } from './research';
 import { programmeId } from '../domain/contributors';
 export function ContributorPreviewProvider({ children }: { children: ReactNode }) {
   const { state, sessionRevision } = usePreview();
@@ -15,7 +16,7 @@ export function ContributorPreviewProvider({ children }: { children: ReactNode }
       scope={scope}
       displayName={person?.displayName ?? 'Guest preview'}
     >
-      {children}
+      <ResearchPreviewProvider>{children}</ResearchPreviewProvider>
     </ContributorSession>
   );
 }
