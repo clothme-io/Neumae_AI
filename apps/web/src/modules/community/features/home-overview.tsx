@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { brand } from '@neumae/brand';
 import { buttonClass } from '@neumae/ui';
 import { ContributionAction } from './actions';
+import { publicHomeHref } from '../domain/project';
 
 /** Introduce the initiative itself. Project details belong to the separate public tabs. */
 export function HomeOverview() {
@@ -51,8 +52,37 @@ export function HomeOverview() {
             <Link href="/project/contribute" className="overview-text-link">
               How to contribute
             </Link>
-            <Link href="/project/improvements" className="overview-text-link">
-              Improvement process
+          </div>
+        </div>
+      </section>
+
+      <section className="overview-story" aria-labelledby="overview-proposals">
+        <div className="overview-story-copy">
+          <h2 id="overview-proposals">Intelligence evolves through proposals.</h2>
+          <p>
+            ECMAScript, the standard behind JavaScript, evolves through the TC39 proposal process.
+            New ideas are refined through discussion, specification, testing and implementation
+            before becoming part of the standard.
+          </p>
+          <a href="https://tc39.es/process-document/" className="overview-text-link">
+            Explore the ECMAScript proposal process
+          </a>
+        </div>
+        <div className="overview-story-detail">
+          <h3>{brand.name} Improvement Proposals (NIPs)</h3>
+          <p>
+            Inspired by that approach, NIPs give contributors a structured way to suggest changes to
+            model architecture, training methods, evaluation and intelligence standards.
+          </p>
+          <p>
+            Proposals move through technical triage, community discussion, experimentation and
+            independent scientific validation. Successful proposals can receive a technical
+            recommendation for further consideration. Integration and model release require separate
+            approvals.
+          </p>
+          <div className="overview-links">
+            <Link href={publicHomeHref('improvements')} className="overview-text-link">
+              Explore improvement proposals
             </Link>
           </div>
         </div>

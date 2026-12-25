@@ -17,6 +17,19 @@ for (const theme of ['Light', 'Dark']) {
     ).toBeVisible();
     await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'What is Neumae?' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Intelligence evolves through proposals.' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Neumae Improvement Proposals (NIPs)' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'Explore the ECMAScript proposal process' }),
+    ).toHaveAttribute('href', 'https://tc39.es/process-document/');
+    await expect(page.getByRole('link', { name: 'Explore improvement proposals' })).toHaveAttribute(
+      'href',
+      '/?tab=improvements',
+    );
     await expect(page.getByText('Aurora', { exact: false })).toHaveCount(0);
     await expect(page.getByRole('complementary', { name: 'Project community' })).toHaveCount(0);
     await expect(
@@ -44,6 +57,11 @@ for (const theme of ['Light', 'Dark']) {
     expect(
       (await audit()).violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) })),
     ).toEqual([]);
+    await page.getByRole('link', { name: 'Explore improvement proposals' }).click();
+    await expect(page).toHaveURL('/?tab=improvements');
+    await expect(
+      page.getByRole('heading', { name: 'Improvement proposals', exact: true }),
+    ).toBeVisible();
     await page
       .getByRole('navigation', { name: 'Community project navigation' })
       .getByRole('link', { name: 'Models', exact: true })
