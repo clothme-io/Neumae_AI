@@ -31,6 +31,7 @@ import {
 } from '../../application/use-cases/contributor-dashboard';
 import { useContributor } from '../contributor-programme/context';
 import { useResearch } from '../research/context';
+import { useProposals } from '../proposals/context';
 import {
   PreviewNotice,
   ProgrammeLinks,
@@ -92,6 +93,7 @@ function AdmittedDashboard({ profile }: { profile: ContributorProfile }) {
   const selected = resolveScope(state, state.active);
   const research = useResearch();
   const data = useDatasets();
+  const proposals = useProposals();
   const [discipline, setDiscipline] = useState<ContributorDiscipline>(profile.primary);
   const selectedTrack = profile.disciplines.includes(discipline) ? discipline : profile.primary;
   const track = tracks[selectedTrack];
@@ -423,6 +425,20 @@ function AdmittedDashboard({ profile }: { profile: ContributorProfile }) {
                       </small>
                     </div>
                   </Link>
+                  {proposals.assigned.length > 0 && (
+                    <Link
+                      className="labs-dashboard-list-row labs-side-action"
+                      href="/labs/proposals/review"
+                    >
+                      <div className="labs-row-icon">
+                        <GitPullRequest size={18} />
+                      </div>
+                      <div className="labs-list-copy">
+                        <h3>Scientific review queue</h3>
+                        <small>{proposals.assigned.length} proposal actions assigned</small>
+                      </div>
+                    </Link>
+                  )}
                   {data.reviews.length > 0 && (
                     <Link
                       className="labs-dashboard-list-row labs-side-action"
@@ -458,7 +474,12 @@ function AdmittedDashboard({ profile }: { profile: ContributorProfile }) {
                     {
                       Icon: GitPullRequest,
                       label: 'Improvement proposals',
-                      description: 'Planned · not connected',
+                      description:
+                        proposals.mine.length +
+                        ' authored · ' +
+                        proposals.assigned.length +
+                        ' assigned review actions',
+                      href: '/labs/proposals',
                     },
                     { Icon: Cpu, label: 'Compute', description: 'No allocation assigned' },
                     {

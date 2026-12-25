@@ -352,6 +352,23 @@ function Versions({ d }: { d: DatasetDetail }) {
             {v.previousId && (
               <p className="muted-copy">Previous version: {versionLabel(v.number - 1)}</p>
             )}
+            {v.status === 'Published' &&
+              d.summary.visibility === 'public' &&
+              d.summary.status !== 'Archived' &&
+              d.scope && (
+                <Link
+                  href={
+                    '/labs/proposals/new?dataset=' +
+                    encodeURIComponent(d.summary.id) +
+                    '&version=' +
+                    encodeURIComponent(v.id)
+                  }
+                  className={buttonClass('secondary')}
+                >
+                  Create proposal from dataset version
+                </Link>
+              )}
+
             {v.status === 'Withdrawn' ? (
               <Alert tone="warning" title="Withdrawal reason">
                 {v.withdrawalReason}

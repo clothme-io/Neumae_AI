@@ -8,6 +8,7 @@ import type { ResearchDetail } from '../../application/ports/research-repository
 import { canWrite, nextStages, roleNames } from '../../domain/research';
 import { useResearch } from './context';
 import { ExperimentWorkspace } from './experiment-workspace';
+import { proposalPath } from '../../domain/proposals';
 import { workspaceEligibility } from '../../domain/experiment-workspace';
 import { nameOf, useProjectActions, writable } from './collaboration';
 import { Choice, FeedbackNotice, FormCard, idFor, projectPath, Text, value } from './shared';
@@ -257,7 +258,23 @@ export function ExperimentPanel({ detail, id }: { detail: ResearchDetail; id: st
       )}
       {e.results && (
         <Card className="research-form-card">
-          <h3>Recorded evidence</h3>
+          <div className="page-heading">
+            <h3>Recorded evidence</h3>
+            {writable(detail) && e.contributors.includes(detail.scope.identityId) && (
+              <Link
+                className={buttonClass('secondary')}
+                href={
+                  proposalPath +
+                  '/new?project=' +
+                  encodeURIComponent(p.id) +
+                  '&experiment=' +
+                  encodeURIComponent(e.id)
+                }
+              >
+                Create proposal from experiment
+              </Link>
+            )}
+          </div>
           <p className="muted-copy">
             Fictional comparison · {e.metric} · baseline v{e.baseline.version}
           </p>

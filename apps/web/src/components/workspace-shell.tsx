@@ -25,6 +25,7 @@ import {
   Home,
   Plus,
   Brain,
+  GitPullRequest,
 } from 'lucide-react';
 import { brand, productName } from '@neumae/brand';
 import { ThemeControl } from './theme-control';
@@ -48,33 +49,35 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const product = routeProduct ?? selected?.workspace.product ?? 'labs';
   const currentLabel = pathname.startsWith('/components')
     ? 'Design system'
-    : pathname.startsWith('/labs/datasets')
-      ? 'Datasets'
-      : pathname.startsWith('/labs/research')
-        ? 'Research projects'
-        : pathname.startsWith('/labs/review')
-          ? 'Contributor review'
-          : pathname.startsWith('/labs/contributors/application')
-            ? 'My application'
-            : pathname.startsWith('/labs/contributors/profile')
-              ? 'Contributor profile'
-              : pathname.startsWith('/labs/contributors')
-                ? 'Contributor dashboard'
-                : pathname.startsWith('/labs/playground')
-                  ? 'Model playground'
-                  : pathname.startsWith('/labs/models')
-                    ? 'Model registry'
-                    : pathname.startsWith('/account')
-                      ? 'Account settings'
-                      : pathname === '/labs'
-                        ? admittedHome
-                          ? 'Contributor dashboard'
-                          : brand.products.labs
-                        : routeProduct
-                          ? productName(routeProduct)
-                          : pathname.startsWith('/workspaces/')
-                            ? 'Workspace details'
-                            : 'Workspaces';
+    : pathname.startsWith('/labs/proposals')
+      ? 'Improvement proposals'
+      : pathname.startsWith('/labs/datasets')
+        ? 'Datasets'
+        : pathname.startsWith('/labs/research')
+          ? 'Research projects'
+          : pathname.startsWith('/labs/review')
+            ? 'Contributor review'
+            : pathname.startsWith('/labs/contributors/application')
+              ? 'My application'
+              : pathname.startsWith('/labs/contributors/profile')
+                ? 'Contributor profile'
+                : pathname.startsWith('/labs/contributors')
+                  ? 'Contributor dashboard'
+                  : pathname.startsWith('/labs/playground')
+                    ? 'Model playground'
+                    : pathname.startsWith('/labs/models')
+                      ? 'Model registry'
+                      : pathname.startsWith('/account')
+                        ? 'Account settings'
+                        : pathname === '/labs'
+                          ? admittedHome
+                            ? 'Contributor dashboard'
+                            : brand.products.labs
+                          : routeProduct
+                            ? productName(routeProduct)
+                            : pathname.startsWith('/workspaces/')
+                              ? 'Workspace details'
+                              : 'Workspaces';
   const workspacePath = selected ? '/workspaces/' + selected.workspace.id : '';
   const personal: NavigationItem[] = [
     { href: '/personal', label: 'Chat', Icon: MessageCircle },
@@ -94,6 +97,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
     { href: '/labs/playground', label: 'Model playground', Icon: Play },
     { href: '/labs/research', label: 'Research projects', Icon: FolderKanban },
     { href: '/labs/datasets', label: 'Datasets', Icon: Database },
+    { href: '/labs/proposals', label: 'Improvement proposals', Icon: GitPullRequest },
   ];
   const contributor: NavigationItem[] = person
     ? [
@@ -192,7 +196,10 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
         pathname === href ||
         (admittedHome && pathname === '/labs' && href === '/labs/contributors') ||
         (href !== '/workspaces' &&
-          (href === '/labs/models' || href === '/labs/research' || href === '/labs/datasets') &&
+          (href === '/labs/models' ||
+            href === '/labs/research' ||
+            href === '/labs/datasets' ||
+            href === '/labs/proposals') &&
           pathname.startsWith(href + '/') &&
           ![...nav, ...contributor].some((item) => item.href !== href && item.href === pathname));
       return (
