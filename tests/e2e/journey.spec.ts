@@ -1,3 +1,4 @@
+import { enterPreviewCredentials } from './support/account';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -8,8 +9,9 @@ async function signUp(page: Page) {
     .waitFor();
   await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
   await page.getByRole('link', { name: 'Create account', exact: true }).first().click();
-  await page.getByLabel('Fictional full name').fill('Jamie Example');
-  await page.getByLabel('Fictional email address').fill('jamie@example.test');
+  await page.getByLabel('Full name').fill('Jamie Example');
+  await page.getByLabel('Email address').fill('jamie@example.test');
+  await page.getByLabel('Password').fill('demo-password');
   await page.getByRole('button', { name: 'Continue to verification' }).click();
   await expect(page.getByRole('heading', { name: 'Verify your email' })).toBeVisible();
   await page.getByLabel('Verification code').fill('123456');
@@ -84,7 +86,7 @@ for (const journey of journeys) {
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
     await expect(page.getByRole('heading', { name: /Set up your/ })).toBeVisible();
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
-    await page.getByRole('button', { name: 'Create demo workspace' }).click();
+    await page.getByRole('button', { name: 'Create workspace' }).click();
     await page.waitForURL('**/' + journey.route);
     await expect(page.getByRole('heading', { name: journey.heading, exact: true })).toBeVisible();
     const nav = page.getByRole('navigation', { name: 'Main navigation' });
@@ -120,7 +122,7 @@ for (const journey of journeys) {
 test('returning accounts bypass onboarding and can switch product context', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Log in', exact: true }).first().click();
-  await page.getByRole('button', { name: 'Enter demo workspace' }).click();
+  await enterPreviewCredentials(page);
   await expect(page.getByRole('heading', { name: 'How can I help you, Alex?' })).toBeVisible();
   await page.getByRole('button', { name: /Switch workspace/ }).click();
   await page
@@ -135,7 +137,7 @@ test('returning accounts bypass onboarding and can switch product context', asyn
     .click();
   await expect(page.getByRole('heading', { name: 'Research', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Account settings' }).click();
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('button', { name: 'Log out' }).click();
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
 });
 
@@ -156,7 +158,7 @@ test('landing and personal account remain accessible in light, dark and mobile',
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.getByRole('link', { name: 'Log in', exact: true }).first().click();
-  await page.getByRole('button', { name: 'Enter demo workspace' }).click();
+  await enterPreviewCredentials(page);
   await expect(page.getByRole('heading', { name: 'How can I help you, Alex?' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const result = await new AxeBuilder({ page })

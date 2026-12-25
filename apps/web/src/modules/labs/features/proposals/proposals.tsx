@@ -82,8 +82,8 @@ function stageTone(stage: ProposalStage) {
 function PreviewNotice() {
   return (
     <Alert title="Proposal development preview">
-      Fictional drafts and review decisions only. Changes are local to this demo session. No formal
-      committee appointment, publication, model release, license, compute or compensation is
+      Fictional drafts and review decisions only. Changes are local to this browser session. No
+      formal committee appointment, publication, model release, license, compute or compensation is
       authorized.
     </Alert>
   );

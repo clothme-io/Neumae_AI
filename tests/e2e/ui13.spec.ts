@@ -1,10 +1,10 @@
+import { enterPreviewCredentials } from './support/account';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 async function enter(page: Page, identity: string) {
   await page.goto('/');
   await page.getByRole('link', { name: 'Log in', exact: true }).first().click();
-  await page.getByLabel('Demo identity').selectOption(identity);
-  await page.getByRole('button', { name: 'Enter demo workspace' }).click();
+  await enterPreviewCredentials(page, identity);
   await expect(page).toHaveURL(/\/labs$/);
 }
 async function nav(page: Page, label: string) {

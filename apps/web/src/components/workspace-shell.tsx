@@ -254,8 +254,8 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
             <UserRound size={17} />
           </div>
           <div>
-            <strong>{person?.displayName ?? 'Guest preview'}</strong>
-            <small>UI only · v{brand.previewVersion}</small>
+            <strong>{person?.displayName ?? 'Guest'}</strong>
+            <small>Preview · v{brand.previewVersion}</small>
           </div>
         </div>
       </aside>

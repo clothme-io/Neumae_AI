@@ -1,9 +1,9 @@
+import { enterPreviewCredentials } from './support/account';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 async function signIn(page: Page, identity = 'alex') {
   await page.goto('/sign-in');
-  await page.getByLabel('Demo identity').selectOption(identity);
-  await page.getByRole('button', { name: 'Enter demo workspace' }).click();
+  await enterPreviewCredentials(page, identity);
   await page.waitForURL(/\/(personal|labs)$/);
   const mobileMenu = page.getByRole('button', { name: 'Open menu' });
   if (await mobileMenu.isVisible()) await mobileMenu.click();
@@ -27,8 +27,9 @@ async function switchWorkspace(page: Page, name: string) {
 }
 test('sign-up verification and sidebar-free data contributor onboarding', async ({ page }) => {
   await page.goto('/sign-up');
-  await page.getByLabel('Fictional full name').fill('Jamie Example');
-  await page.getByLabel('Fictional email address').fill('jamie@example.test');
+  await page.getByLabel('Full name').fill('Jamie Example');
+  await page.getByLabel('Email address').fill('jamie@example.test');
+  await page.getByLabel('Password').fill('demo-password');
   await page.getByRole('button', { name: 'Continue to verification' }).click();
   await expect(page.getByRole('heading', { name: 'Verify your email' })).toBeVisible();
   await page.getByLabel('Verification code').fill('111111');
@@ -54,7 +55,7 @@ test('sign-up verification and sidebar-free data contributor onboarding', async 
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(page.getByLabel('Workspace name')).toHaveValue('Dataset team demo');
   await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByRole('button', { name: 'Create demo workspace' }).click();
+  await page.getByRole('button', { name: 'Create workspace' }).click();
   await expect(page.getByRole('heading', { name: 'Data contribution', exact: true })).toBeVisible();
   await expect(page.getByText('Dataset team demo', { exact: true }).first()).toBeVisible();
   await expect(page.getByRole('link', { name: 'Start contributor application' })).toBeVisible();
@@ -108,30 +109,53 @@ test('identity switch and sign-out clear former workspace data', async ({ page }
   await expect(page.getByText('Workspace unavailable')).toBeVisible();
   await signIn(page, 'jordan');
   await page.getByRole('link', { name: 'Account settings' }).click();
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('button', { name: 'Log out' }).click();
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
   await page.goto('/workspaces');
-  await expect(page.getByRole('heading', { name: 'Start a demo session' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Log in to continue' })).toBeVisible();
 });
-test('join, recovery and passkey preview screens', async ({ page }) => {
+test('join workspace and account settings without unfinished auth controls', async ({ page }) => {
   await signIn(page, 'jordan');
   await page.getByRole('link', { name: 'Join workspace' }).click();
-  await page.getByRole('button', { name: 'Accept demo invitation' }).click();
+  await page.getByLabel('Invitation code').fill('RESEARCH-DEMO');
+  await page.getByRole('button', { name: 'Accept invitation' }).click();
   await expect(page.getByRole('heading', { name: 'Research Collective' })).toBeVisible();
   await page.getByRole('link', { name: 'Account settings' }).click();
-  await page.getByRole('link', { name: 'Security', exact: true }).click();
-  await page
-    .getByText('Passkeys', { exact: true })
-    .locator('..')
-    .getByRole('link', { name: 'Preview' })
-    .click();
-  await expect(page.getByText('Not connected')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Account settings' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('button', { name: 'Log out' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('link', { name: 'Security' })).toHaveCount(0);
+  await expect(page.getByRole('main').getByRole('link', { name: 'Sessions' })).toHaveCount(0);
+  await page.goto('/passkey');
+  await expect(
+    page.getByText('This security method is not available in this preview.'),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Back to login' })).toBeVisible();
   await page.goto('/forgot-password');
-  await page.getByLabel('Demo email').fill('jordan@example.test');
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByLabel('Sample new password').fill('demo-password');
-  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByText(/No email can be sent/)).toBeVisible();
+  await expect(page.getByRole('textbox')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Back to login' }).click();
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+});
+test('login is focused, starts empty and rejects incorrect credentials', async ({ page }) => {
+  await page.goto('/sign-in');
+  await expect(page.getByLabel('Email address')).toHaveValue('');
+  await expect(page.getByLabel('Password')).toHaveValue('');
+  await expect(page.getByRole('combobox')).toHaveCount(0);
+  await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
+  for (const name of ['Passkey', 'Organization SSO', 'Two-step verification', 'Account recovery']) {
+    await expect(page.getByRole('link', { name, exact: true })).toHaveCount(0);
+  }
+  await page.getByLabel('Email address').fill('unknown@example.test');
+  await page.getByLabel('Password').fill('demo-password');
+  await page.getByRole('button', { name: 'Log in', exact: true }).click();
+  await expect(page.getByText(/Email or password is incorrect/)).toBeVisible();
+  await expect(page.getByLabel('Password')).toHaveValue('');
+  await page.getByLabel('Email address').fill('alex@example.com');
+  await page.getByLabel('Password').fill('demo-password');
+  await page.getByRole('button', { name: 'Log in', exact: true }).click();
+  await expect(page.getByText('Use a fictional @example.test email address.')).toBeVisible();
+  await enterPreviewCredentials(page);
+  await expect(page.getByRole('heading', { name: 'How can I help you, Alex?' })).toBeVisible();
 });
 for (const theme of ['light', 'dark'] as const) {
   test(`${theme} onboarding, sign-in and tenant directory accessibility smoke`, async ({
@@ -151,7 +175,7 @@ for (const theme of ['light', 'dark'] as const) {
       ).toEqual([]);
     }
     await audit('sign in');
-    await page.getByRole('button', { name: 'Enter demo workspace' }).click();
+    await enterPreviewCredentials(page);
     await page
       .getByRole('navigation', { name: 'Main navigation' })
       .getByRole('link', { name: 'All workspaces' })
@@ -173,7 +197,7 @@ test('mobile onboarding and workspace drawer operate without page overflow', asy
   await page.getByRole('radio', { name: /Personal/ }).check();
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByRole('button', { name: 'Create demo workspace' }).click();
+  await page.getByRole('button', { name: 'Create workspace' }).click();
   await expect(page.getByRole('heading', { name: 'How can I help you, Alex?' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,

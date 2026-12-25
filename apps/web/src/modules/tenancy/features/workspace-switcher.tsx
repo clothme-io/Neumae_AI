@@ -2,15 +2,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import {
-  ChevronsUpDown,
-  UserRound,
-  Building2,
-  FlaskConical,
-  Check,
-  Plus,
-  LogIn,
-} from 'lucide-react';
+import { ChevronsUpDown, UserRound, Building2, FlaskConical, Check, Plus } from 'lucide-react';
 import { productName } from '@neumae/brand';
 import { productHome } from '../domain/experience';
 import { Button, Dialog, DialogContent, DialogTrigger, Alert, buttonClass } from '@neumae/ui';
@@ -22,15 +14,7 @@ export function WorkspaceSwitcher({ onNavigate }: { onNavigate?: () => void }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState('');
   const current = resolveScope(state, state.active);
-  if (!state.identityId)
-    return (
-      <Link
-        className={buttonClass('secondary', 'md', 'workspace-picker signed-out-picker')}
-        href="/sign-in"
-      >
-        <LogIn size={17} /> Start demo session
-      </Link>
-    );
+  if (!state.identityId) return null;
   return (
     <Dialog
       open={open}
@@ -64,7 +48,7 @@ export function WorkspaceSwitcher({ onNavigate }: { onNavigate?: () => void }) {
       </DialogTrigger>
       <DialogContent
         title="Switch workspace"
-        description="Choose an independent workspace available to this demo identity."
+        description="Choose an independent workspace available to your account."
       >
         <div className="switcher-list">
           {accessibleWorkspaces(state).map(({ workspace, tenant, membership }) => {

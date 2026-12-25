@@ -906,79 +906,29 @@ h3 {
   padding: 20px;
   border-top: 1px solid var(--line);
 }
+/* Focused account entry */
 .auth-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  width: min(100%, 960px);
+  width: min(100%, 440px);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  overflow: hidden;
   background: var(--surface);
-  box-shadow: var(--shadow);
-}
-.auth-intro {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 470px;
-  padding: 44px;
-  background: var(--surface-muted);
-  border-right: 1px solid var(--line);
-  gap: 36px;
-}
-.auth-intro-inner {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-}
-.auth-lock {
-  border: 1px solid var(--control-line);
-  background: var(--surface);
-  width: 62px;
-  height: 62px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-lg);
-}
-.auth-intro h2 {
-  font-size: 38px;
-  letter-spacing: -1.8px;
-  line-height: 1.12;
-}
-.auth-intro p {
-  color: var(--muted);
-  line-height: 1.65;
-  font-size: 14px;
-}
-.auth-intro .auth-intro-foot {
-  font-size: 12px;
-}
-.auth-boundaries {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.auth-boundaries span {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--secondary);
-  font-size: 13px;
 }
 .auth-form-panel {
-  padding: 40px;
+  padding: clamp(24px, 5vw, 36px);
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 24px;
   min-width: 0;
 }
 .auth-heading h1 {
   font-size: 30px;
+  letter-spacing: -0.04em;
 }
 .auth-heading p {
   color: var(--muted);
   margin-top: 8px;
   line-height: 1.6;
+  font-size: 14px;
 }
 .auth-form {
   display: flex;
@@ -986,29 +936,34 @@ h3 {
   gap: 16px;
   min-width: 0;
 }
-.auth-methods {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  color: var(--muted);
-  font-size: 12px;
-}
-.auth-methods span {
-  display: flex;
-  gap: 5px;
-  align-items: center;
+.auth-layout .auth-form .ui-button {
+  min-height: 45px;
 }
 .auth-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 18px;
-  font-size: 12px;
+  text-align: center;
+  font-size: 14px;
 }
 .auth-links a,
 .text-link {
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.auth-links a {
+  font-weight: 550;
+}
+.auth-forgot {
+  align-self: flex-end;
+  font-size: 13px;
+}
+.auth-back-link {
+  align-self: center;
+  font-size: 14px;
+}
+.auth-preview-note {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
 }
 .muted-copy {
   color: var(--muted);
@@ -1431,13 +1386,6 @@ h3 {
   .focused-header {
     padding: 12px 16px;
     min-height: 62px;
-  }
-  .auth-layout {
-    grid-template-columns: 1fr;
-    max-width: 510px;
-  }
-  .auth-intro {
-    display: none;
   }
   .auth-form-panel {
     padding: 28px;
@@ -3410,72 +3358,7 @@ h3 {
   font-size: 14px;
 }
 
-/* Identity and onboarding: focused, lightweight, and grouped by intended use. */
-.auth-layout {
-  max-width: 1000px;
-  border-radius: 14px;
-  box-shadow: none;
-}
-.auth-intro {
-  padding: clamp(30px, 4.4vw, 60px);
-  gap: 40px;
-  background: var(--surface-muted);
-}
-.auth-lock {
-  border: 0;
-  border-radius: 0;
-  width: 72px;
-  height: 72px;
-  background: transparent;
-}
-.auth-lock .brand-symbol {
-  width: 72px;
-  height: 72px;
-}
-.auth-intro h2 {
-  font-size: clamp(34px, 4.2vw, 52px);
-  font-weight: 630;
-  letter-spacing: -0.05em;
-}
-.auth-intro p {
-  font-size: 16px;
-}
-.auth-boundaries span {
-  font-size: 14px;
-}
-.auth-form-panel {
-  padding: clamp(28px, 4vw, 55px);
-  gap: 20px;
-}
-.auth-heading h1 {
-  font-size: clamp(30px, 3.1vw, 40px);
-  letter-spacing: -0.04em;
-}
-.auth-heading p {
-  font-size: 15px;
-}
-.auth-layout .auth-form .ui-button {
-  min-height: 45px;
-}
-.auth-links {
-  display: grid;
-  gap: 18px;
-  font-size: 14px;
-}
-.auth-links > a {
-  font-weight: 550;
-}
-.auth-secondary-links {
-  display: flex;
-  flex-wrap: wrap;
-  border-top: 1px solid var(--line);
-  padding-top: 16px;
-  gap: 10px 16px;
-  font-size: 13px;
-}
-.auth-secondary-links a {
-  color: var(--muted);
-}
+/* Onboarding: focused, lightweight, and grouped by intended use. */
 .entry-onboarding.onboard-wide {
   width: min(100%, 1000px);
 }

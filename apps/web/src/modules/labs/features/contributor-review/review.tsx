@@ -287,7 +287,7 @@ export function ContributorReview() {
         <h1>Contributor review</h1>
         <EmptyState
           title="Programme review access required"
-          description="Organization ownership or contributor membership does not grant programme review access. Sign in with Casey or Riley to explore the fictional review console."
+          description="Organization ownership or contributor membership does not grant programme review access."
           action={
             <Link href="/sign-in" className={buttonClass()}>
               Choose reviewer identity

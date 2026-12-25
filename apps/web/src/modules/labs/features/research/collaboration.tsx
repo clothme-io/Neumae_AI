@@ -171,7 +171,7 @@ export function TeamPanel({ detail }: { detail: ResearchDetail }) {
               />
               <p className="muted-copy">
                 Invitations are simulated; recipients are not emailed. Explore the seeded invitation
-                scenario with a separate demo identity.
+                scenario with a separate preview account.
               </p>
             </FormCard>
           ) : (

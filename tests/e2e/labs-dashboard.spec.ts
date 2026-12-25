@@ -1,11 +1,11 @@
+import { enterPreviewCredentials } from './support/account';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 async function enterLabs(page: Page, identity: string) {
   await page.goto('/');
   await page.getByRole('link', { name: 'Log in', exact: true }).first().click();
-  await page.getByLabel('Demo identity').selectOption(identity);
-  await page.getByRole('button', { name: 'Enter demo workspace' }).click();
+  await enterPreviewCredentials(page, identity);
   await page.waitForURL('**/labs');
 }
 
@@ -73,7 +73,7 @@ for (const role of [
 
 test('guest and applicant cannot see admitted contributor metrics', async ({ page }) => {
   await page.goto('/labs/contributors');
-  await expect(page.getByRole('heading', { name: 'Choose a demo identity' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Log in to continue' })).toBeVisible();
   await enterLabs(page, 'taylor');
   await page
     .getByRole('navigation', { name: 'Main navigation' })

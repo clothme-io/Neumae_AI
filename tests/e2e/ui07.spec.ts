@@ -1,9 +1,9 @@
+import { enterPreviewCredentials } from './support/account';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 async function signIn(page: Page, id: string) {
   await page.goto('/sign-in');
-  await page.getByLabel('Demo identity').selectOption(id);
-  await page.getByRole('button', { name: 'Enter demo workspace' }).click();
+  await enterPreviewCredentials(page, id);
   await page.waitForURL('**/labs');
   await page
     .getByRole('navigation', { name: 'Main navigation' })
@@ -33,7 +33,9 @@ test('public directory filters and private route denial', async ({ page }) => {
   await page.getByLabel('Search projects').fill('code');
   await expect(page.getByRole('link', { name: 'Efficient inference' })).toHaveCount(0);
   await openProject(page, 'Code quality evaluation');
-  await expect(page.getByRole('link', { name: 'Sign in to demo' })).toBeVisible();
+  await expect(
+    page.getByRole('main').getByRole('link', { name: 'Log in', exact: true }),
+  ).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Project navigation' })).toHaveCount(0);
   await page.goto('/labs/research/atlas-private');
   await expect(page.getByRole('heading', { name: 'Research project unavailable' })).toBeVisible();
