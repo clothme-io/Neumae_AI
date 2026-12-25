@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowUpRight, FileText, Code2, ScanLine, Search, Play, ArrowRight } from 'lucide-react';
+import { FileText, Code2, ScanLine, Search, Play } from 'lucide-react';
 import { productName } from '@neumae/brand';
 import { Badge, Button, Card, Input, Select, EmptyState, buttonClass } from '@neumae/ui';
 import type { RegistryFilter } from '@neumae/contracts';

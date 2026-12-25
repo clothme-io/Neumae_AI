@@ -3977,3 +3977,357 @@ h3 {
     gap: 28px;
   }
 }
+
+/* UI-11 — contributor overview. The existing Labs shell and theme tokens are shared. */
+.labs-dashboard {
+  gap: 24px;
+  min-width: 0;
+}
+.labs-dashboard-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.labs-dashboard-header h1 {
+  font-size: clamp(30px, 4vw, 44px);
+  letter-spacing: -0.045em;
+  margin-top: 8px;
+  line-height: 1.12;
+}
+.labs-dashboard-header .lead {
+  margin-top: 8px;
+  font-size: 16px;
+}
+.labs-member-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.labs-context {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  max-width: 100%;
+}
+.labs-context-icon,
+.labs-path-icon,
+.labs-row-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.labs-context-icon {
+  width: 43px;
+  height: 43px;
+}
+.labs-context > div:nth-child(2) {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+.labs-context strong {
+  font-size: 14px;
+}
+.labs-context span {
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.labs-session-note {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 13px 16px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  background: var(--surface-muted);
+  color: var(--muted);
+  font-size: 13px;
+}
+.labs-session-note > span {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 600;
+  color: var(--ink);
+}
+.labs-work-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.labs-dashboard-metric {
+  display: grid;
+  gap: 18px;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  min-width: 0;
+}
+.labs-dashboard-metric > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.labs-dashboard-metric > span svg {
+  flex: none;
+}
+.labs-dashboard-metric > div {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+.labs-dashboard-metric strong {
+  font-size: 30px;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.labs-dashboard-metric:hover,
+.labs-dashboard-list-row[href]:hover {
+  border-color: var(--muted);
+  background: var(--surface-muted);
+}
+.labs-dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(270px, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.labs-dashboard-main,
+.labs-dashboard-side,
+.labs-dashboard-section {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.labs-dashboard-main,
+.labs-dashboard-side {
+  gap: 26px;
+}
+.labs-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px 12px;
+}
+.labs-section-heading h2,
+.labs-dashboard-section > h2 {
+  font-size: 19px;
+  letter-spacing: -0.028em;
+}
+.labs-section-heading p {
+  margin-top: 5px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.labs-section-heading .text-link {
+  font-size: 13px;
+  flex: none;
+}
+.labs-discipline-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.labs-path-card {
+  display: grid;
+  gap: 20px;
+  padding: 24px;
+  box-shadow: none;
+}
+.labs-path-intro {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.labs-path-icon {
+  width: 58px;
+  height: 58px;
+}
+.labs-path-intro h3 {
+  font-size: 20px;
+  letter-spacing: -0.025em;
+}
+.labs-path-intro p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: 5px;
+}
+.labs-path-opportunities {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+.labs-path-opportunities > div {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+.labs-path-opportunities h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+.labs-path-opportunities p {
+  color: var(--muted);
+  line-height: 1.5;
+  font-size: 13px;
+  margin-top: 4px;
+}
+.labs-path-footer {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.labs-path-footer .ui-button {
+  white-space: normal;
+  text-align: center;
+  min-height: 40px;
+}
+.labs-path-footer > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.labs-dashboard-list {
+  padding: 0;
+  box-shadow: none;
+  overflow: hidden;
+}
+.labs-dashboard-list-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 16px;
+}
+.labs-dashboard-list-row + .labs-dashboard-list-row {
+  border-top: 1px solid var(--line);
+}
+.labs-row-icon {
+  width: 37px;
+  height: 37px;
+  border-radius: 8px;
+}
+.labs-list-copy {
+  display: grid;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+.labs-list-copy h3 {
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.labs-list-copy p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.labs-list-copy small {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.labs-list-footer {
+  border-top: 1px solid var(--line);
+  padding: 14px 16px;
+}
+.labs-list-footer .text-link {
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.labs-dashboard-empty {
+  padding: 20px;
+  display: grid;
+  gap: 7px;
+}
+.labs-dashboard-empty h3 {
+  font-size: 15px;
+}
+.labs-dashboard-empty p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.labs-unavailable-resource .labs-row-icon {
+  color: var(--muted);
+}
+.labs-side-action {
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 1150px) {
+  .labs-dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .labs-dashboard-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 20px;
+  }
+}
+@media (max-width: 800px) {
+  .labs-work-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .labs-dashboard-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 440px) {
+  .labs-dashboard-header {
+    align-items: stretch;
+  }
+  .labs-context {
+    flex-wrap: wrap;
+  }
+  .labs-context .ui-button {
+    width: 100%;
+  }
+  .labs-dashboard-metric {
+    padding: 13px;
+    gap: 13px;
+  }
+  .labs-dashboard-metric > span {
+    font-size: 12px;
+  }
+  .labs-path-card {
+    padding: 16px;
+  }
+  .labs-path-intro {
+    align-items: flex-start;
+  }
+  .labs-path-icon {
+    width: 44px;
+    height: 44px;
+  }
+  .labs-path-footer .ui-button {
+    width: 100%;
+  }
+}
+
+.labs-dashboard-list-row[href]:hover h3 {
+  text-decoration: underline;
+}
