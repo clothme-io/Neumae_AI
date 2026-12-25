@@ -1,4 +1,4 @@
-# Neumae frontend — Labs contributor experience (v0.8.0)
+# Neumae frontend — browser research workspace (v0.9.0)
 
 A pnpm/Turborepo Next.js workspace. The root engineering standard and AGENTS.md are the instructions for contributors and coding agents.
 
@@ -52,3 +52,7 @@ For an already installed system Chromium, pass `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/
 The founder-approved public entry and model release journeys form the baseline. UI-11 refines the admitted contributor experience without changing the programme's decision rules or workspace access policies. The next planned increment is the browser-based research and experimentation environment; improvement proposals and governance remain planned. Integrate Rust only after UI/API contract review.
 
 The symbol is the supplied raster artwork, not a reinterpreted monogram. The revised wordmark is a raster reference, not a final vector master. The UI uses CSS theme treatment; Geist Sans and Mono are the provisional interface fonts, and polished vector assets remain pending. No external AI or cloud service is contacted.
+
+### Browser research walkthrough (UI-12)
+
+Log in with Casey, choose **Continue browser experiment**, or open Efficient inference → Experiments → Browser evaluation walkthrough. Review the pinned baseline, dataset metadata and criteria, inspect scripted notebook cells and illustrative parameter statistics, and run, cancel, interrupt or retry a local synthetic walkthrough. Successful runs expose invented comparison scores and a selectable reproducibility summary; they do not submit evidence, access weights, train models, allocate GPU capacity or incur charges. Reviewer and data-contributor views are read-only for the walkthrough, and existing research authorization and evidence workflows are unchanged. Notes and run history reset when leaving the scoped workspace.

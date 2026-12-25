@@ -8,6 +8,7 @@ import type {
   ContributorDiscipline,
 } from '@neumae/contracts';
 import type { ResearchActor } from '../../domain/research';
+import { workspaceEligibility } from '../../domain/experiment-workspace';
 import type { ResearchSnapshot } from '../../application/ports/research-repository';
 import { mockResearchRepository as repo } from './mock-research-repository';
 const actor = (
@@ -352,5 +353,32 @@ describe('research workspaces', () => {
         body: 'Archived project cannot be changed',
       }).ok,
     ).toBe(false);
+  });
+});
+
+describe('browser research workspace eligibility', () => {
+  test('requires authorized scoped research or engineering participant and eligible version', () => {
+    const snapshot = repo.initial();
+    const d = repo.detail(snapshot, casey, 'efficient-inference')!;
+    const e = d.project.experiments.find((record) => record.id === 'browser-evaluation')!;
+    const reason = (experiment = e, usable = true) =>
+      workspaceEligibility(d.project, experiment, d.role, d.scope, casey, usable);
+    expect(reason()).toBeNull();
+    expect(reason(e, false)).toMatch(/blocked/);
+    expect(reason({ ...e, stage: 'Draft' })).toMatch(/authorization/);
+    expect(reason({ ...e, contributors: ['jordan'] })).toMatch(/assigned/);
+    expect(
+      workspaceEligibility({ ...d.project, status: 'archived' }, e, d.role, d.scope, casey, true),
+    ).toMatch(/archived/);
+    expect(workspaceEligibility(d.project, e, d.role, d.scope, atlas, true)).toMatch(
+      /authorized project/,
+    );
+    for (const a of [jordan, riley]) {
+      const other = repo.detail(snapshot, a, d.project.id)!;
+      expect(
+        workspaceEligibility(other.project, e, other.role, other.scope, a, true),
+      ).not.toBeNull();
+    }
+    expect(workspaceEligibility(d.project, e, d.role, d.scope, guest, true)).not.toBeNull();
   });
 });

@@ -22,6 +22,7 @@ import type { ContributorDiscipline, ContributorProfile } from '@neumae/contract
 import { useDatasets } from '@/modules/datasets/client';
 import { resolveScope, usePreview } from '@/modules/tenancy';
 import { tracks, levels } from '../../domain/contributors';
+import { workspaceEligibility } from '../../domain/experiment-workspace';
 import {
   recommendDatasets,
   recommendResearch,
@@ -115,6 +116,22 @@ function AdmittedDashboard({ profile }: { profile: ContributorProfile }) {
     access: research.detail(project.id),
     request: research.request(project.id),
   }));
+  const readyExperiment = projectViews.flatMap(
+    ({ access }) =>
+      access?.project.experiments
+        .filter((experiment) => {
+          const pinned = data.links(access.project.id, experiment.id).at(-1);
+          return !workspaceEligibility(
+            access.project,
+            experiment,
+            access.role,
+            access.scope,
+            research.actor,
+            !pinned || pinned.usable,
+          );
+        })
+        .map((experiment) => ({ projectId: access.project.id, experiment })) ?? [],
+  )[0];
   const researchWork = summarizeResearchWork(
     projectViews.flatMap(({ access }) => access?.project.experiments ?? []),
     profile.identityId,
@@ -234,6 +251,23 @@ function AdmittedDashboard({ profile }: { profile: ContributorProfile }) {
             )}
           </section>
 
+          {readyExperiment && selectedTrack !== 'data-contributor' && (
+            <Card className="labs-resume-experiment">
+              <div className="labs-path-icon">
+                <FlaskConical size={24} aria-hidden="true" />
+              </div>
+              <div>
+                <h2>{readyExperiment.experiment.title}</h2>
+                <p className="muted-copy">An authorized local research walkthrough is ready.</p>
+              </div>
+              <Link
+                className={buttonClass()}
+                href={`/labs/research/${readyExperiment.projectId}/experiments/${readyExperiment.experiment.id}`}
+              >
+                Continue browser experiment
+              </Link>
+            </Card>
+          )}
           <div className="labs-dashboard-grid">
             <div className="labs-dashboard-main">
               <section className="labs-dashboard-section">

@@ -71,6 +71,13 @@ export function ResearchProjectView({
     );
   if (!internal) return <PublicProject p={p} />;
   const base = projectPath(id);
+  if (section === 'experiments' && experimentId) {
+    return (
+      <div className="page-stack research-page research-experiment-page">
+        <ExperimentPanel key={experimentId} detail={internal} id={experimentId} />
+      </div>
+    );
+  }
   return (
     <div className="page-stack research-page">
       <Link className="text-link research-inline" href={researchPath}>
@@ -113,12 +120,7 @@ export function ResearchProjectView({
         })}
       </nav>
       {section === 'overview' && <Overview detail={internal} />}
-      {section === 'experiments' &&
-        (experimentId ? (
-          <ExperimentPanel key={experimentId} detail={internal} id={experimentId} />
-        ) : (
-          <ExperimentsPanel detail={internal} />
-        ))}
+      {section === 'experiments' && <ExperimentsPanel detail={internal} />}
       {section === 'tasks' && <TasksPanel detail={internal} />}
       {section === 'team' && <TeamPanel detail={internal} />}
       {section === 'discussions' && <DiscussionsPanel detail={internal} />}
