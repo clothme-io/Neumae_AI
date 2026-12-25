@@ -29,6 +29,7 @@ import {
 import { productName } from '@neumae/brand';
 import type { Product } from '@neumae/contracts';
 import { usePreview } from './preview-context';
+import { productHome } from '../domain/experience';
 import { accessibleWorkspaces, makeScope, roleLabels } from '../domain/workspace';
 type NewProduct = 'cloud' | 'enterprise' | 'labs';
 export function WorkspaceDirectory({ product }: { product?: Product }) {
@@ -36,7 +37,9 @@ export function WorkspaceDirectory({ product }: { product?: Product }) {
   const router = useRouter();
   const [open, setOpen] = useState(false),
     [name, setName] = useState(''),
-    [newProduct, setNewProduct] = useState<NewProduct>('cloud'),
+    [newProduct, setNewProduct] = useState<NewProduct>(
+      product === 'enterprise' || product === 'labs' ? product : 'cloud',
+    ),
     [error, setError] = useState('');
   const rows = accessibleWorkspaces(state).filter(
     (r) => !product || r.workspace.product === product,
@@ -85,16 +88,21 @@ export function WorkspaceDirectory({ product }: { product?: Product }) {
           onOpenChange={(v) => {
             setOpen(v);
             setError('');
-            if (v) setName('');
+            if (v) {
+              setName('');
+              setNewProduct(product === 'enterprise' || product === 'labs' ? product : 'cloud');
+            }
           }}
         >
-          <DialogTrigger asChild>
-            <Button>
-              <Plus size={16} /> New organization
-            </Button>
-          </DialogTrigger>
+          {product !== 'personal' && (
+            <DialogTrigger asChild>
+              <Button>
+                <Plus size={16} /> New organization
+              </Button>
+            </DialogTrigger>
+          )}
           <DialogContent
-            title="Create demo organization"
+            title="Create organization"
             description="Creates an independent fictional tenant in memory."
           >
             <form className="auth-form" onSubmit={create} noValidate>
@@ -150,7 +158,7 @@ export function WorkspaceDirectory({ product }: { product?: Product }) {
         {rows.length === 0 ? (
           <EmptyState
             title="No workspaces for this product"
-            description="Add an experience to create a fictional workspace."
+            description="Add an experience to create a workspace in this preview."
             action={
               <Link className={buttonClass()} href="/onboarding">
                 Explore experiences
@@ -188,12 +196,13 @@ export function WorkspaceDirectory({ product }: { product?: Product }) {
                     <Button
                       variant="secondary"
                       size="sm"
+                      aria-label={'Open ' + workspace.name}
                       onClick={() => {
                         const result = dispatch({
                           type: 'switch',
                           scope: makeScope(state.identityId!, tenant.id, workspace.id),
                         });
-                        if (result.ok) router.push('/workspaces/' + workspace.id);
+                        if (result.ok) router.push(productHome(workspace.product));
                         else setError(result.error);
                       }}
                     >

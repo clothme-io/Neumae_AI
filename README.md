@@ -1,4 +1,4 @@
-# Neumae frontend — model integration & release management (v0.11.0)
+# Neumae frontend — model integration & release management (v0.11.2)
 
 A pnpm/Turborepo Next.js workspace. The root engineering standard and AGENTS.md are the instructions for contributors and coding agents.
 
@@ -15,7 +15,7 @@ Open http://localhost:3000. Begin on the public landing page. Choose Create acco
 
 ## Labs contributor review
 
-From the landing page, select Log in and choose one of the fictional admitted contributor identities:
+From the landing page, select Log in and enter the matching @example.test email and test password for one of these fictional identities:
 
 - Jordan Lee — data and knowledge contributions, no coding required. Explore eligible datasets and track scoped contributions.
 - Casey Chen — engineering, model efficiency and collaboration opportunities.

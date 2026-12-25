@@ -32,6 +32,7 @@ import {
 import { productName } from '@neumae/brand';
 import type { AssignableRole, PreviewCommand, WorkspaceScope } from '@neumae/contracts';
 import { usePreview } from './preview-context';
+import { productHome } from '../domain/experience';
 import {
   scopedView,
   roleLabels,
@@ -70,7 +71,7 @@ export function WorkspaceDetail({
     return (
       <EmptyState
         title="Workspace unavailable"
-        description="This workspace is not selected or is not available to this preview identity. Select a workspace from the directory."
+        description="This workspace is not selected or is not available to your account. Select a workspace from the directory."
         icon={<Lock size={25} />}
         action={
           <Link className={buttonClass()} href="/workspaces">
@@ -175,19 +176,17 @@ function ScopedDetail({
               <h2>{productName(view.workspace.product)} workspace</h2>
               <p className="lead">
                 {view.workspace.product === 'labs'
-                  ? 'Explore the public model registry. Research, datasets and contributor applications will follow in the next milestones.'
+                  ? 'Explore models, research projects, datasets and improvement proposals. Contributor access is reviewed separately.'
                   : view.workspace.product === 'cloud'
-                    ? 'Cloud project deployment and resource management will follow in a later milestone.'
+                    ? 'View your Cloud workspace and team. Project deployment and infrastructure services are not connected.'
                     : view.workspace.product === 'personal'
-                      ? 'The private assistant, memory and family experiences will follow in a later milestone.'
-                      : 'Product features will follow after the shared identity foundation.'}
+                      ? 'Explore the assistant and available personal profiles. Live models, memory and family safeguards are not connected.'
+                      : 'View your institutional workspace and team. Private Living Models and knowledge services are not connected.'}
               </p>
             </div>
-            {view.workspace.product === 'labs' && (
-              <Link className={buttonClass('secondary')} href="/labs/models">
-                Model registry <ArrowRight size={16} />
-              </Link>
-            )}
+            <Link className={buttonClass('secondary')} href={productHome(view.workspace.product)}>
+              Open {productName(view.workspace.product)} <ArrowRight size={16} />
+            </Link>
           </Card>
           <Card className="workspace-next">
             <span className="intro-icon">
@@ -264,7 +263,7 @@ function ScopedDetail({
           {(!manage || !collaboration) && (
             <Alert tone="info" title="Membership changes unavailable">
               {!collaboration
-                ? 'Personal tenants remain independent. Family profiles are a future feature.'
+                ? 'Personal tenants remain independent. Family profiles are managed separately from membership roles.'
                 : 'Only owners and administrators can change membership roles.'}
             </Alert>
           )}

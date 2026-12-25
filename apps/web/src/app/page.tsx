@@ -16,7 +16,7 @@ import { brand, productName } from '@neumae/brand';
 import { buttonClass } from '@neumae/ui';
 import { BrandLockup } from '@/components/brand-lockup';
 import { ThemeControl } from '@/components/theme-control';
-import { LandingActions } from '@/components/landing-actions';
+import { FooterAccountLinks, LandingActions } from '@/components/landing-actions';
 
 const products = [
   {
@@ -269,8 +269,7 @@ export default function Home() {
         </div>
         <div>
           <strong>Account</strong>
-          <Link href="/sign-in">Log in</Link>
-          <Link href="/sign-up">Create account</Link>
+          <FooterAccountLinks />
           <span>UI preview · v{brand.previewVersion}</span>
         </div>
       </footer>

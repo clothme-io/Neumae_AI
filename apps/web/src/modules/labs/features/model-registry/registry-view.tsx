@@ -4,6 +4,8 @@ import { productName } from '@neumae/brand';
 import { Badge, Button, Card, Input, Select, EmptyState, buttonClass } from '@neumae/ui';
 import type { RegistryFilter } from '@neumae/contracts';
 import type { Model } from '../../domain/model';
+import { RegistryFilterForm } from './registry-filter-form';
+import { ModelContributionAction, ModelContributionBanner } from './model-contribution-entry';
 export function parseRegistryFilter(
   params: Record<string, string | string[] | undefined>,
 ): RegistryFilter {
@@ -44,9 +46,7 @@ export function RegistryView({
             <Link href="/labs/playground" className={buttonClass()}>
               <Play size={16} /> Open playground
             </Link>
-            <Link href="/contribute" className={buttonClass('secondary')}>
-              Become a contributor
-            </Link>
+            <ModelContributionAction />
           </div>
         </div>
         <div className="labs-preview-summary">
@@ -66,7 +66,7 @@ export function RegistryView({
             {models.length} of {total}
           </span>
         </div>
-        <form className="filter-row" action="/labs/models" method="get">
+        <RegistryFilterForm key={JSON.stringify(filter)}>
           <label className="search-field">
             <Search size={17} aria-hidden="true" />
             <span className="sr-only">Search models</span>
@@ -105,7 +105,7 @@ export function RegistryView({
               Clear
             </Link>
           )}
-        </form>
+        </RegistryFilterForm>
         {models.length === 0 ? (
           <EmptyState
             icon={<Search size={23} />}
@@ -146,7 +146,7 @@ export function RegistryView({
           </div>
         )}
       </section>
-      <Card className="release-contribute labs-contribution-banner">
+      <ModelContributionBanner>
         <div>
           <p className="eyebrow">Founding Contributor Programme</p>
           <h2>Help build the next generation of intelligence.</h2>
@@ -155,10 +155,7 @@ export function RegistryView({
             without writing code.
           </p>
         </div>
-        <Link href="/contribute" className={buttonClass('primary')}>
-          Explore contribution
-        </Link>
-      </Card>
+      </ModelContributionBanner>
       <Card className="notice">
         <p>
           <strong>Release readiness.</strong> Actual model cards, licensing, independent evaluations

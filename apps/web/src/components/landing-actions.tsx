@@ -24,3 +24,15 @@ export function LandingActions({ hero = false }: { hero?: boolean }) {
     </div>
   );
 }
+
+export function FooterAccountLinks() {
+  const { state } = usePreview();
+  return state.identityId ? (
+    <Link href={accountHome(state)}>Continue to account</Link>
+  ) : (
+    <>
+      <Link href="/sign-in">Log in</Link>
+      <Link href="/sign-up">Create account</Link>
+    </>
+  );
+}

@@ -102,9 +102,9 @@ for (const journey of journeys) {
       await expect(page.getByText('A fictional question', { exact: true })).toBeVisible();
       await expect(page.getByText('Neumae · Scripted preview')).toBeVisible();
       if (journey.path === 'family') {
-        await page.getByLabel('Demo family profile').selectOption('Household demo');
+        await page.getByLabel('Family profile').selectOption('Household profile');
         await expect(page.getByText('A fictional question', { exact: true })).toHaveCount(0);
-        await page.getByLabel('Demo family profile').selectOption('Personal');
+        await page.getByLabel('Family profile').selectOption('Personal');
         await expect(page.getByText('A fictional question', { exact: true })).toBeVisible();
       }
       await page.getByRole('button', { name: 'New chat' }).click();

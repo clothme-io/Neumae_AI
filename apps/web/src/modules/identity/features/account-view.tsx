@@ -33,7 +33,7 @@ export function AccountView({ section }: { section: AccountSection }) {
       <div className="page-heading">
         <div>
           <h1>Account settings</h1>
-          <p className="lead">Manage your individual account.</p>
+          <p className="lead">Your account details.</p>
         </div>
         <Button variant="secondary" onClick={signOut}>
           <LogOut size={16} /> Log out
@@ -51,8 +51,8 @@ export function AccountView({ section }: { section: AccountSection }) {
             </div>
           </div>
           <p className="muted-copy">
-            Preview account. Changes are local to this browser session and are cleared when you log
-            out.
+            Preview account. Profile editing and account security will be available when account
+            services are connected.
           </p>
         </Card>
       ) : (

@@ -48,7 +48,7 @@ export function CloudHome() {
         <EmptyState
           icon={<FolderKanban size={28} />}
           title="Your cloud projects will appear here"
-          description="Deploy applications and services, configure environments and templates, and manage their infrastructure when the deployment preview is built."
+          description="Project creation, environments, templates and service deployment are planned for this workspace. They are not available yet."
         />
       </Card>
       {team && (

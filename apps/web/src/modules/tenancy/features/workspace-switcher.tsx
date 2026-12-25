@@ -37,7 +37,8 @@ export function WorkspaceSwitcher({ onNavigate }: { onNavigate?: () => void }) {
             <strong>{current?.workspace.name ?? 'Select workspace'}</strong>
             <small>
               {current
-                ? productName(current.workspace.product) +
+                ? current.tenant.kind.charAt(0).toUpperCase() +
+                  current.tenant.kind.slice(1) +
                   ' · ' +
                   roleLabels[current.membership.role]
                 : 'No workspace selected'}

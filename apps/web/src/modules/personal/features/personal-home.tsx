@@ -47,7 +47,7 @@ function Chat({ name, family }: { name: string; family: boolean }) {
       {family && (
         <div className="family-profile-bar" id="family">
           <Users size={18} />
-          <Field id="family-profile" label="Demo family profile">
+          <Field id="family-profile" label="Family profile">
             <select
               id="family-profile"
               className="ui-input"
@@ -58,7 +58,7 @@ function Chat({ name, family }: { name: string; family: boolean }) {
               }}
             >
               <option>Personal</option>
-              <option>Household demo</option>
+              <option>Household profile</option>
             </select>
           </Field>
           <p className="muted-copy">
@@ -135,7 +135,7 @@ export function PersonalHome() {
     return (
       <EmptyState
         title="Your personal intelligence"
-        description="Log in or create a fictional account to begin."
+        description="Log in or create an account to begin."
         action={
           <Link href="/sign-in" className={buttonClass()}>
             Log in
