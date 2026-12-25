@@ -3,7 +3,13 @@ import Link from 'next/link';
 import { buttonClass } from '@neumae/ui';
 import { accountHome, usePreview } from '@/modules/tenancy';
 
-export function LandingActions({ hero = false }: { hero?: boolean }) {
+export function LandingActions({
+  hero = false,
+  community = false,
+}: {
+  hero?: boolean;
+  community?: boolean;
+}) {
   const { state } = usePreview();
   if (state.identityId)
     return (
@@ -19,7 +25,7 @@ export function LandingActions({ hero = false }: { hero?: boolean }) {
         </Link>
       )}
       <Link className={buttonClass('primary', hero ? 'lg' : 'md')} href="/sign-up">
-        Create account
+        {community ? 'Join community' : 'Create account'}
       </Link>
     </div>
   );

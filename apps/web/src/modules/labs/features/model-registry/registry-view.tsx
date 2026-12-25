@@ -46,6 +46,9 @@ export function RegistryView({
             <Link href="/labs/playground" className={buttonClass()}>
               <Play size={16} /> Open playground
             </Link>
+            <Link href="/project" className={buttonClass('secondary')}>
+              Frontier Model project
+            </Link>
             <ModelContributionAction />
           </div>
         </div>
