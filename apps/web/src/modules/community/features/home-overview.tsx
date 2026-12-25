@@ -1,156 +1,102 @@
 import Link from 'next/link';
-import { ClipboardCheck, FlaskConical, GitMerge, GitPullRequest } from 'lucide-react';
-import { brand, productName } from '@neumae/brand';
+import { brand } from '@neumae/brand';
 import { buttonClass } from '@neumae/ui';
-import { flagship, milestones, workstreams } from '../domain/project';
 import { ContributionAction } from './actions';
-import { ProjectSymbol, workstreamIcons } from './shared';
 
-const improvementStages = [
-  {
-    title: 'Propose',
-    description: 'Describe a change and the evidence it needs.',
-    Icon: GitPullRequest,
-  },
-  {
-    title: 'Experiment',
-    description: 'Test and document the results.',
-    Icon: FlaskConical,
-  },
-  {
-    title: 'Review',
-    description: 'Independently examine the evidence.',
-    Icon: ClipboardCheck,
-  },
-  {
-    title: 'Integrate',
-    description: 'Merge accepted changes under release controls.',
-    Icon: GitMerge,
-  },
-] as const;
-
-/** Public, editorial introduction. Detailed project records live in their dedicated tabs. */
+/** Introduce the initiative itself. Project details belong to the separate public tabs. */
 export function HomeOverview() {
   return (
-    <article className="community-overview" aria-label="About the intelligence project">
-      <section className="overview-section overview-model" aria-labelledby="overview-aurora">
-        <div className="overview-heading">
-          <ProjectSymbol />
-          <h2 id="overview-aurora">{flagship.name}</h2>
-          <p className="overview-lead">A frontier language model we can build together.</p>
-          <p>
-            {flagship.name} is {brand.name}’s first planned language model. We will begin with a
-            reproducible baseline and improve it through contributions to its architecture, training
-            data, evaluation and research.
+    <article className="community-overview" aria-label={`About ${brand.name}`}>
+      <section className="overview-introduction" aria-labelledby="overview-about">
+        <h2 id="overview-about">What is {brand.name}?</h2>
+        <div className="overview-intro-copy">
+          <p className="overview-statement">
+            {brand.name} is a global, community-led project to develop free, open-source frontier
+            artificial intelligence.
           </p>
-          <div className="overview-actions">
-            <Link href="/project" className={buttonClass('primary')}>
-              View project
-            </Link>
-            <Link href="/project/roadmap" className={buttonClass('secondary')}>
-              Development roadmap
-            </Link>
-          </div>
-          <p className="overview-status">Not yet released · {flagship.licensing}</p>
-        </div>
-        <div className="overview-baseline">
-          <h3>{flagship.milestone}</h3>
-          <ol className="overview-milestones">
-            {milestones.map((step) => (
-              <li key={step.id}>
-                <strong>{step.name}</strong>
-                <span>{step.description}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="overview-section" aria-labelledby="overview-workstreams">
-        <div className="overview-heading">
-          <h2 id="overview-workstreams">One model, many kinds of expertise.</h2>
           <p>
-            You do not have to be an AI engineer to help advance intelligence. Researchers, software
-            engineers, domain specialists and evaluators can contribute in different ways toward a
-            shared model.
+            We believe the future of intelligence should be shaped not by a few, but by the
+            collective ingenuity of humanity. By bringing together researchers, engineers, subject
+            experts and institutions, we aim to make advanced intelligence a shared resource that
+            people everywhere can help build, understand and use.
           </p>
-        </div>
-        <ul className="overview-workstreams">
-          {workstreams.map((workstream) => {
-            const Icon = workstreamIcons[workstream.id];
-            return (
-              <li key={workstream.id}>
-                <Link href={`/project/working-groups#${workstream.id}`}>
-                  <span className="overview-workstream-icon">
-                    <Icon size={24} aria-hidden="true" />
-                  </span>
-                  <h3>{workstream.name}</h3>
-                  <p>{workstream.description}</p>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-        <div className="overview-heading">
-          <p>
-            {productName('labs')} is being designed for browser-based collaboration, experimentation
-            and dataset contribution, including contributors who focus entirely on knowledge and
-            data.
-          </p>
-          <Link href="/project/contribute" className={buttonClass('secondary')}>
-            Explore ways to contribute
+          <Link href="/project/standards" className="overview-text-link">
+            Read the project principles
           </Link>
         </div>
       </section>
 
-      <section className="overview-section" aria-labelledby="overview-improvements">
-        <div className="overview-heading">
-          <h2 id="overview-improvements">Improve intelligence through open development.</h2>
+      <section className="overview-story" aria-labelledby="overview-community">
+        <div className="overview-story-copy">
+          <h2 id="overview-community">Developed by the community, not just for the community.</h2>
           <p>
-            A proposed improvement should be discussable, testable and reproducible. The project
-            uses a governed proposal process so that accepted work can build on the discoveries of
-            others.
+            Intelligence is more than software. It needs research, engineering, language, culture,
+            scientific knowledge and real-world experience. Everyone has something different to
+            bring to its development.
           </p>
         </div>
-        <ol className="overview-improvement-stages">
-          {improvementStages.map(({ title, description, Icon }) => (
-            <li key={title}>
-              <Icon size={23} aria-hidden="true" />
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="overview-heading">
+        <div className="overview-story-detail">
+          <h3>Research and development in the open</h3>
           <p>
-            Independent scientific review, evaluation and release authorization protect the
-            integrity of the shared model. Public records will follow approved disclosure rules.
+            Contributors can propose ideas, collaborate on experiments, curate authorized data and
+            independently review results. Accepted improvements become part of a shared body of
+            work, so the next contributor can build on what came before.
           </p>
-          <div className="overview-actions">
-            <Link href="/project/improvements" className={buttonClass('secondary')}>
-              Improvement proposals
+          <h3>Recognition for meaningful contributions</h3>
+          <p>
+            Our contributor programme is designed to recognize verified work, support research with
+            budgeted compute and reward eligible contributions when funding is available.
+          </p>
+          <div className="overview-links">
+            <Link href="/project/contribute" className="overview-text-link">
+              How to contribute
             </Link>
-            <Link href="/project/standards" className={buttonClass('secondary')}>
-              Project standards
+            <Link href="/project/improvements" className="overview-text-link">
+              Improvement process
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="overview-section overview-join" aria-labelledby="overview-community">
-        <div className="overview-heading">
-          <h2 id="overview-community">Build it together. Share in its success.</h2>
+      <section className="overview-story" aria-labelledby="overview-access">
+        <div className="overview-story-copy">
+          <h2 id="overview-access">Intelligence everyone can build on.</h2>
           <p>
-            Meaningful contributions should be recognized. The approved contributor programme
-            provides for attribution, graduated compute access, funded rewards and a share of
-            eligible distributable surplus when the programme becomes operational.
+            Our vision is not a single application, but a common intelligence ecosystem that can be
+            adapted to the needs of individuals, developers and institutions.
           </p>
-          <div className="overview-actions">
-            <ContributionAction />
-            <Link href="/project/contributors" className={buttonClass('secondary')}>
-              Meet the contributors
-            </Link>
+        </div>
+        <dl className="overview-audiences">
+          <div>
+            <dt>For individuals</dt>
+            <dd>Personal intelligence that you can control, learn from and take with you.</dd>
           </div>
+          <div>
+            <dt>For developers</dt>
+            <dd>Open standards and adaptable models for building new applications and services.</dd>
+          </div>
+          <div>
+            <dt>For institutions</dt>
+            <dd>
+              Private, governed intelligence that can learn from their own authorized knowledge.
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="overview-invitation" aria-labelledby="overview-join">
+        <div>
+          <h2 id="overview-join">Help shape the future of intelligence.</h2>
+          <p>
+            Whether you write code, conduct research or bring knowledge from another field, there is
+            a place for you in the project.
+          </p>
+        </div>
+        <div className="overview-actions">
+          <ContributionAction />
+          <Link href="/project/contributors" className={buttonClass('secondary')}>
+            Explore the community
+          </Link>
         </div>
       </section>
     </article>

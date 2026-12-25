@@ -16,7 +16,9 @@ for (const theme of ['Light', 'Dark']) {
       page.getByText('The Community Developed Intelligence Project', { exact: true }),
     ).toBeVisible();
     await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: 'Aurora' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'What is Neumae?' })).toBeVisible();
+    await expect(page.getByText('Aurora', { exact: false })).toHaveCount(0);
+    await expect(page.getByRole('complementary', { name: 'Project community' })).toHaveCount(0);
     await expect(
       page.locator('.community-intro').getByText('Founding phase', { exact: true }),
     ).toHaveCount(0);
@@ -42,6 +44,11 @@ for (const theme of ['Light', 'Dark']) {
     expect(
       (await audit()).violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) })),
     ).toEqual([]);
+    await page
+      .getByRole('navigation', { name: 'Community project navigation' })
+      .getByRole('link', { name: 'Models', exact: true })
+      .click();
+    await expect(page.getByRole('heading', { name: 'Aurora', exact: true })).toBeVisible();
     await page.getByRole('link', { name: 'View project' }).click();
     await expect(page).toHaveURL('/project');
     await expect(page.getByRole('heading', { name: 'Aurora', exact: true })).toBeVisible();
@@ -198,16 +205,22 @@ for (const theme of ['Light', 'Dark']) {
     await expect(main.getByRole('heading', { name: 'Proposed working groups' })).toBeVisible();
     await nav.getByRole('link', { name: 'Overview', exact: true }).click();
     await expect(page).toHaveURL('/');
-    await expect(main.getByRole('heading', { name: 'Aurora', exact: true })).toBeVisible();
+    await expect(main.getByRole('heading', { name: 'What is Neumae?', exact: true })).toBeVisible();
     await expect(
-      main.getByRole('heading', { name: 'One model, many kinds of expertise.' }),
+      main.getByRole('heading', {
+        name: 'Developed by the community, not just for the community.',
+      }),
     ).toBeVisible();
     await expect(
-      main.getByRole('heading', { name: 'Improve intelligence through open development.' }),
+      main.getByRole('heading', { name: 'Intelligence everyone can build on.' }),
     ).toBeVisible();
     await expect(
-      main.getByRole('heading', { name: 'Build it together. Share in its success.' }),
+      main.getByRole('heading', { name: 'Help shape the future of intelligence.' }),
     ).toBeVisible();
-    await expect(side.getByRole('heading', { name: 'Contributors', exact: true })).toBeVisible();
+    await expect(main.getByText('Aurora', { exact: false })).toHaveCount(0);
+    await expect(side).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
   });
 }

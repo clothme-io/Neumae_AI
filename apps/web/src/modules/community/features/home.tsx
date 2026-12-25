@@ -31,7 +31,11 @@ export function CommunityHome({ section = 'overview' }: { section?: HomeSection 
         </div>
       </section>
       <PublicTabs home section={section} />
-      <div className="community-layout">
+      <div
+        className={
+          section === 'overview' ? 'community-layout community-layout-overview' : 'community-layout'
+        }
+      >
         <div className="community-column">
           {section === 'overview' ? (
             <HomeOverview />
@@ -41,7 +45,7 @@ export function CommunityHome({ section = 'overview' }: { section?: HomeSection 
             <PublicSectionContent section={section} />
           )}
         </div>
-        <SectionSidebar home section={section} />
+        {section !== 'overview' && <SectionSidebar home section={section} />}
       </div>
       <Ecosystem />
     </PublicShell>

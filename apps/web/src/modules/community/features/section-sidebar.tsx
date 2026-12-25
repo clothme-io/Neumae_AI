@@ -23,7 +23,6 @@ const sidebarPanels = {
   activity: [ReleasePanel, GovernancePanel, ContributorsPanel],
   contribute: [ContributorsPanel, RecognitionPanel, GroupsPanel],
 } as const;
-const homeOverview = [ContributorsPanel, StatusPanel, ActivityPanel];
 const projectOverview = [
   StatusPanel,
   ContributorsPanel,
@@ -39,8 +38,7 @@ export function SectionSidebar({
   section: HomeSection | PublicSection;
   home?: boolean;
 }) {
-  const panels =
-    section === 'overview' ? (home ? homeOverview : projectOverview) : sidebarPanels[section];
+  const panels = section === 'overview' ? projectOverview : sidebarPanels[section];
   return (
     <aside
       className="community-column"
