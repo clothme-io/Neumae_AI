@@ -25,3 +25,4 @@ export * from './model-release';
 export * from './contributor-preview';
 export * from './research-preview';
 export * from './dataset-preview';
+export * from './proposal-preview';

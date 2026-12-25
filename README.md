@@ -1,4 +1,4 @@
-# Neumae frontend — browser research workspace (v0.9.0)
+# Neumae frontend — improvement proposals & scientific review (v0.10.0)
 
 A pnpm/Turborepo Next.js workspace. The root engineering standard and AGENTS.md are the instructions for contributors and coding agents.
 
@@ -22,7 +22,7 @@ From the landing page, select Log in and choose one of the fictional admitted co
 - Riley Park — research, model evaluation and assigned review work.
 - Taylor Reed and Drew Kim — applicant access; admitted dashboard records remain unavailable.
 
-The contributor dashboard uses the existing research and dataset preview providers to show scoped projects and requests, research experiments and assigned reviews, or data contributions and approved changes depending on the selected discipline. Recommendations use the active workspace and admitted disciplines. Multi-disciplinary contributors can change their selected opportunity track without changing authorization. Links lead to existing functioning UI-only workflows. Compute, formal improvement proposals and funded recognition or payouts are not connected.
+The contributor dashboard uses the existing research and dataset preview providers to show scoped projects and requests, research experiments and assigned reviews, or data contributions and approved changes depending on the selected discipline. Recommendations use the active workspace and admitted disciplines. Multi-disciplinary contributors can change their selected opportunity track without changing authorization. Links lead to existing functioning UI-only workflows. Compute, formal governance decisions and funded recognition or payouts are not connected.
 
 The public registry and model detail pages also lead directly to the founding contributor programme, including data-only application entry. No new model, dataset, admission or payment is real.
 
@@ -49,10 +49,16 @@ For an already installed system Chromium, pass `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/
 
 ## Next increment
 
-The founder-approved public entry and model release journeys form the baseline. UI-11 refines the admitted contributor experience without changing the programme's decision rules or workspace access policies. The next planned increment is the browser-based research and experimentation environment; improvement proposals and governance remain planned. Integrate Rust only after UI/API contract review.
+The founder-approved public entry and model release journeys form the baseline. UI-11 refines the admitted contributor experience without changing the programme's decision rules or workspace access policies. UI-12 adds the browser research walkthrough; UI-13 connects structured improvement proposals and independent scientific review to the existing research and dataset previews. Formal technical decisions, integrated testing and release authorization remain pending. Integrate Rust only after UI/API contract review.
 
 The symbol is the supplied raster artwork, not a reinterpreted monogram. The revised wordmark is a raster reference, not a final vector master. The UI uses CSS theme treatment; Geist Sans and Mono are the provisional interface fonts, and polished vector assets remain pending. No external AI or cloud service is contacted.
 
 ### Browser research walkthrough (UI-12)
 
 Log in with Casey, choose **Continue browser experiment**, or open Efficient inference → Experiments → Browser evaluation walkthrough. Review the pinned baseline, dataset metadata and criteria, inspect scripted notebook cells and illustrative parameter statistics, and run, cancel, interrupt or retry a local synthetic walkthrough. Successful runs expose invented comparison scores and a selectable reproducibility summary; they do not submit evidence, access weights, train models, allocate GPU capacity or incur charges. Reviewer and data-contributor views are read-only for the walkthrough, and existing research authorization and evidence workflows are unchanged. Notes and run history reset when leaving the scoped workspace.
+
+### Improvement proposals and scientific review (UI-13)
+
+From the landing page, log in as Casey for authoring or Riley for independent review. Open **Improvement proposals** from the Labs sidebar; explore the directory, My proposals, and the Scientific review queue. Casey can open the baseline experiment and create a proposal with its scoped evidence reference, revise the draft and request technical triage. Signed-in personal workspaces may also submit standalone concepts; project-linked proposals require access to the project. Published dataset version metadata can be referenced through the dataset page.
+
+Riley can inspect NIP-0001 from the scientific review queue. Its technical recommendation is unavailable until the linked fictional recorded experiment is independently validated; inspect the evidence, record the experiment validation, return to the proposal and complete the review checklist and rationale. Jordan can read and discuss the fictional dataset-provenance proposal, without access to confidential records. Preview security proposals restrict discovery to the author and assigned eligible reviewer. No actual credentials, confidentiality, committee appointment, scientific validation, publication, release, compute allocation, or payout occurs. All edits are local to the demo session. The approved OS-04/05/07/08/09/12 policies (FD-020) guide the preview; formal governance, appeals and backend enforcement remain future work.

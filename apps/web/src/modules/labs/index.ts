@@ -15,3 +15,6 @@ export { isDiscipline } from './domain/contributors';
 export { ResearchDirectory, NewResearchProject } from './features/research/directory';
 export { ResearchProjectView } from './features/research/project';
 export { LabsHome } from './features/contributor-dashboard/labs-home';
+
+export { ProposalPreviewProvider } from './composition/proposals';
+export { ProposalDirectory, NewProposal, ProposalDetail } from './features/proposals/proposals';
