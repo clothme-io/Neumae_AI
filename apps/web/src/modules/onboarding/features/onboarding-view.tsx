@@ -53,10 +53,10 @@ export function OnboardingView({ initialPath }: { initialPath?: OnboardingPath }
   if (!state.identityId)
     return (
       <div className="onboard-narrow">
-        <h1>Start your preview</h1>
-        <p className="lead">Choose a fictional identity to continue onboarding.</p>
+        <h1>Log in to continue</h1>
+        <p className="lead">Create an account or log in to set up your workspace.</p>
         <Link className={buttonClass()} href="/sign-in">
-          Sign in to demo
+          Log in
         </Link>
       </div>
     );
@@ -228,7 +228,7 @@ export function OnboardingView({ initialPath }: { initialPath?: OnboardingPath }
         <>
           <div className="onboard-heading">
             <h1>Review your setup</h1>
-            <p>Confirm your demo workspace and start exploring.</p>
+            <p>Confirm your workspace and start exploring.</p>
           </div>
           <dl className="review-list ui-card">
             <div>
@@ -253,8 +253,8 @@ export function OnboardingView({ initialPath }: { initialPath?: OnboardingPath }
             </div>
           </dl>
           <Alert title="Your workspace is independent" icon={<ShieldCheck size={20} />}>
-            This demo uses a local fixture. Production tenancy and access controls require Rust
-            enforcement.
+            This preview is local to your browser. Production tenancy and access controls require
+            Rust enforcement.
           </Alert>
           {error && <Alert tone="danger" title={error} announce />}
         </>
@@ -277,7 +277,7 @@ export function OnboardingView({ initialPath }: { initialPath?: OnboardingPath }
         )}
         {wizard.step === 'review' ? (
           <Button key="review" size="lg" onClick={finish}>
-            Create demo workspace <ArrowRight size={16} />
+            Create workspace <ArrowRight size={16} />
           </Button>
         ) : wizard.step === 'configure' ? (
           <Button key="configure" type="submit" form="onboard-config" size="lg">

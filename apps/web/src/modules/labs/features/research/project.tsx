@@ -169,7 +169,7 @@ function PublicProject({ p }: { p: ResearchSummary }) {
         <h2>Collaborate with this project</h2>
         {!actor.identityId ? (
           <Link className={buttonClass()} href="/sign-in">
-            Sign in to demo
+            Log in
           </Link>
         ) : !admitted(actor) ? (
           <Link href="/contribute" className={buttonClass()}>

@@ -26,3 +26,5 @@ export * from './contributor-preview';
 export * from './research-preview';
 export * from './dataset-preview';
 export * from './proposal-preview';
+
+export * from './release-candidate-preview';

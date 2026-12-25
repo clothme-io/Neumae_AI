@@ -1,3 +1,4 @@
+import { enterPreviewCredentials } from './support/account';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 async function nav(page: Page, name: string) {
@@ -8,8 +9,7 @@ async function nav(page: Page, name: string) {
 }
 async function signIn(page: Page, id: string) {
   await page.goto('/sign-in');
-  await page.getByLabel('Demo identity').selectOption(id);
-  await page.getByRole('button', { name: 'Enter demo workspace' }).click();
+  await enterPreviewCredentials(page, id);
   await page.waitForURL('**/labs');
   await nav(page, 'Datasets');
 }

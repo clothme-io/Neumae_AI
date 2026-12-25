@@ -278,7 +278,7 @@ function ScopedDetail({
                 header: 'Member',
                 cell: (r) => (
                   <div className="table-person">
-                    <strong>{r.person?.displayName ?? 'Unknown demo identity'}</strong>
+                    <strong>{r.person?.displayName ?? 'Unknown account'}</strong>
                     <small>
                       {r.person?.email}
                       {r.membership.identityId === scope.identityId ? ' · You' : ''}

@@ -21,3 +21,17 @@ export function isDemoEmail(email: string) {
 export function verifyDemoCode(code: string) {
   return code.trim() === '123456';
 }
+
+// These functions are for local UI fixtures only; they never authorize a real account.
+export function isPreviewPassword(password: string) {
+  return password === 'demo-password';
+}
+export function findPreviewIdentity(
+  identities: readonly { id: string; email: string; defaultExperience?: string }[],
+  email: string,
+) {
+  if (!isDemoEmail(email)) return undefined;
+  const normalizedEmail = email.trim().toLowerCase();
+  return identities.find((i) => i.defaultExperience && i.email.toLowerCase() === normalizedEmail)
+    ?.id;
+}

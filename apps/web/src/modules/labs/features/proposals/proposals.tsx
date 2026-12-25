@@ -54,6 +54,7 @@ import {
   proposalStageLabel,
 } from '../../domain/proposals';
 import { useProposals } from './context';
+import { useReleaseCandidates } from '../release-candidates/context';
 
 const coreStages = proposalStages.slice(0, 7);
 const fields = [
@@ -81,8 +82,8 @@ function stageTone(stage: ProposalStage) {
 function PreviewNotice() {
   return (
     <Alert title="Proposal development preview">
-      Fictional drafts and review decisions only. Changes are local to this demo session. No formal
-      committee appointment, publication, model release, license, compute or compensation is
+      Fictional drafts and review decisions only. Changes are local to this browser session. No
+      formal committee appointment, publication, model release, license, compute or compensation is
       authorized.
     </Alert>
   );
@@ -742,6 +743,7 @@ function ProposalActions({ p }: { p: ProposalRecord }) {
 }
 export function ProposalDetail({ id }: { id: string }) {
   const { env, detail, dispatch } = useProposals();
+  const release = useReleaseCandidates();
   const { report, feedback } = useFeedback();
   const p = detail(id);
   if (!p || !env.actor.active) return <Unavailable detail />;
@@ -950,6 +952,28 @@ export function ProposalDetail({ id }: { id: string }) {
               Eligibility here is not a measured result or official scientific finding.
             </p>
           </Card>
+          {release.sources.some((source) => source.proposalId === p.id) && (
+            <Card className="research-form-card">
+              <h2>Model integration</h2>
+              <Badge tone="success">Eligible for candidate intake</Badge>
+              <p className="muted-copy">
+                The recommendation is not release authorization. Integrated comparisons and separate
+                review remain required.
+              </p>
+              <Link
+                className={buttonClass('secondary')}
+                href={
+                  release.role === 'integration'
+                    ? '/labs/releases/new?proposal=' + encodeURIComponent(p.id)
+                    : '/labs/releases'
+                }
+              >
+                {release.role === 'integration'
+                  ? 'Prepare release candidate'
+                  : 'Inspect release management'}
+              </Link>
+            </Card>
+          )}
           <ProposalActions p={p} />
         </aside>
       </div>

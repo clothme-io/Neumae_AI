@@ -4,7 +4,11 @@ import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
 import './globals.css';
 import { WorkspacePreviewProvider } from '@/modules/tenancy';
-import { ContributorPreviewProvider, ProposalPreviewProvider } from '@/modules/labs';
+import {
+  ContributorPreviewProvider,
+  ProposalPreviewProvider,
+  ReleaseCandidatePreviewProvider,
+} from '@/modules/labs';
 import { DatasetPreviewProvider } from '@/modules/datasets';
 export const metadata: Metadata = {
   title: { default: brand.name, template: `%s · ${brand.name}` },
@@ -26,7 +30,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <WorkspacePreviewProvider>
           <ContributorPreviewProvider>
             <DatasetPreviewProvider>
-              <ProposalPreviewProvider>{children}</ProposalPreviewProvider>
+              <ProposalPreviewProvider>
+                <ReleaseCandidatePreviewProvider>{children}</ReleaseCandidatePreviewProvider>
+              </ProposalPreviewProvider>
             </DatasetPreviewProvider>
           </ContributorPreviewProvider>
         </WorkspacePreviewProvider>

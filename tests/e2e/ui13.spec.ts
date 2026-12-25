@@ -1,10 +1,10 @@
+import { enterPreviewCredentials } from './support/account';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 async function enter(page: Page, identity: string) {
   await page.goto('/');
   await page.getByRole('link', { name: 'Log in', exact: true }).first().click();
-  await page.getByLabel('Demo identity').selectOption(identity);
-  await page.getByRole('button', { name: 'Enter demo workspace' }).click();
+  await enterPreviewCredentials(page, identity);
   await expect(page).toHaveURL(/\/labs$/);
 }
 async function nav(page: Page, label: string) {
@@ -61,7 +61,11 @@ test('Casey creates a proposal from an experiment, revises it and requests triag
     .getByRole('navigation', { name: 'Project navigation' })
     .getByRole('link', { name: 'Experiments' })
     .click();
-  await page.getByRole('link', { name: 'Open experiment', exact: true }).click();
+  await page
+    .locator('.research-form-card')
+    .filter({ has: page.getByRole('heading', { name: 'Baseline comparison', exact: true }) })
+    .getByRole('link', { name: 'Open experiment', exact: true })
+    .click();
   await page.getByRole('link', { name: 'Create proposal from experiment' }).click();
   await expect(page.getByLabel('Evidence reference')).toHaveValue('experiment:baseline-comparison');
   await page.getByLabel('Proposal title').fill('Fictional paired evaluation improvement');

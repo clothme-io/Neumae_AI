@@ -32,10 +32,10 @@ export function PreviewNotice() {
 export function SignInNotice({ href = '/sign-in' }: { href?: string } = {}) {
   return (
     <div className="onboard-narrow">
-      <h1>Choose a demo identity</h1>
-      <p className="lead">Sign in to explore a private programme experience in this preview.</p>
+      <h1>Log in to continue</h1>
+      <p className="lead">Log in to access your contributor account.</p>
       <Link href={href} className={buttonClass()}>
-        Sign in to demo
+        Log in
       </Link>
     </div>
   );

@@ -13,12 +13,14 @@ The approved UI-04 plan is implemented as an in-memory Next.js preview. No infra
 
 ## Try the preview
 
-1. Start at /. Create account with a fictional name and a new @example.test email, the sample password, and verification code 123456. Complete onboarding to enter the appropriate product. Or log in with Alex Morgan (personal owner, organization owner, research member) or Jordan Lee (personal owner, institutional viewer) for seeded scenarios.
+1. Start at /. Create account with a fictional name and a new @example.test email, the test password `demo-password`, and verification code 123456. Complete onboarding to enter the appropriate product. Or enter alex@example.test (personal owner, organization owner, research member) or jordan@example.test (personal owner, institutional viewer) and the test password to open a seeded account.
 2. Use Add experience to start any onboarding path. Select fictional names/preferences.
 3. Switch to Northstar Studio as Alex, then use Current workspace to edit assignable roles and create or revoke draft invitations using @example.test addresses.
 4. Switch to Research Collective as Alex or Atlas Institute as Jordan and open Current workspace to see read-only management controls.
 5. Accept the synthetic invitation using RESEARCH-DEMO. No actual invitation email is sent.
-6. Sign out, refresh, or change identity to discard session changes. The public model registry still works.
+6. Log out, refresh, or log in as another seeded account to discard session changes. The public model registry still works.
+
+The v0.11.1 account-entry refinement removes the identity picker and hides unimplemented security options from normal navigation. Forgot password and legacy security routes explain that backend account services are not yet connected. New registrations exist only in memory.
 
 The UI route is not proof of authorization. User, tenant and workspace IDs in the mock scope are selectors, not credentials. All fixtures are publicly inspectable. No private profile or private dataset should be entered.
 

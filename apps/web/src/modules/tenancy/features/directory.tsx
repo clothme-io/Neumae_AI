@@ -59,12 +59,12 @@ export function WorkspaceDirectory({ product }: { product?: Product }) {
   if (!state.identityId)
     return (
       <EmptyState
-        title="Start a demo session"
-        description="Choose a fictional identity to explore available workspaces."
+        title="Log in to continue"
+        description="Log in to access your workspaces."
         icon={<LogIn size={24} />}
         action={
           <Link className={buttonClass()} href="/sign-in">
-            Sign in
+            Log in
           </Link>
         }
       />

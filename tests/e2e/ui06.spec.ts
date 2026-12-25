@@ -1,10 +1,10 @@
+import { enterPreviewCredentials } from './support/account';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 async function signIn(page: Page, identity: string) {
   await page.goto('/sign-in');
-  await page.getByLabel('Demo identity').selectOption(identity);
-  await page.getByRole('button', { name: 'Enter demo workspace' }).click();
+  await enterPreviewCredentials(page, identity);
   await page.waitForURL(identity === 'alex' ? '**/personal' : '**/labs');
   if (identity === 'alex') {
     await page.getByRole('button', { name: /^Switch workspace/ }).click();
@@ -12,9 +12,8 @@ async function signIn(page: Page, identity: string) {
   }
 }
 async function enterApplication(page: Page) {
-  await page.getByRole('link', { name: 'Sign in to demo' }).click();
-  await page.getByLabel('Demo identity').selectOption('alex');
-  await page.getByRole('button', { name: 'Enter demo workspace' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Log in', exact: true }).click();
+  await enterPreviewCredentials(page, 'alex');
   await expect(page.getByRole('heading', { name: 'Choose your contribution areas' })).toBeVisible();
 }
 async function continueStep(page: Page) {
@@ -81,7 +80,7 @@ test('public landing and data-only application, optional evidence, validation, t
   await page.getByRole('button', { name: 'Confirm withdrawal' }).click();
   await expect(page.getByText('Withdrawn', { exact: true })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Choose a demo identity' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Log in to continue' })).toBeVisible();
   await signIn(page, 'alex');
   await page
     .getByRole('navigation', { name: 'Main navigation' })

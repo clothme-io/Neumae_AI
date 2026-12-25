@@ -93,7 +93,7 @@ function apply(state: PreviewState, command: PreviewCommand): PreviewResult {
   }
   if (command.type === 'verify-registration') {
     if (!state.pendingIdentity || command.code.trim() !== '123456')
-      return fail('Create a demo account and enter the sample code 123456.');
+      return fail('Create an account and enter the sample code 123456.');
     const identity = state.pendingIdentity;
     return ok(
       {
@@ -103,23 +103,23 @@ function apply(state: PreviewState, command: PreviewCommand): PreviewResult {
         identityId: identity.id,
         active: null,
       },
-      'Demo account verified.',
+      'Account verified locally.',
     );
   }
   if (command.type === 'sign-out')
     return ok(initialPreview(null), 'Preview signed out; local changes cleared.');
   if (command.type === 'sign-in') {
     if (!initialPreview(null).identities.some((i) => i.id === command.identityId))
-      return fail('Choose a demo identity.');
+      return fail('Account not available.');
     return ok(
       initialPreview(command.identityId),
-      'Demo identity selected; previous local changes cleared.',
+      'Signed in locally; previous local changes cleared.',
     );
   }
-  if (!state.identityId) return fail('Start a demo session first.');
+  if (!state.identityId) return fail('Log in first.');
   if (command.type === 'switch') {
     if (!resolveScope(state, command.scope, false))
-      return fail('That workspace is not available to this demo identity.');
+      return fail('That workspace is not available to this account.');
     return ok({ ...state, active: command.scope }, 'Workspace switched.');
   }
   if (command.type === 'complete-onboarding') {

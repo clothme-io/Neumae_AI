@@ -1,3 +1,4 @@
+import { scientificChecks } from '@neumae/contracts';
 import type {
   ProposalCommand,
   ProposalDraft,
@@ -72,6 +73,38 @@ function seed(
     recused: [],
   };
 }
+function recommendedSeed(id: string, draft: ProposalDraft): ProposalRecord {
+  const p = seed(id, draft, 'Technical recommendation', 'casey', 'Casey Chen');
+  const rationale = 'Synthetic independent review of ' + draft.title.toLowerCase() + '.';
+  return {
+    ...p,
+    history: [
+      {
+        stage: 'Independent validation',
+        authorId: 'casey',
+        name: 'Casey Chen',
+        note: 'Submitted fictional model-change evidence.',
+        revision: 1,
+      },
+      {
+        stage: 'Technical recommendation',
+        authorId: 'riley',
+        name: 'Riley Park',
+        note: rationale,
+        revision: 1,
+      },
+    ],
+    reviews: [
+      {
+        reviewerId: 'riley',
+        revision: 1,
+        checks: [...scientificChecks],
+        rationale,
+        outcome: 'Technical recommendation',
+      },
+    ],
+  };
+}
 function initial(): ProposalSnapshot {
   return {
     records: structuredClone([
@@ -109,6 +142,24 @@ function initial(): ProposalSnapshot {
         'casey',
         'Casey Chen',
       ),
+      recommendedSeed('NIP-0004', {
+        ...example,
+        title: 'Paired evaluation coverage protocol',
+        category: 'Implementation',
+        problem: 'Fictional coverage comparisons are not consistently versioned.',
+        solution: 'Integrate a pinned paired coverage evaluation protocol.',
+        evidence: { kind: 'experiment', experimentId: 'paired-coverage' },
+      }),
+      recommendedSeed('NIP-0005', {
+        ...example,
+        title: 'Response format consistency',
+        category: 'Implementation',
+        problem: 'Synthetic response format cases use inconsistent output conventions.',
+        solution: 'Include a versioned response format compatibility check.',
+        benefits: 'Report fictional format-consistency results on a paired test set.',
+        methodology: 'Inspect the independently validated formatting evaluation.',
+        evidence: { kind: 'experiment', experimentId: 'format-coverage' },
+      }),
     ]),
   };
 }

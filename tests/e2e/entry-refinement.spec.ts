@@ -36,8 +36,9 @@ for (const theme of ['Light', 'Dark']) {
     await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
     await verifyNoHorizontalOverflow(page);
     await verifyAccessible(page);
-    await page.getByLabel('Fictional full name').fill('Entry Example');
-    await page.getByLabel('Fictional email address').fill('entry@example.test');
+    await page.getByLabel('Full name').fill('Entry Example');
+    await page.getByLabel('Email address').fill('entry@example.test');
+    await page.getByLabel('Password').fill('demo-password');
     await page.getByRole('button', { name: 'Continue to verification' }).click();
     await expect(page.getByRole('heading', { name: 'Verify your email' })).toBeVisible();
     await verifyNoHorizontalOverflow(page);
@@ -76,7 +77,7 @@ for (const theme of ['Light', 'Dark']) {
     await page.getByRole('button', { name: 'Back' }).click();
     await expect(page.getByRole('heading', { name: /Set up your data contributor/ })).toBeVisible();
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
-    await page.getByRole('button', { name: 'Create demo workspace' }).click();
+    await page.getByRole('button', { name: 'Create workspace' }).click();
     await expect(
       page.getByRole('heading', { name: 'Data contribution', exact: true }),
     ).toBeVisible();
