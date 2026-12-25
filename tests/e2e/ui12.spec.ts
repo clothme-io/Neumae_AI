@@ -88,6 +88,7 @@ for (const identity of ['jordan', 'riley']) {
 }
 test('anonymous direct experiment URL is denied', async ({ page }) => {
   await page.goto('/labs/research/efficient-inference/experiments/browser-evaluation');
-  await expect(page.getByRole('heading', { name: 'Research project unavailable' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Browser research workspace' })).toHaveCount(0);
 });

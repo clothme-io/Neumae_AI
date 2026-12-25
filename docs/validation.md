@@ -184,3 +184,10 @@ Review baseline: approved PR #8 merged into main at `e29a8fe25a215500897e27bbc55
 
 - The initial seven-case readiness suite exposed four baseline failures/flow gaps; the other three checks passed. Visual review exposed an acquisition action for already-admitted contributors and an ambiguous workspace label; an eighth regression case now covers contributor-specific registry actions. After corrections, architecture (201 source TypeScript files), ESLint, TypeScript, Prettier, Next.js production build, all 108 Vitest tests and all 88 Playwright tests passed (80 existing + eight readiness tests). Targeted automated WCAG-tagged axe checks for both themes and phone width are not a full accessibility certification.
 - Recommend founder review of Labs-first scope and the corrected private preview. Prioritize a bounded account/profile and first-time contributor entry polish pass if approved. Keep Cloud/Enterprise and deeper Personal implementation explicitly separate from launch-critical Labs. Do not start Rust or merge the readiness revision without founder approval.
+
+## UI-15A/B — Community-first public project (v0.12.0)
+
+- Public landing page and dedicated shareable Frontier Model hub; both use the existing theme and brand tokens.
+- Public planning data is independent of signed-in tenant records and synthetic Labs fixtures. No example contributor names, benchmark claims, download availability, or actual activity counts are represented as public project evidence. Existing contribution paths remain role-aware.
+- Verified: `pnpm check` (108 unit tests including architecture, lint, type and formatting checks), `pnpm build`, and all 92 Playwright browser tests using a local Chromium executable. New tests exercise light desktop, dark mobile, public navigation, honest empty states, and signed-in tenant privacy.
+- The project remains a frontend preview; license selection, real public records, model release and production authentication await implementation/approval. No backend scope added.

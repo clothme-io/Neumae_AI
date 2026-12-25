@@ -1,4 +1,4 @@
-import { WorkspaceShell } from '@/components/workspace-shell';
+import { WorkspaceEntry } from '@/components/workspace-entry';
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <WorkspaceShell>{children}</WorkspaceShell>;
+  return <WorkspaceEntry>{children}</WorkspaceEntry>;
 }

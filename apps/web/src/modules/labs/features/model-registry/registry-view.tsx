@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { FileText, Code2, ScanLine, Search, Play } from 'lucide-react';
-import { productName } from '@neumae/brand';
+import { brand, productName } from '@neumae/brand';
 import { Badge, Button, Card, Input, Select, EmptyState, buttonClass } from '@neumae/ui';
 import type { RegistryFilter } from '@neumae/contracts';
 import type { Model } from '../../domain/model';
@@ -45,6 +45,9 @@ export function RegistryView({
           <div className="labs-hero-actions">
             <Link href="/labs/playground" className={buttonClass()}>
               <Play size={16} /> Open playground
+            </Link>
+            <Link href="/project" className={buttonClass('secondary')}>
+              {brand.community.flagshipName} project
             </Link>
             <ModelContributionAction />
           </div>

@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '@neumae/tokens/theme.css';
 @import '@neumae/ui/styles.css';
+@import './community.css';
 @source "../../../../packages/ui/src";
 * {
   box-sizing: border-box;

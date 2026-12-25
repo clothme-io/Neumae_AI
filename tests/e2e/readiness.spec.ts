@@ -132,8 +132,9 @@ test('signed-out product routes do not expose workspace records', async ({ page 
   for (const path of ['/cloud', '/enterprise', '/personal', '/workspaces', '/account/profile']) {
     await page.goto(path);
     await expect(
-      page.getByRole('main').getByRole('link', { name: 'Log in', exact: true }),
+      page.getByRole('main').getByRole('button', { name: 'Log in', exact: true }),
     ).toBeVisible();
+    await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
     await expect(page.getByText('Northstar Studio')).toHaveCount(0);
     await expect(page.getByText('Atlas Institute')).toHaveCount(0);
   }
