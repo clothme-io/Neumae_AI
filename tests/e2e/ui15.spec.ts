@@ -17,6 +17,12 @@ for (const theme of ['Light', 'Dark']) {
     ).toBeVisible();
     await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Aurora' })).toBeVisible();
+    await expect(
+      page.locator('.community-intro').getByText('Founding phase', { exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      page.locator('.community-intro').getByText('Public development', { exact: true }),
+    ).toHaveCount(0);
     await expect(page.getByText('Our goal is to build frontier AI', { exact: false })).toHaveCount(
       0,
     );

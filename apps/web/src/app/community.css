@@ -62,22 +62,6 @@
   gap: 40px;
   padding: 34px 0 24px;
 }
-.community-intro-kicker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  color: var(--muted);
-  font-size: 12px;
-  margin-bottom: 12px;
-}
-.community-intro-kicker > span:last-child {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  border-left: 1px solid var(--line);
-  padding-left: 12px;
-}
 .community-phase {
   display: inline-flex;
   align-items: center;
