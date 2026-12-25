@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Box,
   PanelsTopLeft,
@@ -39,6 +39,28 @@ const products: readonly Product[] = ['personal', 'labs', 'cloud', 'enterprise',
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
+  const menuClose = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
+  function closeMenu() {
+    if (menuOpen) restoreFocus.current = true;
+    setMenuOpen(false);
+  }
+  useEffect(() => {
+    if (menuOpen) menuClose.current?.focus();
+    else if (restoreFocus.current) {
+      restoreFocus.current = false;
+      menuTrigger.current?.focus();
+    }
+  }, [menuOpen]);
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 760px)');
+    function resetOnDesktop() {
+      if (!media.matches) setMenuOpen(false);
+    }
+    media.addEventListener('change', resetOnDesktop);
+    return () => media.removeEventListener('change', resetOnDesktop);
+  }, []);
   const { state } = usePreview();
   const { reviewer, profile, applicant } = useContributor();
   const { role: releaseRole } = useReleaseCandidates();
@@ -216,7 +238,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
           href={href}
           aria-current={active ? 'page' : undefined}
           key={href}
-          onClick={() => setMenuOpen(false)}
+          onClick={closeMenu}
         >
           <Icon size={18} strokeWidth={1.7} />
           {label}
@@ -226,15 +248,53 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   }
   return (
     <div className="workspace">
-      <a className="skip-link" href="#main-content">
+      <a className="skip-link" href="#main-content" tabIndex={menuOpen ? -1 : undefined}>
         Skip to content
       </a>
       <aside
         className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}
         aria-label="Workspace navigation"
+        role={menuOpen ? 'dialog' : undefined}
+        aria-modal={menuOpen || undefined}
+        onKeyDown={(event) => {
+          // Nested portalled dialogs manage their own keyboard interactions.
+          if (!menuOpen || !event.currentTarget.contains(event.target as Node)) return;
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            closeMenu();
+          } else if (event.key === 'Tab') {
+            const focusable = Array.from(
+              event.currentTarget.querySelectorAll<HTMLElement>(
+                'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+              ),
+            ).filter((element) => element.getClientRects().length > 0);
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+              event.preventDefault();
+              last?.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+              event.preventDefault();
+              first?.focus();
+            }
+          }
+        }}
       >
-        <BrandLockup onClick={() => setMenuOpen(false)} />
-        <WorkspaceSwitcher onNavigate={() => setMenuOpen(false)} />
+        <div className="sidebar-heading">
+          <BrandLockup onClick={closeMenu} />
+          {menuOpen && (
+            <button
+              ref={menuClose}
+              type="button"
+              className="mobile-menu ui-button ui-button--ghost"
+              aria-label="Close menu"
+              onClick={closeMenu}
+            >
+              <X size={20} />
+            </button>
+          )}
+        </div>
+        <WorkspaceSwitcher onNavigate={closeMenu} />
         <nav className="sidebar-nav expanded-nav" aria-label="Main navigation">
           <p>{productName(product)}</p>
           {renderNav(nav)}
@@ -259,14 +319,15 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </aside>
-      <div className="workspace-body">
+      <div className="workspace-body" inert={menuOpen || undefined}>
         <header className="topbar">
           <div className="breadcrumb">
             <button
+              ref={menuTrigger}
               className="mobile-menu ui-button ui-button--ghost"
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-label="Open menu"
               aria-expanded={menuOpen}
-              onClick={() => setMenuOpen(!menuOpen)}
+              onClick={() => setMenuOpen(true)}
             >
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
@@ -281,11 +342,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
       {menuOpen && (
-        <button
-          className="mobile-overlay"
-          aria-label="Close navigation"
-          onClick={() => setMenuOpen(false)}
-        />
+        <button className="mobile-overlay" aria-hidden="true" tabIndex={-1} onClick={closeMenu} />
       )}
     </div>
   );

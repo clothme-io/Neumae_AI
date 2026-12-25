@@ -23,8 +23,8 @@ export function EnterpriseHome() {
         </Link>
       </div>
       <Alert title="Institutional development preview">
-        This fictional tenant is isolated only by local demo rules. No private model, data
-        ingestion, processing or production authorization exists.
+        This tenant uses local preview rules only. No private model, data ingestion, processing or
+        production authorization exists.
       </Alert>
       <div className="journey-grid">
         <Card className="journey-card">
@@ -47,14 +47,14 @@ export function EnterpriseHome() {
         <EmptyState
           icon={<Brain size={28} />}
           title="Your institutional models will appear here"
-          description="Create, govern and privately deploy Living Models when model and data services are connected."
+          description="Living Model creation, knowledge ingestion and private deployment are not available yet."
         />
       </Card>
       <div className="journey-grid">
         <Link className="journey-link-card" href={base + '/members'}>
           <Users size={23} />
           <h3>Team and access</h3>
-          <p>Manage fictional members and roles.</p>
+          <p>Review members and roles.</p>
         </Link>
         <Link className="journey-link-card" href={base + '/permissions'}>
           <ShieldCheck size={23} />

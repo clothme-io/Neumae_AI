@@ -97,7 +97,7 @@ export const paths: Record<
     options: ['Startup', 'Small business', 'Product team', 'Nonprofit'],
     preferenceLabel: 'Primary interest',
     preferenceOptions: ['Application deployment', 'AI tools', 'Shared computing'],
-    defaultName: 'Demo team',
+    defaultName: 'Team workspace',
   },
   enterprise: {
     title: 'Enterprise',
@@ -111,7 +111,7 @@ export const paths: Record<
       'Dedicated computing',
       'Data governance',
     ],
-    defaultName: 'Demo enterprise',
+    defaultName: 'Enterprise workspace',
   },
   academic: {
     title: 'Academic institution',
@@ -125,7 +125,7 @@ export const paths: Record<
       'Model evaluation',
       'Dataset research',
     ],
-    defaultName: 'Demo institution',
+    defaultName: 'Academic workspace',
   },
 };
 export function isOnboardingPath(value: string): value is OnboardingPath {

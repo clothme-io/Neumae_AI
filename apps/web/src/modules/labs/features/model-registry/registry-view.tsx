@@ -4,6 +4,7 @@ import { productName } from '@neumae/brand';
 import { Badge, Button, Card, Input, Select, EmptyState, buttonClass } from '@neumae/ui';
 import type { RegistryFilter } from '@neumae/contracts';
 import type { Model } from '../../domain/model';
+import { RegistryFilterForm } from './registry-filter-form';
 export function parseRegistryFilter(
   params: Record<string, string | string[] | undefined>,
 ): RegistryFilter {
@@ -66,7 +67,7 @@ export function RegistryView({
             {models.length} of {total}
           </span>
         </div>
-        <form className="filter-row" action="/labs/models" method="get">
+        <RegistryFilterForm key={JSON.stringify(filter)}>
           <label className="search-field">
             <Search size={17} aria-hidden="true" />
             <span className="sr-only">Search models</span>
@@ -105,7 +106,7 @@ export function RegistryView({
               Clear
             </Link>
           )}
-        </form>
+        </RegistryFilterForm>
         {models.length === 0 ? (
           <EmptyState
             icon={<Search size={23} />}
