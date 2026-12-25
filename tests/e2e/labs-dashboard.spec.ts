@@ -73,7 +73,8 @@ for (const role of [
 
 test('guest and applicant cannot see admitted contributor metrics', async ({ page }) => {
   await page.goto('/labs/contributors');
-  await expect(page.getByRole('heading', { name: 'Log in to continue' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
   await enterLabs(page, 'taylor');
   await page
     .getByRole('navigation', { name: 'Main navigation' })

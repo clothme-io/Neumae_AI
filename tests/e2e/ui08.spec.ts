@@ -64,7 +64,8 @@ test('public dataset registry exposes published examples only and denies private
   await page.goto('/labs/datasets/atlas-private-data');
   await expect(page.getByRole('heading', { name: 'Dataset unavailable' })).toBeVisible();
   await page.goto('/labs/datasets/math-reasoning/studio');
-  await expect(page.getByRole('heading', { name: 'Dataset section unavailable' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
 });
 test('Jordan creates no-code knowledge, submits for independent review and tracks attribution', async ({
   page,

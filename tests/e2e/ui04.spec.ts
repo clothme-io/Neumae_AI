@@ -106,13 +106,17 @@ test('identity switch and sign-out clear former workspace data', async ({ page }
   await page.getByRole('link', { name: 'Settings', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Save changes' })).toBeDisabled();
   await page.goto('/workspaces/studio-cloud');
-  await expect(page.getByText('Workspace unavailable')).toBeVisible();
-  await signIn(page, 'jordan');
+  await expect(page).toHaveURL('/sign-in?next=%2Fworkspaces');
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await enterPreviewCredentials(page, 'jordan');
+  await expect(page).toHaveURL('/workspaces');
+  await expect(page.getByText('Northstar Studio')).toHaveCount(0);
   await page.getByRole('link', { name: 'Account settings' }).click();
   await page.getByRole('button', { name: 'Log out' }).click();
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
   await page.goto('/workspaces');
-  await expect(page.getByRole('heading', { name: 'Log in to continue' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
 });
 test('join workspace and account settings without unfinished auth controls', async ({ page }) => {
   await signIn(page, 'jordan');

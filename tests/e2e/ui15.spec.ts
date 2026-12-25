@@ -118,3 +118,20 @@ test('signed-in contributor public entry retains role and never exposes profile 
   await page.getByRole('link', { name: 'Open contributor workspace', exact: true }).first().click();
   await expect(page.getByRole('heading', { name: /Welcome, Casey/ })).toBeVisible();
 });
+
+test('guest product entry redirects directly to focused login and resumes Cloud after sign-in', async ({
+  page,
+}) => {
+  for (const path of ['/cloud', '/enterprise', '/personal', '/developer', '/labs', '/workspaces']) {
+    await page.goto(path);
+    await expect(page).toHaveURL('/sign-in?next=' + encodeURIComponent(path));
+    await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+    await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
+  }
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Neumae Cloud', exact: true }).click();
+  await expect(page).toHaveURL('/sign-in?next=%2Fcloud');
+  await enterPreviewCredentials(page, 'casey');
+  await expect(page).toHaveURL('/cloud');
+  await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toBeVisible();
+});

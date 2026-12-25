@@ -111,14 +111,15 @@ test('Morgan has a separate release review and can simulate authorization but no
 });
 test('guest and ungranted personal users cannot access release dossiers', async ({ page }) => {
   await page.goto('/labs/releases/RC-0001');
-  await expect(page.getByRole('heading', { name: 'Release management unavailable' })).toBeVisible();
-  await enter(page, 'jordan');
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
+  await enterPreviewCredentials(page, 'jordan');
+  await expect(page).toHaveURL('/labs/releases');
   await expect(
     page
       .getByRole('navigation', { name: 'Main navigation' })
       .getByRole('link', { name: 'Release management' }),
   ).toHaveCount(0);
-  await page.goto('/labs/releases/RC-0001');
   await expect(page.getByRole('heading', { name: 'Release management unavailable' })).toBeVisible();
 });
 

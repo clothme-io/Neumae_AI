@@ -80,7 +80,8 @@ test('public landing and data-only application, optional evidence, validation, t
   await page.getByRole('button', { name: 'Confirm withdrawal' }).click();
   await expect(page.getByText('Withdrawn', { exact: true })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Log in to continue' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
   await signIn(page, 'alex');
   await page
     .getByRole('navigation', { name: 'Main navigation' })
@@ -134,6 +135,8 @@ test('review access, queue filters, private notes, recusal and independent admis
   page,
 }) => {
   await page.goto('/labs/review/contributors');
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await enterPreviewCredentials(page, 'jordan');
   await expect(
     page.getByRole('heading', { name: 'Programme review access required' }),
   ).toBeVisible();

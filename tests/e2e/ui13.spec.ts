@@ -157,9 +157,15 @@ test('Jordan cannot see confidential proposal and may participate in community d
     page.getByText('Fictional data provenance discussion.', { exact: true }),
   ).toBeVisible();
   await page.goto('/labs/proposals/NIP-0003');
-  await expect(page.getByRole('heading', { name: 'Proposal unavailable' })).toBeVisible();
+  await expect(page).toHaveURL('/sign-in?next=%2Flabs%2Fproposals');
+  await enterPreviewCredentials(page, 'jordan');
+  await expect(page).toHaveURL('/labs/proposals');
+  await expect(
+    page.getByRole('link', { name: /Confidential evaluation isolation review/ }),
+  ).toHaveCount(0);
 });
 test('guest cannot inspect direct proposal URL', async ({ page }) => {
   await page.goto('/labs/proposals/NIP-0001');
-  await expect(page.getByRole('heading', { name: 'Proposal unavailable' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
 });

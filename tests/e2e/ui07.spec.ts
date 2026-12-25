@@ -40,7 +40,8 @@ test('public directory filters and private route denial', async ({ page }) => {
   await page.goto('/labs/research/atlas-private');
   await expect(page.getByRole('heading', { name: 'Research project unavailable' })).toBeVisible();
   await page.goto('/labs/research/efficient-inference/tasks');
-  await expect(page.getByRole('heading', { name: 'Research project unavailable' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
 });
 test('data contributor collaborates through task board, discussion and document revisions', async ({
   page,
