@@ -1,14 +1,5 @@
 import Link from 'next/link';
-import {
-  ArrowUpRight,
-  ArrowRight,
-  BookOpen,
-  Code2,
-  Database,
-  FlaskConical,
-  ShieldCheck,
-  Users,
-} from 'lucide-react';
+import { BookOpen, Code2, Database, FlaskConical, ShieldCheck, Users } from 'lucide-react';
 import { brand, productName } from '@neumae/brand';
 import { Card, buttonClass } from '@neumae/ui';
 import { contributorDisciplines } from '@neumae/contracts';
@@ -16,7 +7,7 @@ import { levels, tracks } from '../../domain/contributors';
 const icons = { researcher: FlaskConical, engineer: Code2, 'data-contributor': Database };
 export function ContributorProgramme() {
   return (
-    <div className="contributor-landing">
+    <div className="contributor-landing labs-programme-refined">
       <nav className="contributor-public-nav" aria-label="Programme navigation">
         <span>{productName('labs')}</span>
         <div>
@@ -29,34 +20,45 @@ export function ContributorProgramme() {
         <p className="eyebrow">Founding Contributor Programme</p>
         <h1>Intelligence built by the world, for the world.</h1>
         <p className="lead">
-          Help shape the future of intelligence through research, engineering, knowledge and
-          collaboration. Build with the community, from your browser.
+          Help shape the future of intelligence. Research, build tools or share knowledge with the
+          community — all from your browser.
         </p>
         <div className="contributor-actions">
           <Link href="/contribute/apply" className={buttonClass('primary', 'lg')}>
-            Apply to contribute <ArrowRight size={17} />
+            Apply to contribute
           </Link>
           <Link href="/labs/models" className={buttonClass('secondary', 'lg')}>
-            Explore models <ArrowUpRight size={16} />
+            Explore models
           </Link>
         </div>
-        <p className="muted-copy">
-          Application demonstration only. No real applications or funded commitments are being
+        <p className="labs-programme-notice">
+          Application preview · No real applications, compute or financial commitments are being
           accepted.
         </p>
       </section>
       <section className="contributor-section">
         <h2>How would you like to contribute?</h2>
+        <p className="lead">
+          Choose your area of expertise. You can combine disciplines in your application.
+        </p>
         <div className="contributor-grid three">
           {contributorDisciplines.map((d) => {
             const Icon = icons[d];
             return (
-              <Card key={d} className="contributor-track">
-                <Icon size={26} strokeWidth={1.65} />
+              <Card key={d} className="contributor-track labs-track-card">
+                <div className="labs-track-icon">
+                  <Icon size={26} strokeWidth={1.65} />
+                </div>
                 <h3>{tracks[d].label}</h3>
                 <p>{tracks[d].description}</p>
-                <Link className="text-link" href={'/contribute/apply?track=' + d}>
-                  Explore {tracks[d].label.toLowerCase()} application <ArrowRight size={15} />
+                <ul>
+                  {tracks[d].opportunities.map((opportunity) => (
+                    <li key={opportunity.name}>{opportunity.name}</li>
+                  ))}
+                </ul>
+                {d === 'data-contributor' && <p className="labs-no-code">No coding required.</p>}
+                <Link className={buttonClass('secondary')} href={'/contribute/apply?track=' + d}>
+                  Explore {tracks[d].label.toLowerCase()} application
                 </Link>
               </Card>
             );
@@ -66,6 +68,27 @@ export function ContributorProgramme() {
           No degree or programming experience is required for data and knowledge contributions.
           Combine disciplines as your expertise grows.
         </p>
+      </section>
+      <section className="contributor-section">
+        <h2>From application to contribution</h2>
+        <div className="labs-programme-process">
+          <div>
+            <strong>Choose your path</strong>
+            <p>Select disciplines, your experience and the contributions you want to make.</p>
+          </div>
+          <div>
+            <strong>Submit for review</strong>
+            <p>
+              Review programme policies and submit your application for independent consideration.
+            </p>
+          </div>
+          <div>
+            <strong>Join Labs when accepted</strong>
+            <p>
+              Explore approved research, engineering or dataset work in a browser-based workspace.
+            </p>
+          </div>
+        </div>
       </section>
       <section className="contributor-section">
         <h2>Build intelligence together</h2>

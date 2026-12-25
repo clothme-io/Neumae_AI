@@ -1,14 +1,6 @@
 import Link from 'next/link';
-import {
-  ArrowUpRight,
-  FileText,
-  Code2,
-  ScanLine,
-  Search,
-  Box,
-  Play,
-  ArrowRight,
-} from 'lucide-react';
+import { FileText, Code2, ScanLine, Search, Play } from 'lucide-react';
+import { productName } from '@neumae/brand';
 import { Badge, Button, Card, Input, Select, EmptyState, buttonClass } from '@neumae/ui';
 import type { RegistryFilter } from '@neumae/contracts';
 import type { Model } from '../../domain/model';
@@ -39,39 +31,34 @@ export function RegistryView({
   filter: RegistryFilter;
 }) {
   return (
-    <div className="page-stack">
-      <header className="page-heading">
-        <div>
-          <p className="eyebrow">Research / Registry</p>
+    <div className="page-stack labs-registry-refined">
+      <header className="labs-registry-hero">
+        <div className="labs-registry-hero-copy">
+          <p className="eyebrow">{productName('labs')}</p>
           <h1>Model registry</h1>
-          <p className="lead">Explore model records, versions and research documentation.</p>
+          <p className="lead">
+            Discover the models, explore their research and follow each version from development to
+            release.
+          </p>
+          <div className="labs-hero-actions">
+            <Link href="/labs/playground" className={buttonClass()}>
+              <Play size={16} /> Open playground
+            </Link>
+            <Link href="/contribute" className={buttonClass('secondary')}>
+              Become a contributor
+            </Link>
+          </div>
         </div>
-        <div className="release-heading-actions">
+        <div className="labs-preview-summary">
           <Badge tone="info">Preview data</Badge>
-          <Link href="/contribute" className={buttonClass('secondary')}>
-            Contribute
-          </Link>
-          <Link href="/labs/playground" className={buttonClass()}>
-            <Play size={16} /> Open playground
-          </Link>
+          <strong>{total} example model records</strong>
+          <p>
+            These are fictional research records. No model weights or deployable models have been
+            released.
+          </p>
+          <span>Model cards · Evaluations · Versions · Licensing</span>
         </div>
       </header>
-      <Card className="registry-intro">
-        <div className="intro-icon">
-          <Box size={24} strokeWidth={1.6} />
-        </div>
-        <div className="intro-content">
-          <h2>Open model research</h2>
-          <p>
-            Review how model releases will be presented. These entries are fictional examples, not
-            released or deployable models.
-          </p>
-        </div>
-        <div className="intro-count">
-          <span>{total}</span>
-          <small>example records</small>
-        </div>
-      </Card>
       <section className="registry-section" aria-labelledby="all-models">
         <div className="section-heading">
           <h2 id="all-models">All models</h2>
@@ -140,7 +127,6 @@ export function RegistryView({
                     <span className="model-icon">
                       <Glyph size={22} strokeWidth={1.7} />
                     </span>
-                    <ArrowUpRight className="model-arrow" size={18} />
                   </div>
                   <div className="model-title">
                     <h3>{model.displayName}</h3>
@@ -153,22 +139,24 @@ export function RegistryView({
                       {model.stage}
                     </Badge>
                   </div>
+                  <span className="labs-model-action">View model</span>
                 </Link>
               );
             })}
           </div>
         )}
       </section>
-      <Card className="release-contribute">
+      <Card className="release-contribute labs-contribution-banner">
         <div>
-          <h2>Build intelligence together</h2>
+          <p className="eyebrow">Founding Contributor Programme</p>
+          <h2>Help build the next generation of intelligence.</h2>
           <p>
-            Researchers, engineers and data contributors can explore the onboarding preview. Formal
-            contributor applications are planned for UI-06.
+            Research, engineering and data contributions are welcome. You can contribute knowledge
+            without writing code.
           </p>
         </div>
-        <Link href="/sign-up" className={buttonClass('secondary')}>
-          Explore contribution <ArrowRight size={16} />
+        <Link href="/contribute" className={buttonClass('primary')}>
+          Explore contribution
         </Link>
       </Card>
       <Card className="notice">

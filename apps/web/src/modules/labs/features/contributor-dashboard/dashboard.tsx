@@ -1,27 +1,56 @@
 'use client';
 import Link from 'next/link';
+import { useState } from 'react';
 import {
-  ArrowUpRight,
   Award,
   BookOpen,
   Code2,
   Database,
   FlaskConical,
-  Users,
+  FolderKanban,
+  UsersRound,
   Cpu,
   GitPullRequest,
+  CheckCircle2,
+  Clock3,
+  LayoutGrid,
+  type LucideIcon,
 } from 'lucide-react';
 import { Badge, Card, EmptyState, buttonClass } from '@neumae/ui';
-import { brand, productName } from '@neumae/brand';
+import { productName } from '@neumae/brand';
+import type { ContributorDiscipline, ContributorProfile } from '@neumae/contracts';
+import { useDatasets } from '@/modules/datasets/client';
+import { resolveScope, usePreview } from '@/modules/tenancy';
 import { tracks, levels } from '../../domain/contributors';
+import {
+  recommendDatasets,
+  recommendResearch,
+  summarizeContributorWork,
+  summarizeResearchWork,
+} from '../../application/use-cases/contributor-dashboard';
 import { useContributor } from '../contributor-programme/context';
+import { useResearch } from '../research/context';
 import {
   PreviewNotice,
   ProgrammeLinks,
   SignInNotice,
   StatusBadge,
 } from '../contributor-programme/shared';
+
 const icons = { researcher: FlaskConical, engineer: Code2, 'data-contributor': Database };
+const destinations: Record<
+  ContributorDiscipline,
+  { href: string; label: string; Icon: LucideIcon }
+> = {
+  researcher: { href: '/labs/research', label: 'Explore research projects', Icon: FlaskConical },
+  engineer: { href: '/labs/research', label: 'Explore engineering projects', Icon: Code2 },
+  'data-contributor': {
+    href: '/labs/datasets/opportunities',
+    label: 'Find data contribution opportunities',
+    Icon: Database,
+  },
+};
+
 export function ContributorDashboard() {
   const { scope, profile, applicant } = useContributor();
   if (!scope) return <SignInNotice />;
@@ -54,144 +83,413 @@ export function ContributorDashboard() {
         )}
       </div>
     );
-  const primary = tracks[profile.primary];
-  const Icon = icons[profile.primary];
+  return <AdmittedDashboard key={profile.identityId} profile={profile} />;
+}
+
+function AdmittedDashboard({ profile }: { profile: ContributorProfile }) {
+  const { state } = usePreview();
+  const selected = resolveScope(state, state.active);
+  const research = useResearch();
+  const data = useDatasets();
+  const [discipline, setDiscipline] = useState<ContributorDiscipline>(profile.primary);
+  const selectedTrack = profile.disciplines.includes(discipline) ? discipline : profile.primary;
+  const track = tracks[selectedTrack];
+  const PathIcon = icons[selectedTrack];
+  const destination = destinations[selectedTrack];
+  const recommendedResearch = recommendResearch(
+    research.directory,
+    research.mine,
+    selectedTrack,
+    research.canJoin,
+  );
+  const recommendedData = recommendDatasets(
+    data.directory,
+    (id) => !!data.detail(id)?.canContribute,
+  );
+  const work = summarizeContributorWork({
+    projects: research.mine,
+    contributions: data.contributions,
+  });
+  const projectViews = research.mine.map((project) => ({
+    project,
+    access: research.detail(project.id),
+    request: research.request(project.id),
+  }));
+  const researchWork = summarizeResearchWork(
+    projectViews.flatMap(({ access }) => access?.project.experiments ?? []),
+    profile.identityId,
+  );
+  const level = levels.find((l) => l.level === profile.level);
+  const noWorkspace = !selected || !research.actor.active;
+  const recommendations =
+    selectedTrack === 'data-contributor'
+      ? recommendedData.slice(0, 3).map((dataset) => ({
+          id: dataset.id,
+          name: dataset.name,
+          description: dataset.description,
+          detail: dataset.language + ' · ' + dataset.category,
+          href: '/labs/datasets/' + dataset.id,
+        }))
+      : recommendedResearch.slice(0, 3).map((project) => ({
+          id: project.id,
+          name: project.name,
+          description: project.description,
+          detail: project.category + ' · ' + project.baseline.capability,
+          href: '/labs/research/' + project.id,
+        }));
+
   return (
-    <div className="page-stack contributor-page">
-      <ProgrammeLinks />
-      <div className="page-heading">
+    <div className="page-stack contributor-page labs-dashboard">
+      <header className="labs-dashboard-header">
         <div>
-          <p className="eyebrow">{productName('labs')} · Contributor overview</p>
-          <h1>Welcome, {profile.displayName.split(' ')[0]}</h1>
-          <p className="lead">
-            Your{' '}
-            {profile.primary === 'data-contributor'
-              ? 'data contribution'
-              : profile.primary === 'researcher'
-                ? 'research'
-                : 'engineering'}{' '}
-            workspace.
-          </p>
+          <p className="eyebrow">{productName('labs')} / Contributor overview</p>
+          <h1>Welcome, {profile.displayName.split(' ')[0]}.</h1>
+          <p className="lead">Find meaningful work and improve intelligence with the community.</p>
+          <div className="labs-member-badges">
+            <Badge tone="success">{level?.label}</Badge>
+            {profile.founding && <Badge tone="info">Founding Contributor</Badge>}
+            {profile.maintainer && <Badge>Core Maintainer</Badge>}
+          </div>
         </div>
-        <div className="contributor-badges">
-          <Badge tone="success">{levels.find((l) => l.level === profile.level)?.label}</Badge>
-          {profile.founding && <Badge tone="info">Founding Contributor</Badge>}
-          {profile.maintainer && <Badge>Core Maintainer</Badge>}
+        <div className="labs-context">
+          <div className="labs-context-icon">
+            <PathIcon size={24} strokeWidth={1.6} />
+          </div>
+          <div>
+            <strong>{tracks[profile.primary].label}</strong>
+            <span>{selected?.workspace.name ?? 'No active workspace'}</span>
+          </div>
+          <Link className={buttonClass('secondary')} href="/labs/contributors/profile">
+            My profile
+          </Link>
         </div>
+      </header>
+      <div className="labs-session-note">
+        <span>Development preview</span>
+        <p>
+          Fictional workspace and contribution data. No live compute, inference or funded rewards.
+        </p>
       </div>
-      <PreviewNotice />
-      <div className="journey-card">
-        <Link
-          className={buttonClass()}
-          href={
-            profile.primary === 'data-contributor'
-              ? '/labs/datasets/opportunities'
-              : '/labs/research'
+      {noWorkspace ? (
+        <EmptyState
+          title="Choose a workspace to contribute"
+          description="Select an authorized preview workspace before accessing your work."
+          action={
+            <Link className={buttonClass()} href="/workspaces">
+              Choose workspace
+            </Link>
           }
-        >
-          {profile.primary === 'data-contributor'
-            ? 'Find data contribution opportunities'
-            : 'Explore research projects'}{' '}
-          <ArrowUpRight size={16} />
-        </Link>
-      </div>
-      <div className="contributor-grid four">
-        {[
-          { name: 'Accepted contributions', value: '0' },
-          { name: 'Open applications', value: '0' },
-          { name: 'Compute allocated', value: 'Not assigned' },
-          { name: 'Rewards approved', value: 'None' },
-        ].map((m) => (
-          <Card className="contributor-metric" key={m.name}>
-            <p>{m.name}</p>
-            <strong>{m.value}</strong>
-          </Card>
-        ))}
-      </div>
-      <Card className="contributor-profile-banner">
-        <Icon size={32} />
-        <div>
-          <h2>{primary.label} profile</h2>
-          <p>{profile.expertise}</p>
-        </div>
-        <Link className={buttonClass('secondary')} href="/labs/contributors/profile">
-          My profile <ArrowUpRight size={16} />
-        </Link>
-      </Card>
-      <section className="contributor-section">
-        <h2>Explore opportunities</h2>
-        <div className="contributor-grid three">
-          {primary.opportunities.map((o) => (
-            <Card key={o.name} className="contributor-track">
-              <Icon size={24} />
-              <h3>{o.name}</h3>
-              <p>{o.description}</p>
-              <span className="muted-copy">Planned · research services not connected</span>
-            </Card>
-          ))}
-        </div>
-      </section>
-      <section className="contributor-section">
-        <h2>Research and collaboration</h2>
-        <div className="contributor-grid two">
-          {[
-            {
-              icon: BookOpen,
-              name: 'Models and evaluation',
-              description: 'Explore fictional model cards and preview evaluations.',
-              href: '/labs/models',
-            },
-            {
-              icon: Users,
-              name: 'Research projects',
-              description: 'Discover and collaborate in browser-based research projects.',
-              href: '/labs/research',
-            },
-            {
-              icon: Database,
-              name: 'Datasets',
-              description:
-                'Create knowledge, contribute examples and independently review datasets.',
-              href: '/labs/datasets',
-            },
-            {
-              icon: GitPullRequest,
-              name: 'Improvement proposals',
-              description: 'Reproducible proposal and review workflows are planned.',
-            },
-            {
-              icon: Cpu,
-              name: 'Compute',
-              description: 'No allocation or live compute service is connected.',
-            },
-            {
-              icon: Award,
-              name: 'Contributor rewards',
-              description: 'No funded awards or distribution are connected.',
-            },
-          ].map((o) => (
-            <Card key={o.name} className="contributor-track">
-              <o.icon size={22} />
-              <h3>{o.name}</h3>
-              <p>{o.description}</p>
-              {o.href ? (
-                <Link className="text-link" href={o.href}>
-                  {o.href === '/labs/research'
-                    ? 'Explore research projects'
-                    : o.href === '/labs/datasets'
-                      ? 'Explore datasets'
-                      : 'Explore model registry'}
-                </Link>
-              ) : (
-                <span className="muted-copy">Not available in this release</span>
-              )}
-            </Card>
-          ))}
-        </div>
-      </section>
+        />
+      ) : (
+        <>
+          <section className="labs-work-metrics" aria-label="My work summary">
+            <Metric
+              icon={FolderKanban}
+              label="Projects & requests"
+              value={work.projects}
+              href="/labs/research/mine"
+            />
+            {selectedTrack === 'data-contributor' ? (
+              <>
+                <Metric
+                  icon={Database}
+                  label="Data contributions"
+                  value={work.contributions}
+                  href="/labs/datasets/contributions"
+                />
+                <Metric
+                  icon={CheckCircle2}
+                  label="Approved data changes"
+                  value={work.approved}
+                  href="/labs/datasets/contributions"
+                />
+                <Metric
+                  icon={Clock3}
+                  label="Data in review"
+                  value={work.inReview}
+                  href="/labs/datasets/contributions"
+                />
+              </>
+            ) : (
+              <>
+                <Metric
+                  icon={FlaskConical}
+                  label="My experiments"
+                  value={researchWork.experiments}
+                  href="/labs/research/mine"
+                />
+                <Metric
+                  icon={CheckCircle2}
+                  label="Validated experiments"
+                  value={researchWork.validated}
+                  href="/labs/research/mine"
+                />
+                <Metric
+                  icon={Clock3}
+                  label="Assigned experiment reviews"
+                  value={researchWork.assignedReviews}
+                  href="/labs/research/mine"
+                />
+              </>
+            )}
+          </section>
+
+          <div className="labs-dashboard-grid">
+            <div className="labs-dashboard-main">
+              <section className="labs-dashboard-section">
+                <div className="labs-section-heading">
+                  <div>
+                    <h2>Find your next contribution</h2>
+                    <p>Opportunities based on your approved disciplines.</p>
+                  </div>
+                </div>
+                {profile.disciplines.length > 1 && (
+                  <div
+                    className="labs-discipline-filter"
+                    role="group"
+                    aria-label="Contribution discipline"
+                  >
+                    {profile.disciplines.map((item) => (
+                      <button
+                        type="button"
+                        className={buttonClass(selectedTrack === item ? 'primary' : 'secondary')}
+                        aria-pressed={selectedTrack === item}
+                        key={item}
+                        onClick={() => setDiscipline(item)}
+                      >
+                        {tracks[item].label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <Card className="labs-path-card">
+                  <div className="labs-path-intro">
+                    <div className="labs-path-icon">
+                      <PathIcon size={28} strokeWidth={1.55} />
+                    </div>
+                    <div>
+                      <h3>{track.label} workspace</h3>
+                      <p>{track.description}</p>
+                    </div>
+                  </div>
+                  <div className="labs-path-footer">
+                    <Link href={destination.href} className={buttonClass()}>
+                      <destination.Icon size={16} /> {destination.label}
+                    </Link>
+                    {selectedTrack === 'data-contributor' && <span>No coding required.</span>}
+                  </div>
+                  <div className="labs-path-opportunities">
+                    {track.opportunities.map((opportunity) => (
+                      <div key={opportunity.name}>
+                        <h4>{opportunity.name}</h4>
+                        <p>{opportunity.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+              </section>
+              <section className="labs-dashboard-section">
+                <div className="labs-section-heading">
+                  <div>
+                    <h2>
+                      {selectedTrack === 'data-contributor'
+                        ? 'Open datasets'
+                        : 'Recommended projects'}
+                    </h2>
+                    <p>
+                      {selectedTrack === 'data-contributor'
+                        ? 'Datasets accepting examples from you in this context.'
+                        : 'Active projects currently seeking your discipline.'}
+                    </p>
+                  </div>
+                </div>
+                <Card className="labs-dashboard-list">
+                  {recommendations.length ? (
+                    recommendations.map((item) => (
+                      <Link href={item.href} className="labs-dashboard-list-row" key={item.id}>
+                        <div className="labs-row-icon">
+                          <PathIcon size={19} />
+                        </div>
+                        <div className="labs-list-copy">
+                          <h3>{item.name}</h3>
+                          <p>{item.description}</p>
+                          <small>{item.detail}</small>
+                        </div>
+                      </Link>
+                    ))
+                  ) : (
+                    <div className="labs-dashboard-empty">
+                      <LayoutGrid size={22} />
+                      <h3>No matching opportunities here yet</h3>
+                      <p>Browse the directory or switch to another authorized workspace.</p>
+                    </div>
+                  )}
+                  <div className="labs-list-footer">
+                    <Link href={destination.href} className="text-link">
+                      View directory
+                    </Link>
+                  </div>
+                </Card>
+              </section>
+            </div>
+
+            <aside className="labs-dashboard-side" aria-label="Contributor activity and resources">
+              <section className="labs-dashboard-section">
+                <div className="labs-section-heading">
+                  <h2>My work</h2>
+                  <Link className="text-link" href="/labs/research/mine">
+                    View projects
+                  </Link>
+                </div>
+                <Card className="labs-dashboard-list">
+                  {research.mine.length ? (
+                    projectViews.slice(0, 3).map(({ project, access, request }) => {
+                      return (
+                        <Link
+                          className="labs-dashboard-list-row"
+                          key={project.id}
+                          href={'/labs/research/' + project.id}
+                        >
+                          <div className="labs-row-icon">
+                            <FolderKanban size={18} />
+                          </div>
+                          <div className="labs-list-copy">
+                            <h3>{project.name}</h3>
+                            <small>
+                              {access
+                                ? project.status === 'active'
+                                  ? 'Project access'
+                                  : 'Archived project'
+                                : request?.status === 'pending'
+                                  ? 'Pending access'
+                                  : 'Check access'}
+                            </small>
+                          </div>
+                        </Link>
+                      );
+                    })
+                  ) : (
+                    <div className="labs-dashboard-empty">
+                      <h3>No projects yet</h3>
+                      <p>Find a project, request to join and follow its progress here.</p>
+                    </div>
+                  )}
+                  <Link
+                    className="labs-dashboard-list-row labs-side-action"
+                    href="/labs/datasets/contributions"
+                  >
+                    <div className="labs-row-icon">
+                      <Database size={18} />
+                    </div>
+                    <div className="labs-list-copy">
+                      <h3>My data contributions</h3>
+                      <small>
+                        {work.contributions} {work.contributions === 1 ? 'record' : 'records'} ·{' '}
+                        {work.needsAttention} requiring changes
+                      </small>
+                    </div>
+                  </Link>
+                  {data.reviews.length > 0 && (
+                    <Link
+                      className="labs-dashboard-list-row labs-side-action"
+                      href="/labs/datasets/review"
+                    >
+                      <div className="labs-row-icon">
+                        <CheckCircle2 size={18} />
+                      </div>
+                      <div className="labs-list-copy">
+                        <h3>Assigned reviews</h3>
+                        <small>{data.reviews.length} assigned</small>
+                      </div>
+                    </Link>
+                  )}
+                </Card>
+              </section>
+              <section className="labs-dashboard-section">
+                <h2>Contributor resources</h2>
+                <Card className="labs-dashboard-list">
+                  {[
+                    {
+                      Icon: BookOpen,
+                      label: 'Model registry',
+                      description: 'Versions and evaluation evidence',
+                      href: '/labs/models',
+                    },
+                    {
+                      Icon: UsersRound,
+                      label: 'Contributor programme',
+                      description: 'Membership and review',
+                      href: '/contribute',
+                    },
+                    {
+                      Icon: GitPullRequest,
+                      label: 'Improvement proposals',
+                      description: 'Planned · not connected',
+                    },
+                    { Icon: Cpu, label: 'Compute', description: 'No allocation assigned' },
+                    {
+                      Icon: Award,
+                      label: 'Recognition & rewards',
+                      description: 'No funded rewards connected',
+                    },
+                  ].map(({ Icon, label, description, href }) => {
+                    const content = (
+                      <>
+                        <div className="labs-row-icon">
+                          <Icon size={18} />
+                        </div>
+                        <div className="labs-list-copy">
+                          <h3>{label}</h3>
+                          <small>{description}</small>
+                        </div>
+                      </>
+                    );
+                    return href ? (
+                      <Link className="labs-dashboard-list-row" href={href} key={label}>
+                        {content}
+                      </Link>
+                    ) : (
+                      <div
+                        className="labs-dashboard-list-row labs-unavailable-resource"
+                        key={label}
+                      >
+                        {content}
+                      </div>
+                    );
+                  })}
+                </Card>
+              </section>
+            </aside>
+          </div>
+        </>
+      )}
       <p className="muted-copy">
-        {brand.name} contributor membership is independent of organization workspace roles.
+        Contributor membership is independent of organization workspace roles. Data shown is limited
+        to the current preview context.
       </p>
     </div>
+  );
+}
+
+function Metric({
+  icon: Icon,
+  label,
+  value,
+  href,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: number;
+  href: string;
+}) {
+  return (
+    <Link className="labs-dashboard-metric" href={href}>
+      <span>
+        <Icon size={17} strokeWidth={1.65} /> {label}
+      </span>
+      <div>
+        <strong>{value}</strong>
+      </div>
+    </Link>
   );
 }

@@ -21,6 +21,7 @@ import {
   UserRoundCheck,
   FolderKanban,
   Database,
+  Target,
   Home,
   Plus,
   Brain,
@@ -39,6 +40,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const { state } = usePreview();
   const { reviewer, profile, applicant } = useContributor();
   const selected = resolveScope(state, state.active);
+  const admittedHome = !!profile && activeExperience(state) !== 'academic';
   const person = state.identities.find((i) => i.id === state.identityId);
   const routeProduct = products.find(
     (p) => pathname === '/' + p || pathname.startsWith('/' + p + '/'),
@@ -64,11 +66,15 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
                     ? 'Model registry'
                     : pathname.startsWith('/account')
                       ? 'Account settings'
-                      : routeProduct
-                        ? productName(routeProduct)
-                        : pathname.startsWith('/workspaces/')
-                          ? 'Workspace details'
-                          : 'Workspaces';
+                      : pathname === '/labs'
+                        ? admittedHome
+                          ? 'Contributor dashboard'
+                          : brand.products.labs
+                        : routeProduct
+                          ? productName(routeProduct)
+                          : pathname.startsWith('/workspaces/')
+                            ? 'Workspace details'
+                            : 'Workspaces';
   const workspacePath = selected ? '/workspaces/' + selected.workspace.id : '';
   const personal: NavigationItem[] = [
     { href: '/personal', label: 'Chat', Icon: MessageCircle },
@@ -77,7 +83,13 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
       : []),
   ];
   const labs: NavigationItem[] = [
-    ...(person ? [{ href: '/labs', label: 'Overview', Icon: Home }] : []),
+    ...(person
+      ? [
+          admittedHome
+            ? { href: '/labs/contributors', label: 'Contributor dashboard', Icon: Home }
+            : { href: '/labs', label: 'Overview', Icon: Home },
+        ]
+      : []),
     { href: '/labs/models', label: 'Model registry', Icon: Box },
     { href: '/labs/playground', label: 'Model playground', Icon: Play },
     { href: '/labs/research', label: 'Research projects', Icon: FolderKanban },
@@ -85,7 +97,9 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   ];
   const contributor: NavigationItem[] = person
     ? [
-        { href: '/labs/contributors', label: 'Contributor dashboard', Icon: FlaskConical },
+        ...(!admittedHome
+          ? [{ href: '/labs/contributors', label: 'Contributor dashboard', Icon: FlaskConical }]
+          : []),
         ...(applicant || !profile
           ? [
               {
@@ -97,6 +111,36 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
           : []),
         ...(profile
           ? [
+              ...(profile.disciplines.includes('data-contributor')
+                ? [
+                    {
+                      href: '/labs/datasets/opportunities',
+                      label: 'Data opportunities',
+                      Icon: Target,
+                    },
+                    {
+                      href: '/labs/datasets/contributions',
+                      label: 'My data contributions',
+                      Icon: ClipboardList,
+                    },
+                    {
+                      href: '/labs/research/mine',
+                      label: 'My research projects',
+                      Icon: FolderKanban,
+                    },
+                  ]
+                : [
+                    {
+                      href: '/labs/research/mine',
+                      label: 'My research projects',
+                      Icon: FolderKanban,
+                    },
+                    {
+                      href: '/labs/datasets/contributions',
+                      label: 'My data contributions',
+                      Icon: ClipboardList,
+                    },
+                  ]),
               {
                 href: '/labs/contributors/profile',
                 label: 'Contributor profile',
@@ -146,9 +190,11 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
     return list.map(({ href, label, Icon }) => {
       const active =
         pathname === href ||
+        (admittedHome && pathname === '/labs' && href === '/labs/contributors') ||
         (href !== '/workspaces' &&
           (href === '/labs/models' || href === '/labs/research' || href === '/labs/datasets') &&
-          pathname.startsWith(href + '/'));
+          pathname.startsWith(href + '/') &&
+          ![...nav, ...contributor].some((item) => item.href !== href && item.href === pathname));
       return (
         <Link
           className={`nav-link ${active ? 'nav-active' : ''}`}
