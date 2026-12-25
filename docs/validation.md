@@ -165,6 +165,7 @@ Review baseline: approved PR #8 merged into main at `e29a8fe25a215500897e27bbc55
 - Signed-in footer still displayed Log in and Create account while the header correctly showed Continue to account. Made footer account links session-aware.
 - Opening a workspace from the directory led to administrative details rather than its product. Workspace cards now open their product; Current workspace still opens management. Details have an explicit product return link and current descriptions instead of stale milestone copy.
 - Mobile navigation lacked a close control inside the drawer, keyboard dismissal and focus restoration. Added a focus-managed drawer with Escape/Tab handling and an inert background; nested workspace dialogs remain independently usable.
+- Registry and model details now offer contribution application entry only to non-applicants, application tracking to applicants, and no recruitment action to admitted contributors. The workspace picker displays tenant type and role distinctly from the active product and wraps workspace names.
 - Cleaned remaining customer-facing demo labels and default workspace names; account profile and empty Cloud/Enterprise screens do not promise unavailable actions. No backend, new dependencies or new business policies.
 
 ### Readiness by product
@@ -181,5 +182,5 @@ Review baseline: approved PR #8 merged into main at `e29a8fe25a215500897e27bbc55
 
 ### Evidence and gate
 
-- The new seven-case readiness suite exposed four baseline failures/flow gaps; the other three checks passed. After corrections, architecture (200 source TypeScript files), ESLint, TypeScript, Prettier, Next.js production build, all 108 Vitest tests and all 87 Playwright tests passed (80 existing + seven readiness tests). Targeted automated WCAG-tagged axe checks for both themes and phone width are not a full accessibility certification.
+- The initial seven-case readiness suite exposed four baseline failures/flow gaps; the other three checks passed. Visual review exposed an acquisition action for already-admitted contributors and an ambiguous workspace label; an eighth regression case now covers contributor-specific registry actions. After corrections, architecture (201 source TypeScript files), ESLint, TypeScript, Prettier, Next.js production build, all 108 Vitest tests and all 88 Playwright tests passed (80 existing + eight readiness tests). Targeted automated WCAG-tagged axe checks for both themes and phone width are not a full accessibility certification.
 - Recommend founder review of Labs-first scope and the corrected private preview. Prioritize a bounded account/profile and first-time contributor entry polish pass if approved. Keep Cloud/Enterprise and deeper Personal implementation explicitly separate from launch-critical Labs. Do not start Rust or merge the readiness revision without founder approval.

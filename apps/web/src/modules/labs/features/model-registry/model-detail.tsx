@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowLeft, FlaskConical, Play } from 'lucide-react';
-import { Badge, Card, buttonClass } from '@neumae/ui';
+import { Badge, buttonClass } from '@neumae/ui';
 import type { ModelReleaseDto, RegistryModelDto } from '@neumae/contracts';
 import {
   modelHref,
@@ -11,6 +11,7 @@ import {
   VersionsPanel,
   LicensingPanel,
 } from './release-panels';
+import { ModelContributionAction, ModelContributionBanner } from './model-contribution-entry';
 export const releaseTabs = [
   'overview',
   'model-card',
@@ -69,9 +70,7 @@ export function ModelDetail({
           <Link className={buttonClass('primary')} href={playgroundHref(model.id, release.version)}>
             <Play size={16} /> Preview playground
           </Link>
-          <Link className={buttonClass('secondary')} href="/contribute">
-            Become a contributor
-          </Link>
+          <ModelContributionAction />
         </div>
       </header>
       <div className="labs-release-notice">
@@ -98,7 +97,7 @@ export function ModelDetail({
       {tab === 'evaluations' && <EvaluationsPanel release={release} />}
       {tab === 'versions' && <VersionsPanel model={model} release={release} history={history} />}
       {tab === 'licensing' && <LicensingPanel release={release} />}
-      <Card className="release-contribute labs-contribution-banner">
+      <ModelContributionBanner>
         <div>
           <h2>Help build the intelligence</h2>
           <p>
@@ -106,10 +105,7 @@ export function ModelDetail({
             this one. Explore the application preview.
           </p>
         </div>
-        <Link className={buttonClass('primary')} href="/contribute">
-          Explore contribution
-        </Link>
-      </Card>
+      </ModelContributionBanner>
     </div>
   );
 }

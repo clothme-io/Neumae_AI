@@ -38,6 +38,25 @@ test('signed-in registry filtering preserves the account, scope and history', as
   await expect(nav(page).getByRole('link', { name: 'Account settings' })).toBeVisible();
 });
 
+test('registry and release actions respect contributor admission status', async ({ page }) => {
+  await logIn(page, 'casey');
+  await nav(page).getByRole('link', { name: 'Model registry' }).click();
+  await expect(
+    page.getByRole('main').getByRole('link', { name: 'Become a contributor' }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole('main').getByRole('link', { name: 'Explore contribution' }),
+  ).toHaveCount(0);
+  await page.getByRole('link', { name: /Text reference/ }).click();
+  await expect(
+    page.getByRole('main').getByRole('link', { name: 'Become a contributor' }),
+  ).toHaveCount(0);
+  await logIn(page, 'taylor');
+  await nav(page).getByRole('link', { name: 'Model registry' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Track application' }).click();
+  await expect(page.getByRole('heading', { name: /application/i }).first()).toBeVisible();
+});
+
 test('signed-in landing footer returns to the account without offering a new login', async ({
   page,
 }) => {

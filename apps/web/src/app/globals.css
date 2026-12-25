@@ -1174,6 +1174,13 @@ h3 {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.workspace-picker-action .picker-copy strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.workspace-picker-action .workspace-icon {
+  flex: none;
+}
 .picker-copy small {
   color: var(--muted);
   font-size: 11px;
