@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { brand } from '@neumae/brand';
+import { brand, productName } from '@neumae/brand';
 import { buttonClass } from '@neumae/ui';
 import { ContributionAction } from './actions';
 import { publicHomeHref } from '../domain/project';
@@ -43,11 +43,6 @@ export function HomeOverview() {
             independently review results. Accepted improvements become part of a shared body of
             work, so the next contributor can build on what came before.
           </p>
-          <h3>Recognition for meaningful contributions</h3>
-          <p>
-            Our contributor programme is designed to recognize verified work, support research with
-            budgeted compute and reward eligible contributions when funding is available.
-          </p>
           <div className="overview-links">
             <Link href="/project/contribute" className="overview-text-link">
               How to contribute
@@ -88,6 +83,34 @@ export function HomeOverview() {
         </div>
       </section>
 
+      <section className="overview-story" aria-labelledby="overview-shared-success">
+        <div className="overview-story-copy">
+          <h2 id="overview-shared-success">Shared contributions. Shared success.</h2>
+          <p>
+            The people who help create intelligence should be recognized and have the opportunity to
+            share in the value they help create.
+          </p>
+        </div>
+        <div className="overview-story-detail">
+          <h3>Recognition for meaningful contributions</h3>
+          <p>
+            Our contributor programme is designed to recognize verified work, support research with
+            budgeted compute and reward eligible contributions when funding is available.
+          </p>
+          <p>
+            The approved programme also provides for funded research grants and fellowships, and
+            allocates 5% of annual Eligible Distributable Surplus to eligible contributors when
+            distributable surplus exists. Rewards and compute support are subject to the programme’s
+            funding, eligibility and review requirements.
+          </p>
+          <div className="overview-links">
+            <Link href="/contribute" className="overview-text-link">
+              Explore the contributor programme
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <section className="overview-story" aria-labelledby="overview-access">
         <div className="overview-story-copy">
           <h2 id="overview-access">Intelligence everyone can build on.</h2>
@@ -112,6 +135,29 @@ export function HomeOverview() {
             </dd>
           </div>
         </dl>
+      </section>
+
+      <section className="overview-story" aria-labelledby="overview-sustainability">
+        <div className="overview-story-copy">
+          <h2 id="overview-sustainability">A sustainable open-source ecosystem.</h2>
+          <p>
+            Developing frontier intelligence requires long-term investment, research and computing
+            infrastructure. Our commercial strategy is intended to help sustain that work.
+          </p>
+        </div>
+        <div className="overview-story-detail">
+          <h3>Open intelligence, with infrastructure to support it</h3>
+          <p>
+            We aim to make our open-source models freely available under their approved licenses,
+            while offering optional paid computing infrastructure and managed services through{' '}
+            {productName('cloud')}.
+          </p>
+          <p>
+            Dedicated deployments are intended to use transparent resource-based pricing rather than
+            mandatory per-token fees. Commercial growth can support reinvestment in research,
+            infrastructure and community development.
+          </p>
+        </div>
       </section>
 
       <section className="overview-invitation" aria-labelledby="overview-join">

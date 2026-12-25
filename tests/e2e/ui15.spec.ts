@@ -18,6 +18,18 @@ for (const theme of ['Light', 'Dark']) {
     await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'What is Neumae?' })).toBeVisible();
     await expect(
+      page.getByRole('heading', { name: 'Shared contributions. Shared success.' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'A sustainable open-source ecosystem.' }),
+    ).toBeVisible();
+    await expect(
+      page.getByText('5% of annual Eligible Distributable Surplus', { exact: false }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'Explore the contributor programme' }),
+    ).toHaveAttribute('href', '/contribute');
+    await expect(
       page.getByRole('heading', { name: 'Intelligence evolves through proposals.' }),
     ).toBeVisible();
     await expect(
