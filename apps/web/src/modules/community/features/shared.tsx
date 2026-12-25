@@ -28,7 +28,14 @@ import { Badge, Card } from '@neumae/ui';
 import { BrandLockup } from '@/components/brand-lockup';
 import { LandingActions, FooterAccountLinks } from '@/components/landing-actions';
 import { ThemeControl } from '@/components/theme-control';
-import { flagship, milestones, publicProjectHref, type PublicSection } from '../domain/project';
+import {
+  flagship,
+  milestones,
+  publicProjectHref,
+  publicHomeHref,
+  type PublicSection,
+  type HomeSection,
+} from '../domain/project';
 
 const navItems = [
   ['Project', '/project'],
@@ -87,41 +94,47 @@ const projectTabs: readonly Tab[] = [
   { label: 'Releases', section: 'releases', Icon: Package },
   { label: 'Discussions', section: 'discussions', Icon: MessageCircle },
 ];
-const homeTabs: readonly Tab[] = [
-  { label: 'Models', section: 'overview', Icon: Brain },
-  ...projectTabs.filter((tab) => ['roadmap', 'improvements', 'contributors'].includes(tab.section)),
+const homeTabs: readonly { label: string; section: HomeSection; Icon: LucideIcon }[] = [
+  { label: 'Overview', section: 'overview', Icon: Home },
+  { label: 'Models', section: 'models', Icon: Brain },
+  { label: 'Roadmap', section: 'roadmap', Icon: Map },
+  { label: 'Improvements', section: 'improvements', Icon: GitPullRequest },
+  { label: 'Contributors', section: 'contributors', Icon: UsersRound },
   { label: 'Working groups', section: 'working-groups', Icon: Layers },
   { label: 'Discussions', section: 'discussions', Icon: MessageCircle },
 ];
 
-export function PublicTabs({
-  home = false,
-  section = 'overview',
-}: {
-  home?: boolean;
-  section?: PublicSection;
-}) {
+export function PublicTabs(
+  props: { home: true; section: HomeSection } | { home?: false; section: PublicSection },
+) {
   return (
     <nav
       className="community-tabs"
-      aria-label={home ? 'Community project navigation' : 'Model project navigation'}
+      aria-label={props.home ? 'Community project navigation' : 'Model project navigation'}
     >
-      {home && (
-        <Link href="/" aria-current="page">
-          <Home size={17} aria-hidden="true" />
-          Overview
-        </Link>
-      )}
-      {(home ? homeTabs : projectTabs).map(({ label, section: item, Icon }) => (
-        <Link
-          key={item}
-          href={publicProjectHref(item)}
-          aria-current={!home && item === section ? 'page' : undefined}
-        >
-          <Icon size={17} aria-hidden="true" />
-          {label}
-        </Link>
-      ))}
+      {props.home
+        ? homeTabs.map(({ label, section, Icon }) => (
+            <Link
+              key={section}
+              href={publicHomeHref(section)}
+              scroll={false}
+              aria-current={section === props.section ? 'page' : undefined}
+            >
+              <Icon size={17} aria-hidden="true" />
+              {label}
+            </Link>
+          ))
+        : projectTabs.map(({ label, section, Icon }) => (
+            <Link
+              key={section}
+              href={publicProjectHref(section)}
+              scroll={false}
+              aria-current={section === props.section ? 'page' : undefined}
+            >
+              <Icon size={17} aria-hidden="true" />
+              {label}
+            </Link>
+          ))}
     </nav>
   );
 }

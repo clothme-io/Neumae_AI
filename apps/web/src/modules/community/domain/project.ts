@@ -86,3 +86,20 @@ export function isPublicSection(value: string): value is (typeof publicSections)
 export function publicProjectHref(section: PublicSection = 'overview') {
   return section === 'overview' ? '/project' : `/project/${section}`;
 }
+
+export const homeSections = [
+  'overview',
+  'models',
+  'roadmap',
+  'improvements',
+  'contributors',
+  'working-groups',
+  'discussions',
+] as const;
+export type HomeSection = (typeof homeSections)[number];
+export function parseHomeSection(value: unknown): HomeSection {
+  return homeSections.find((section) => section === value) ?? 'overview';
+}
+export function publicHomeHref(section: HomeSection) {
+  return section === 'overview' ? '/' : '/?tab=' + section;
+}

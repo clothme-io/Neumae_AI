@@ -170,6 +170,7 @@
 }
 .community-layout {
   display: grid;
+  min-height: 75vh;
   grid-template-columns: minmax(0, 1fr) 350px;
   align-items: start;
   gap: 22px;

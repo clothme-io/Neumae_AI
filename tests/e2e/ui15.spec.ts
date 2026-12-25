@@ -106,6 +106,13 @@ test('signed-in contributor public entry retains role and never exposes profile 
   await expect(page.getByRole('link', { name: 'Become a contributor', exact: true })).toHaveCount(
     0,
   );
+  await page
+    .getByRole('navigation', { name: 'Community project navigation' })
+    .getByRole('link', { name: 'Models' })
+    .click();
+  await expect(
+    page.getByRole('link', { name: 'Open contributor workspace', exact: true }).first(),
+  ).toBeVisible();
   await page.getByRole('link', { name: 'View project' }).click();
   await page
     .getByRole('navigation', { name: 'Model project navigation' })
@@ -135,3 +142,56 @@ test('guest product entry redirects directly to focused login and resumes Cloud 
   await expect(page).toHaveURL('/cloud');
   await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toBeVisible();
 });
+
+for (const theme of ['Light', 'Dark']) {
+  test(`homepage tabs keep the hero and change both content columns in ${theme}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: theme === 'Dark' ? 390 : 1440, height: 900 });
+    await page.goto('/');
+    await page.getByRole('button', { name: theme + ' theme' }).click();
+    const nav = page.getByRole('navigation', { name: 'Community project navigation' });
+    const hero = page.locator('.community-intro');
+    const heroText = await hero.innerText();
+    const main = page.locator('.community-layout > div.community-column');
+    const side = page.getByRole('complementary', { name: 'Project community' });
+    for (const [tab, key, heading, sidebar] of [
+      ['Models', 'models', 'Models', 'Project status'],
+      ['Roadmap', 'roadmap', 'Development roadmap', 'Project status'],
+      ['Improvements', 'improvements', 'Improvement proposals', 'Governance & trust'],
+      ['Contributors', 'contributors', 'Contributor directory', 'Contributors'],
+      ['Working groups', 'working-groups', 'Proposed working groups', 'Contributors'],
+      ['Discussions', 'discussions', 'Discussions', 'Project activity'],
+    ]) {
+      if (theme === 'Light')
+        await nav.evaluate((element) => element.scrollIntoView({ block: 'start' }));
+      const before = await page.evaluate(() => scrollY);
+      await nav.getByRole('link', { name: tab, exact: true }).click();
+      await expect(page).toHaveURL('/?tab=' + key);
+      await expect(hero).toHaveText(heroText, { useInnerText: true });
+      await expect(main.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+      await expect(side.getByRole('heading', { level: 2 }).first()).toHaveText(sidebar);
+      await expect(nav.getByRole('link', { name: tab, exact: true })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      await expect(nav.getByRole('link', { name: 'Overview', exact: true })).not.toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      if (theme === 'Light')
+        expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(8);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
+    }
+    await page.goBack();
+    await expect(page).toHaveURL('/?tab=working-groups');
+    await expect(main.getByRole('heading', { name: 'Proposed working groups' })).toBeVisible();
+    await page.reload();
+    await expect(main.getByRole('heading', { name: 'Proposed working groups' })).toBeVisible();
+    await nav.getByRole('link', { name: 'Overview', exact: true }).click();
+    await expect(page).toHaveURL('/');
+    await expect(main.getByRole('heading', { name: 'What we’re building' })).toBeVisible();
+  });
+}

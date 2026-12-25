@@ -102,9 +102,9 @@ export function RecognitionPanel() {
     </SidePanel>
   );
 }
-export function ModelPanel() {
+export function ModelPanel({ title = 'What we’re building' }: { title?: string }) {
   return (
-    <ProjectPanel title="What we’re building" Icon={Brain}>
+    <ProjectPanel title={title} Icon={Brain}>
       <div className="community-panel-body">
         <div className="community-model-top">
           <ProjectSymbol />

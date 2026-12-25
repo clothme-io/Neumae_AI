@@ -4,17 +4,12 @@ import { brand } from '@neumae/brand';
 import { buttonClass } from '@neumae/ui';
 import { PublicShell, PublicTabs, Phase, Ecosystem } from './shared';
 import { ContributionAction } from './actions';
-import {
-  ActivityPanel,
-  ContributorsPanel,
-  DecisionsPanel,
-  GroupsPanel,
-  ModelPanel,
-  OpportunitiesPanel,
-  RecognitionPanel,
-} from './panels';
+import { ModelPanel, OpportunitiesPanel, DecisionsPanel } from './panels';
+import { PublicSectionContent } from './section-content';
+import { SectionSidebar } from './section-sidebar';
+import type { HomeSection } from '../domain/project';
 
-export function CommunityHome() {
+export function CommunityHome({ section = 'overview' }: { section?: HomeSection }) {
   return (
     <PublicShell>
       <section className="community-intro">
@@ -41,19 +36,22 @@ export function CommunityHome() {
           </span>
         </div>
       </section>
-      <PublicTabs home />
+      <PublicTabs home section={section} />
       <div className="community-layout">
         <div className="community-column">
-          <ModelPanel />
-          <OpportunitiesPanel />
-          <DecisionsPanel />
+          {section === 'overview' ? (
+            <>
+              <ModelPanel />
+              <OpportunitiesPanel />
+              <DecisionsPanel />
+            </>
+          ) : section === 'models' ? (
+            <ModelPanel title="Models" />
+          ) : (
+            <PublicSectionContent section={section} />
+          )}
         </div>
-        <aside className="community-column" aria-label="Project community">
-          <ContributorsPanel />
-          <GroupsPanel />
-          <ActivityPanel />
-          <RecognitionPanel />
-        </aside>
+        <SectionSidebar home section={section} />
       </div>
       <Ecosystem />
     </PublicShell>
