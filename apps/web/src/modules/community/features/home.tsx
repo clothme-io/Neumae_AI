@@ -2,9 +2,10 @@ import Link from 'next/link';
 import { Globe2, ArrowUpRight } from 'lucide-react';
 import { brand } from '@neumae/brand';
 import { buttonClass } from '@neumae/ui';
-import { PublicShell, PublicTabs, Phase, Ecosystem } from './shared';
+import { PublicShell, PublicTabs, Ecosystem } from './shared';
 import { ContributionAction } from './actions';
-import { ModelPanel, OpportunitiesPanel, DecisionsPanel } from './panels';
+import { ModelPanel } from './panels';
+import { HomeOverview } from './home-overview';
 import { PublicSectionContent } from './section-content';
 import { SectionSidebar } from './section-sidebar';
 import type { HomeSection } from '../domain/project';
@@ -14,13 +15,6 @@ export function CommunityHome({ section = 'overview' }: { section?: HomeSection 
     <PublicShell>
       <section className="community-intro">
         <div>
-          <p className="community-intro-kicker">
-            <Phase />
-            <span>
-              <Globe2 size={16} aria-hidden="true" />
-              Public development
-            </span>
-          </p>
           <p className="community-initiative">{brand.community.initiative}</p>
           <h1>{brand.community.headline}</h1>
           <h2>{brand.community.tagline}</h2>
@@ -37,21 +31,21 @@ export function CommunityHome({ section = 'overview' }: { section?: HomeSection 
         </div>
       </section>
       <PublicTabs home section={section} />
-      <div className="community-layout">
+      <div
+        className={
+          section === 'overview' ? 'community-layout community-layout-overview' : 'community-layout'
+        }
+      >
         <div className="community-column">
           {section === 'overview' ? (
-            <>
-              <ModelPanel />
-              <OpportunitiesPanel />
-              <DecisionsPanel />
-            </>
+            <HomeOverview />
           ) : section === 'models' ? (
             <ModelPanel title="Models" />
           ) : (
             <PublicSectionContent section={section} />
           )}
         </div>
-        <SectionSidebar home section={section} />
+        {section !== 'overview' && <SectionSidebar home section={section} />}
       </div>
       <Ecosystem />
     </PublicShell>

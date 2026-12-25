@@ -62,22 +62,6 @@
   gap: 40px;
   padding: 34px 0 24px;
 }
-.community-intro-kicker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  color: var(--muted);
-  font-size: 12px;
-  margin-bottom: 12px;
-}
-.community-intro-kicker > span:last-child {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  border-left: 1px solid var(--line);
-  padding-left: 12px;
-}
 .community-phase {
   display: inline-flex;
   align-items: center;
@@ -902,5 +886,145 @@
   }
   .community-ecosystem-links {
     gap: 13px 17px;
+  }
+}
+
+/* The overview explains the initiative; model records stay in their own tabs. */
+.community-layout.community-layout-overview {
+  grid-template-columns: minmax(0, 1fr);
+}
+.community-overview {
+  min-width: 0;
+}
+.overview-introduction,
+.overview-story,
+.overview-invitation {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: clamp(32px, 6vw, 88px);
+  padding: clamp(40px, 5.5vw, 78px) 0;
+}
+.overview-introduction,
+.overview-story {
+  border-bottom: 1px solid var(--line);
+}
+.overview-introduction {
+  padding-top: clamp(32px, 4vw, 58px);
+}
+.community-overview h2 {
+  font-size: clamp(30px, 4vw, 49px);
+  font-weight: 630;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.overview-introduction h2 {
+  font-size: clamp(38px, 5.5vw, 64px);
+}
+.community-overview p,
+.overview-audiences dd {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--secondary);
+  text-wrap: pretty;
+}
+.overview-intro-copy,
+.overview-story-copy,
+.overview-story-detail {
+  display: grid;
+  gap: 20px;
+}
+.overview-intro-copy .overview-statement {
+  font-size: clamp(21px, 2.4vw, 29px);
+  font-weight: 520;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.4;
+}
+.overview-story-detail {
+  gap: 12px;
+}
+.overview-story-detail h3,
+.overview-audiences dt {
+  font-weight: 620;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.overview-story-detail h3:not(:first-child) {
+  margin-top: 18px;
+}
+.overview-links,
+.overview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+.overview-links {
+  margin-top: 8px;
+}
+.overview-text-link {
+  width: fit-content;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  line-height: 1.6;
+}
+.overview-text-link:hover {
+  color: var(--muted);
+}
+.overview-audiences {
+  display: grid;
+  margin: 0;
+}
+.overview-audiences > div {
+  display: grid;
+  gap: 6px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.overview-audiences > div:first-child {
+  padding-top: 0;
+}
+.overview-audiences > div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.overview-audiences dd {
+  margin: 0;
+}
+.overview-invitation {
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-muted);
+  margin-top: 32px;
+  padding: clamp(24px, 4vw, 48px);
+  gap: 26px;
+}
+.overview-invitation h2 {
+  font-size: clamp(28px, 3vw, 36px);
+  margin-bottom: 12px;
+}
+.overview-actions {
+  justify-content: end;
+  gap: 10px;
+}
+.overview-actions .ui-button {
+  white-space: normal;
+  min-height: 44px;
+}
+@media (max-width: 800px) {
+  .overview-introduction,
+  .overview-story,
+  .overview-invitation {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .overview-actions {
+    justify-content: start;
   }
 }

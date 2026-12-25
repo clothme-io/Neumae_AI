@@ -16,7 +16,40 @@ for (const theme of ['Light', 'Dark']) {
       page.getByText('The Community Developed Intelligence Project', { exact: true }),
     ).toBeVisible();
     await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: 'Aurora' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'What is Neumae?' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Shared contributions. Shared success.' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'A sustainable open-source ecosystem.' }),
+    ).toBeVisible();
+    await expect(
+      page.getByText('5% of annual Eligible Distributable Surplus', { exact: false }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'Explore the contributor programme' }),
+    ).toHaveAttribute('href', '/contribute');
+    await expect(
+      page.getByRole('heading', { name: 'Intelligence evolves through proposals.' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Neumae Improvement Proposals (NIPs)' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'Explore the ECMAScript proposal process' }),
+    ).toHaveAttribute('href', 'https://tc39.es/process-document/');
+    await expect(page.getByRole('link', { name: 'Explore improvement proposals' })).toHaveAttribute(
+      'href',
+      '/?tab=improvements',
+    );
+    await expect(page.getByText('Aurora', { exact: false })).toHaveCount(0);
+    await expect(page.getByRole('complementary', { name: 'Project community' })).toHaveCount(0);
+    await expect(
+      page.locator('.community-intro').getByText('Founding phase', { exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      page.locator('.community-intro').getByText('Public development', { exact: true }),
+    ).toHaveCount(0);
     await expect(page.getByText('Our goal is to build frontier AI', { exact: false })).toHaveCount(
       0,
     );
@@ -36,6 +69,16 @@ for (const theme of ['Light', 'Dark']) {
     expect(
       (await audit()).violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) })),
     ).toEqual([]);
+    await page.getByRole('link', { name: 'Explore improvement proposals' }).click();
+    await expect(page).toHaveURL('/?tab=improvements');
+    await expect(
+      page.getByRole('heading', { name: 'Improvement proposals', exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole('navigation', { name: 'Community project navigation' })
+      .getByRole('link', { name: 'Models', exact: true })
+      .click();
+    await expect(page.getByRole('heading', { name: 'Aurora', exact: true })).toBeVisible();
     await page.getByRole('link', { name: 'View project' }).click();
     await expect(page).toHaveURL('/project');
     await expect(page.getByRole('heading', { name: 'Aurora', exact: true })).toBeVisible();
@@ -192,6 +235,22 @@ for (const theme of ['Light', 'Dark']) {
     await expect(main.getByRole('heading', { name: 'Proposed working groups' })).toBeVisible();
     await nav.getByRole('link', { name: 'Overview', exact: true }).click();
     await expect(page).toHaveURL('/');
-    await expect(main.getByRole('heading', { name: 'What we’re building' })).toBeVisible();
+    await expect(main.getByRole('heading', { name: 'What is Neumae?', exact: true })).toBeVisible();
+    await expect(
+      main.getByRole('heading', {
+        name: 'Developed by the community, not just for the community.',
+      }),
+    ).toBeVisible();
+    await expect(
+      main.getByRole('heading', { name: 'Intelligence everyone can build on.' }),
+    ).toBeVisible();
+    await expect(
+      main.getByRole('heading', { name: 'Help shape the future of intelligence.' }),
+    ).toBeVisible();
+    await expect(main.getByText('Aurora', { exact: false })).toHaveCount(0);
+    await expect(side).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
   });
 }
