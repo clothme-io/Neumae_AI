@@ -113,12 +113,6 @@
   letter-spacing: -0.015em;
   margin-bottom: 8px;
 }
-.community-intro-copy {
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.6;
-  max-width: 780px;
-}
 .community-disclaimer {
   color: var(--muted);
   font-size: 12px;

@@ -29,14 +29,6 @@ export function CommunityHome() {
           <p className="community-initiative">{brand.community.initiative}</p>
           <h1>{brand.community.headline}</h1>
           <h2>{brand.community.tagline}</h2>
-          <p className="community-intro-copy">
-            Our goal is to build frontier AI through open-source research, public collaboration and
-            the collective expertise of humanity.
-          </p>
-          <p className="community-disclaimer">
-            Development preview · Model access and licensing are pending. Dedicated compute is a
-            separate service.
-          </p>
         </div>
         <div className="community-intro-actions">
           <ContributionAction label="Help build intelligence" />

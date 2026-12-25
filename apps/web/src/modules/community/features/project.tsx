@@ -346,8 +346,8 @@ export function FrontierProject({ section = 'overview' }: { section?: PublicSect
               <Phase />
             </div>
             <p>
-              Our first community-developed language model. Follow the research, shape its
-              development and contribute to the work.
+              {flagship.description} Follow the research, shape its development and contribute to
+              the work.
             </p>
             <div className="community-model-meta">
               <span>

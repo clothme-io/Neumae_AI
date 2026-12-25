@@ -110,7 +110,7 @@ export function ModelPanel() {
           <ProjectSymbol />
           <div>
             <h3>{flagship.name}</h3>
-            <p>Our first community-developed language model.</p>
+            <p>{flagship.description}</p>
             <div className="community-model-meta">
               <Badge tone="info">Planned</Badge>
               <span>

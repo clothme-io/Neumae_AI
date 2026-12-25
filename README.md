@@ -1,4 +1,4 @@
-# Neumae frontend — community project & Frontier Model hub (v0.12.0)
+# Neumae frontend — community project & Aurora model hub (v0.12.1)
 
 A pnpm/Turborepo Next.js workspace. The root engineering standard and AGENTS.md are the instructions for contributors and coding agents.
 
@@ -15,7 +15,7 @@ Open http://localhost:3000. Begin on the public landing page. Choose Create acco
 
 ## Public community project (UI-15A/B)
 
-The homepage presents the ambition: **Free, open-source frontier AI. Developed by all of us.** The public Frontier Model hub at /project and its shareable section routes focus on the project's roadmap, releases, contributors, working groups, improvements, research, datasets, discussions, standards and activity. They expose planned work rather than invented public metrics or contributor identities. The existing Labs registry and contribution workflows remain explicitly separate preview experiences. No production model or license has been released; weights, access and release terms remain pending. The goal of free open-source intelligence does not imply unlimited free hosted compute.
+The homepage presents the ambition: **Free, open-source frontier AI. Developed by all of us.** The public Aurora model hub at /project and its shareable section routes focus on the project's roadmap, releases, contributors, working groups, improvements, research, datasets, discussions, standards and activity. They expose planned work rather than invented public metrics or contributor identities. The existing Labs registry and contribution workflows remain explicitly separate preview experiences. No production model or license has been released; weights, access and release terms remain pending. The goal of free open-source intelligence does not imply unlimited free hosted compute.
 
 ## Labs contributor review
 

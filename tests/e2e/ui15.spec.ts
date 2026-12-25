@@ -16,7 +16,15 @@ for (const theme of ['Light', 'Dark']) {
       page.getByText('The Community Developed Intelligence Project', { exact: true }),
     ).toBeVisible();
     await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: 'Neumae Frontier Model' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Aurora' })).toBeVisible();
+    await expect(page.getByText('Our goal is to build frontier AI', { exact: false })).toHaveCount(
+      0,
+    );
+    await expect(
+      page.getByText('Development preview · Model access and licensing are pending.', {
+        exact: false,
+      }),
+    ).toHaveCount(0);
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme.toLowerCase());
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
@@ -30,9 +38,7 @@ for (const theme of ['Light', 'Dark']) {
     ).toEqual([]);
     await page.getByRole('link', { name: 'View project' }).click();
     await expect(page).toHaveURL('/project');
-    await expect(
-      page.getByRole('heading', { name: 'Neumae Frontier Model', exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Aurora', exact: true })).toBeVisible();
     await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
     await expect(page.getByText('No release yet', { exact: true })).toBeVisible();
     await expect(page.getByText('Licensing pending', { exact: true })).toBeVisible();

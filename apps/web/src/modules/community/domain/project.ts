@@ -2,7 +2,8 @@ import { brand } from '@neumae/brand';
 
 /** Public planning record only. No identity, tenant, experimental or private fixture data. */
 export const flagship = {
-  name: `${brand.name} ${brand.community.flagshipSuffix}`,
+  name: brand.community.flagshipName,
+  description: 'Our first frontier language model.',
   stage: 'Founding phase',
   released: false,
   licensing: 'Licensing pending',

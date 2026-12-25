@@ -1,12 +1,12 @@
 export const brand = {
   name: 'Neumae',
   wordmark: 'neumae',
-  previewVersion: '0.12.0',
+  previewVersion: '0.12.1',
   community: {
     initiative: 'The Community Developed Intelligence Project',
     headline: 'Free, open-source frontier AI. Developed by all of us.',
     tagline: 'Intelligence built by the world, for the world.',
-    flagshipSuffix: 'Frontier Model',
+    flagshipName: 'Aurora',
   },
   products: {
     labs: 'Labs',
