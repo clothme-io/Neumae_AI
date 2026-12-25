@@ -198,6 +198,16 @@ for (const theme of ['Light', 'Dark']) {
     await expect(main.getByRole('heading', { name: 'Proposed working groups' })).toBeVisible();
     await nav.getByRole('link', { name: 'Overview', exact: true }).click();
     await expect(page).toHaveURL('/');
-    await expect(main.getByRole('heading', { name: 'What we’re building' })).toBeVisible();
+    await expect(main.getByRole('heading', { name: 'Aurora', exact: true })).toBeVisible();
+    await expect(
+      main.getByRole('heading', { name: 'One model, many kinds of expertise.' }),
+    ).toBeVisible();
+    await expect(
+      main.getByRole('heading', { name: 'Improve intelligence through open development.' }),
+    ).toBeVisible();
+    await expect(
+      main.getByRole('heading', { name: 'Build it together. Share in its success.' }),
+    ).toBeVisible();
+    await expect(side.getByRole('heading', { name: 'Contributors', exact: true })).toBeVisible();
   });
 }

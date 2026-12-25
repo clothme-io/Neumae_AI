@@ -4,7 +4,8 @@ import { brand } from '@neumae/brand';
 import { buttonClass } from '@neumae/ui';
 import { PublicShell, PublicTabs, Ecosystem } from './shared';
 import { ContributionAction } from './actions';
-import { ModelPanel, OpportunitiesPanel, DecisionsPanel } from './panels';
+import { ModelPanel } from './panels';
+import { HomeOverview } from './home-overview';
 import { PublicSectionContent } from './section-content';
 import { SectionSidebar } from './section-sidebar';
 import type { HomeSection } from '../domain/project';
@@ -33,11 +34,7 @@ export function CommunityHome({ section = 'overview' }: { section?: HomeSection 
       <div className="community-layout">
         <div className="community-column">
           {section === 'overview' ? (
-            <>
-              <ModelPanel />
-              <OpportunitiesPanel />
-              <DecisionsPanel />
-            </>
+            <HomeOverview />
           ) : section === 'models' ? (
             <ModelPanel title="Models" />
           ) : (

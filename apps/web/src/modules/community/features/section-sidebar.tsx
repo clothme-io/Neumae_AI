@@ -23,7 +23,7 @@ const sidebarPanels = {
   activity: [ReleasePanel, GovernancePanel, ContributorsPanel],
   contribute: [ContributorsPanel, RecognitionPanel, GroupsPanel],
 } as const;
-const homeOverview = [ContributorsPanel, GroupsPanel, ActivityPanel, RecognitionPanel];
+const homeOverview = [ContributorsPanel, StatusPanel, ActivityPanel];
 const projectOverview = [
   StatusPanel,
   ContributorsPanel,
