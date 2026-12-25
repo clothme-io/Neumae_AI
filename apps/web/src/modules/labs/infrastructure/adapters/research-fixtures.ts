@@ -141,6 +141,33 @@ export function initialResearch(): ResearchProject[] {
           },
         ],
       },
+      {
+        ...blankExperiment(
+          'browser-evaluation',
+          'Browser evaluation walkthrough',
+          'Explore how a reproducible evaluation might compare a baseline and candidate.',
+          baselineModels[0],
+          'casey',
+        ),
+        methodology: 'Replay a fixed synthetic inspection and evaluation fixture in the browser.',
+        dataset: 'Synthetic walkthrough fixture · v1 (metadata only)',
+        metric: 'Accuracy (%)',
+        criterion: 'Document limitations and compare example scores; real validation pending.',
+        reviewer: 'riley',
+        stage: 'Exploration authorized',
+        history: [
+          {
+            actor: 'casey',
+            stage: 'Review requested',
+            note: 'Requested a fictional walkthrough review.',
+          },
+          {
+            actor: 'riley',
+            stage: 'Exploration authorized',
+            note: 'Approved the local synthetic walkthrough only.',
+          },
+        ],
+      },
     ],
     activity: [
       { actor: 'casey', message: 'Recorded a fictional baseline comparison.' },

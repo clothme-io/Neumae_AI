@@ -5,8 +5,10 @@ import { ExperimentDatasetLink, useDatasets } from '@/modules/datasets/client';
 import { Badge, Card, EmptyState, Alert, Checkbox, buttonClass } from '@neumae/ui';
 import type { Experiment, ExperimentDraft, ExperimentResults } from '@neumae/contracts';
 import type { ResearchDetail } from '../../application/ports/research-repository';
-import { canWrite, nextStages } from '../../domain/research';
+import { canWrite, nextStages, roleNames } from '../../domain/research';
 import { useResearch } from './context';
+import { ExperimentWorkspace } from './experiment-workspace';
+import { workspaceEligibility } from '../../domain/experiment-workspace';
 import { nameOf, useProjectActions, writable } from './collaboration';
 import { Choice, FeedbackNotice, FormCard, idFor, projectPath, Text, value } from './shared';
 
@@ -99,8 +101,8 @@ export function ExperimentsPanel({ detail }: { detail: ResearchDetail }) {
         <div>
           <h2>Experiments</h2>
           <p className="muted-copy">
-            Record hypotheses, methodology, fictional results and independent review. No jobs are
-            executed.
+            Record hypotheses, methodology, fictional results and independent review. Authorized
+            experiments include a browser walkthrough; no jobs are executed.
           </p>
         </div>
         <Badge>{p.experiments.length} records</Badge>
@@ -119,7 +121,9 @@ export function ExperimentsPanel({ detail }: { detail: ResearchDetail }) {
                 className={buttonClass('secondary')}
                 href={projectPath(p.id) + '/experiments/' + e.id}
               >
-                Open experiment
+                {e.stage === 'Exploration authorized'
+                  ? 'Open research workspace'
+                  : 'Open experiment'}
               </Link>
             </Card>
           ))}
@@ -182,20 +186,45 @@ export function ExperimentPanel({ detail, id }: { detail: ResearchDetail; id: st
       : [];
   return (
     <div className="page-stack">
-      <Link href={projectPath(p.id) + '/experiments'} className="text-link">
-        Back to experiments
-      </Link>
+      <nav className="experiment-breadcrumb" aria-label="Experiment navigation">
+        <Link href={projectPath(p.id)} className="text-link">
+          {p.name}
+        </Link>
+        <span aria-hidden="true">/</span>
+        <Link href={projectPath(p.id) + '/experiments'} className="text-link">
+          Back to experiments
+        </Link>
+      </nav>
       <div className="page-heading">
         <div>
-          <h2>{e.title}</h2>
+          <div className="research-inline">
+            <Badge>{roleNames[role]}</Badge>
+            <Badge tone={e.stage === 'Validated' ? 'success' : 'info'}>{e.stage}</Badge>
+          </div>
+          <h1>{e.title}</h1>
           <p className="lead">{e.hypothesis}</p>
         </div>
-        <Badge tone={e.stage === 'Validated' ? 'success' : 'info'}>{e.stage}</Badge>
       </div>
       <Alert title="Synthetic experiment record">
-        Authorization and validation here are mock research decisions, not permission to run GPU
-        jobs, access weights, or release a model.
+        Use fictional data only. Session changes reset on refresh or identity change. No GPU jobs,
+        model weights, official validation or shared backend are connected.
       </Alert>
+      <ExperimentWorkspace
+        key={JSON.stringify([
+          detail.scope,
+          e.id,
+          e.stage,
+          pinned?.reference.versionId,
+          pinned?.usable,
+        ])}
+        experiment={e}
+        denied={workspaceEligibility(p, e, role, detail.scope, actor, !pinned || pinned.usable)}
+        dataset={
+          pinned
+            ? pinned.reference.datasetName + ' · version ' + pinned.reference.versionNumber
+            : e.dataset
+        }
+      />
       <Card className="research-form-card">
         <h3>Methodology</h3>
         <dl className="contributor-details">
