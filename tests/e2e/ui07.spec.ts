@@ -98,7 +98,11 @@ test('seeded team invitation and independent validation by assigned reviewer', a
   await page.getByRole('link', { name: 'Research projects', exact: true }).first().click();
   await openProject(page, 'Efficient inference');
   await tab(page, 'Experiments');
-  await page.getByRole('link', { name: 'Open experiment' }).click();
+  await page
+    .locator('.research-form-card')
+    .filter({ has: page.getByRole('heading', { name: 'Baseline comparison', exact: true }) })
+    .getByRole('link', { name: 'Open experiment' })
+    .click();
   await expect(page.getByText('Independent validation', { exact: true }).first()).toBeVisible();
   await page.getByLabel('Next stage').selectOption('Negative results');
   await page.getByLabel('Transition rationale').fill('Illustrative evidence requires a new study.');

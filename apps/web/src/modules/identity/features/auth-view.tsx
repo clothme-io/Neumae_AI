@@ -239,6 +239,7 @@ export function AuthView({ flow, continuation }: { flow: AuthFlow; continuation?
                             <option key={i.id} value={i.id}>
                               {i.displayName} · {i.email}
                               {['casey', 'riley'].includes(i.id) ? ' · programme reviewer' : ''}
+                              {i.id === 'morgan' ? ' · release decision preview' : ''}
                             </option>
                           ))}
                       </Select>

@@ -6,10 +6,12 @@ import { productName } from '@neumae/brand';
 import { activeExperience, resolveScope, usePreview } from '@/modules/tenancy';
 import { useContributor } from '../contributor-programme/context';
 import { ContributorDashboard } from './dashboard';
+import { useReleaseCandidates } from '../release-candidates/context';
 
 export function LabsHome() {
   const { state } = usePreview();
   const { profile, applicant } = useContributor();
+  const release = useReleaseCandidates();
   const path = activeExperience(state);
   const selected = resolveScope(state, state.active);
   if (!state.identityId)
@@ -23,6 +25,34 @@ export function LabsHome() {
           </Link>
         }
       />
+    );
+  if (release.role === 'release-review')
+    return (
+      <div className="page-stack">
+        <header className="page-heading">
+          <div>
+            <p className="eyebrow">{productName('labs')}</p>
+            <h1>Release decision preview</h1>
+            <p className="lead">
+              Review fictional integrated candidate dossiers independently of development and
+              scientific evaluation.
+            </p>
+          </div>
+        </header>
+        <Alert title="Illustrative role only">
+          No committee appointment or real release authority is granted.
+        </Alert>
+        <Card className="journey-card">
+          <h2>Review queue</h2>
+          <p>
+            {release.records.filter((c) => c.stage === 'Awaiting release review').length} candidate
+            awaiting review.
+          </p>
+          <Link className={buttonClass()} href="/labs/releases">
+            Open release management
+          </Link>
+        </Card>
+      </div>
     );
   if (profile && path !== 'academic') return <ContributorDashboard />;
   const academic = path === 'academic';

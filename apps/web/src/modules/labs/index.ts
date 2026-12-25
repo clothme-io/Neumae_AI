@@ -18,3 +18,10 @@ export { LabsHome } from './features/contributor-dashboard/labs-home';
 
 export { ProposalPreviewProvider } from './composition/proposals';
 export { ProposalDirectory, NewProposal, ProposalDetail } from './features/proposals/proposals';
+
+export { ReleaseCandidatePreviewProvider } from './composition/release-candidates';
+export {
+  ReleaseDirectory,
+  NewReleaseCandidate,
+  ReleaseCandidateDetail,
+} from './features/release-candidates/views';

@@ -61,7 +61,11 @@ test('Casey creates a proposal from an experiment, revises it and requests triag
     .getByRole('navigation', { name: 'Project navigation' })
     .getByRole('link', { name: 'Experiments' })
     .click();
-  await page.getByRole('link', { name: 'Open experiment', exact: true }).click();
+  await page
+    .locator('.research-form-card')
+    .filter({ has: page.getByRole('heading', { name: 'Baseline comparison', exact: true }) })
+    .getByRole('link', { name: 'Open experiment', exact: true })
+    .click();
   await page.getByRole('link', { name: 'Create proposal from experiment' }).click();
   await expect(page.getByLabel('Evidence reference')).toHaveValue('experiment:baseline-comparison');
   await page.getByLabel('Proposal title').fill('Fictional paired evaluation improvement');

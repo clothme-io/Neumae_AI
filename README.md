@@ -1,4 +1,4 @@
-# Neumae frontend — improvement proposals & scientific review (v0.10.0)
+# Neumae frontend — model integration & release management (v0.11.0)
 
 A pnpm/Turborepo Next.js workspace. The root engineering standard and AGENTS.md are the instructions for contributors and coding agents.
 
@@ -49,7 +49,7 @@ For an already installed system Chromium, pass `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/
 
 ## Next increment
 
-The founder-approved public entry and model release journeys form the baseline. UI-11 refines the admitted contributor experience without changing the programme's decision rules or workspace access policies. UI-12 adds the browser research walkthrough; UI-13 connects structured improvement proposals and independent scientific review to the existing research and dataset previews. Formal technical decisions, integrated testing and release authorization remain pending. Integrate Rust only after UI/API contract review.
+The founder-approved public entry and model release journeys form the baseline. UI-11 refines the admitted contributor experience without changing the programme's decision rules or workspace access policies. UI-12 adds the browser research walkthrough; UI-13 connects structured improvement proposals and independent scientific review to the existing research and dataset previews. UI-14 adds a scoped release candidate dossier, integrated comparison exercises and separate simulated release review. Official technical decisions, real integrated testing and release authorization remain pending. Integrate Rust only after UI/API contract review.
 
 The symbol is the supplied raster artwork, not a reinterpreted monogram. The revised wordmark is a raster reference, not a final vector master. The UI uses CSS theme treatment; Geist Sans and Mono are the provisional interface fonts, and polished vector assets remain pending. No external AI or cloud service is contacted.
 
@@ -62,3 +62,11 @@ Log in with Casey, choose **Continue browser experiment**, or open Efficient inf
 From the landing page, log in as Casey for authoring or Riley for independent review. Open **Improvement proposals** from the Labs sidebar; explore the directory, My proposals, and the Scientific review queue. Casey can open the baseline experiment and create a proposal with its scoped evidence reference, revise the draft and request technical triage. Signed-in personal workspaces may also submit standalone concepts; project-linked proposals require access to the project. Published dataset version metadata can be referenced through the dataset page.
 
 Riley can inspect NIP-0001 from the scientific review queue. Its technical recommendation is unavailable until the linked fictional recorded experiment is independently validated; inspect the evidence, record the experiment validation, return to the proposal and complete the review checklist and rationale. Jordan can read and discuss the fictional dataset-provenance proposal, without access to confidential records. Preview security proposals restrict discovery to the author and assigned eligible reviewer. No actual credentials, confidentiality, committee appointment, scientific validation, publication, release, compute allocation, or payout occurs. All edits are local to the demo session. The approved OS-04/05/07/08/09/12 policies (FD-020) guide the preview; formal governance, appeals and backend enforcement remain future work.
+
+### Model improvement integration and release management (UI-14)
+
+From the landing page, log in as Casey and choose **Release management** or open NIP-0004 from **Improvement proposals**. Select the two seeded eligible recommended changes (NIP-0004 and NIP-0005), pin their common Text reference baseline v0.1 and create a new release candidate such as 0.3-rc.1. Document integration and rollback plans, then submit for independent evaluation. An author or reviewer of a proposal does not automatically receive integration or release authority.
+
+Log in as Riley and open RC-0001 in Release management to explore the independent integrated evaluation. Switch between the passing and regression comparison scenarios. Complete the six review checks and rationale; the illustrative regression keeps the candidate blocked. Log in as Morgan Ellis (new fictional release-review identity) and open RC-0002 to examine the seeded two-improvement dossier and exercise a separate hold or authorization decision. The exercise does not publish a model or change the public registry. Changes reset when switching demo identities; the seeded scenarios represent separate handoff states, not shared persistent records.
+
+Only positive, independently recommended model-change evidence from public community projects can enter this preview; confidential, institutional, negatively validated or stale evidence cannot enter the integration workflow. No real model integration, inference, benchmark result, trained artifact, rollback, official committee appointment, license grant, publication or reward occurs. Release review thresholds and procedures are illustrative and are not adopted operational policy.

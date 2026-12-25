@@ -4792,3 +4792,267 @@ a.proposal-metric:hover,
 .proposal-aside .proposal-draft-layout > aside {
   display: none;
 }
+
+/* UI-14 — Integrated candidate dossier */
+.candidate-role-card,
+.candidate-dashboard-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.candidate-role-card p {
+  margin-top: var(--space-1);
+}
+.candidate-dashboard-link {
+  justify-content: space-between;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+}
+.candidate-dashboard-link:hover {
+  background: var(--surface-muted);
+}
+.candidate-dashboard-link span:first-child {
+  display: grid;
+  gap: var(--space-1);
+}
+.candidate-dashboard-link small {
+  color: var(--muted);
+}
+.candidate-metrics,
+.candidate-pathway {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.candidate-metric {
+  display: grid;
+  gap: var(--space-2);
+}
+.candidate-metric span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.candidate-metric strong {
+  font-size: 28px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.candidate-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.candidate-list {
+  padding: 0;
+}
+.candidate-source-row {
+  display: flex;
+  align-items: center;
+  padding: var(--space-4);
+  gap: var(--space-3);
+}
+.candidate-source-row + .candidate-source-row {
+  border-top: 1px solid var(--line);
+}
+.candidate-source-row > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+.candidate-source-row > svg {
+  flex: none;
+  color: var(--muted);
+}
+.candidate-fieldset {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.candidate-fieldset legend {
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+.candidate-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  cursor: pointer;
+}
+.candidate-check input {
+  accent-color: var(--primary);
+  width: 17px;
+  height: 17px;
+  flex: none;
+  margin: 2px 0 0;
+}
+.candidate-check span {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.candidate-check small {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.candidate-path-step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  border: 1px solid var(--line);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  min-width: 0;
+}
+.candidate-path-step svg {
+  flex: none;
+  color: var(--muted);
+}
+.candidate-path-step div {
+  display: grid;
+  gap: var(--space-1);
+}
+.candidate-path-step span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.candidate-path-step strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.candidate-comparisons {
+  display: grid;
+  gap: var(--space-3);
+}
+.candidate-metric-row {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.candidate-metric-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.candidate-values {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.candidate-values > div {
+  display: grid;
+  gap: var(--space-1);
+}
+.candidate-values span {
+  color: var(--muted);
+  font-size: 11px;
+}
+.candidate-values strong {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.candidate-comparison-bars {
+  display: grid;
+  gap: var(--space-1);
+}
+.candidate-comparison-bars > div {
+  height: 5px;
+  border-radius: 4px;
+  background: var(--muted);
+}
+.candidate-comparison-bars > .comparison-pass {
+  background: var(--success);
+}
+.candidate-comparison-bars > .comparison-fail {
+  background: var(--danger);
+}
+.candidate-gate,
+.candidate-history,
+.candidate-source-detail {
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.candidate-gate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.candidate-gate span:first-child {
+  flex: 1;
+  min-width: 100px;
+}
+.candidate-history,
+.candidate-source-detail {
+  display: grid;
+  gap: var(--space-2);
+}
+.candidate-history small {
+  color: var(--muted);
+}
+.candidate-history p {
+  font-size: 13px;
+}
+.candidate-source-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.candidate-gate:last-child,
+.candidate-history:last-child,
+.candidate-source-detail:last-child {
+  border: 0;
+}
+@media (max-width: 1080px) {
+  .candidate-pathway,
+  .candidate-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .candidate-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .candidate-source-row {
+    flex-wrap: wrap;
+  }
+  .candidate-source-row > div {
+    flex: 1 1 70%;
+  }
+  .candidate-source-row > a {
+    margin-left: 30px;
+  }
+  .candidate-role-card {
+    align-items: flex-start;
+  }
+}
+
+.candidate-role-card {
+  padding: var(--space-3) var(--space-4);
+}
+.candidate-metric {
+  padding: var(--space-4);
+}
+.candidate-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

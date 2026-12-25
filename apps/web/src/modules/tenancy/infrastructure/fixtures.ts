@@ -6,6 +6,13 @@ export function initialPreview(identityId: string | null = 'alex'): PreviewState
     active: null,
     identities: [
       {
+        id: 'morgan',
+        defaultExperience: 'researcher',
+        displayName: 'Morgan Ellis',
+        email: 'morgan@example.test',
+        synthetic: true,
+      },
+      {
         id: 'alex',
         defaultExperience: 'personal',
         displayName: 'Alex Morgan',
@@ -49,6 +56,7 @@ export function initialPreview(identityId: string | null = 'alex'): PreviewState
       },
     ],
     tenants: [
+      { id: 'personal-morgan', name: 'Morgan’s personal tenant', kind: 'personal' },
       { id: 'personal-taylor', name: 'Taylor’s personal tenant', kind: 'personal' },
       { id: 'personal-drew', name: 'Drew’s personal tenant', kind: 'personal' },
       { id: 'personal-alex', name: 'Alex’s personal tenant', kind: 'personal' },
@@ -60,6 +68,12 @@ export function initialPreview(identityId: string | null = 'alex'): PreviewState
       { id: 'institute', name: 'Atlas Institute', kind: 'institution' },
     ],
     workspaces: [
+      {
+        id: 'morgan-personal',
+        tenantId: 'personal-morgan',
+        name: 'Personal workspace',
+        product: 'personal',
+      },
       {
         id: 'taylor-personal',
         tenantId: 'personal-taylor',
@@ -106,6 +120,7 @@ export function initialPreview(identityId: string | null = 'alex'): PreviewState
       },
     ],
     memberships: [
+      { id: 'm13', tenantId: 'personal-morgan', identityId: 'morgan', role: 'owner' },
       { id: 'm11', tenantId: 'personal-taylor', identityId: 'taylor', role: 'owner' },
       { id: 'm12', tenantId: 'personal-drew', identityId: 'drew', role: 'owner' },
       { id: 'm9', tenantId: 'personal-casey', identityId: 'casey', role: 'owner' },

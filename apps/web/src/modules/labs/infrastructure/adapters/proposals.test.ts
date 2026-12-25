@@ -234,7 +234,7 @@ describe('improvement proposal preview', () => {
   });
   test('withdrawn dataset evidence and self review cannot authorize recommendation', () => {
     const riley = environment('riley'),
-      p = repo.initial().records[1];
+      p = repo.initial().records.find((p) => p.id === 'NIP-0002')!;
     const record = { ...p, stage: 'Independent validation' as const };
     expect(nextProposalStages(riley, record)).not.toContain('Technical recommendation');
     expect(nextProposalStages(environment('riley', true), record)).toContain(

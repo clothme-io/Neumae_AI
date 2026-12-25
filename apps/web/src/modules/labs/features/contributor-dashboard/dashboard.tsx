@@ -32,6 +32,7 @@ import {
 import { useContributor } from '../contributor-programme/context';
 import { useResearch } from '../research/context';
 import { useProposals } from '../proposals/context';
+import { useReleaseCandidates } from '../release-candidates/context';
 import {
   PreviewNotice,
   ProgrammeLinks,
@@ -94,6 +95,7 @@ function AdmittedDashboard({ profile }: { profile: ContributorProfile }) {
   const research = useResearch();
   const data = useDatasets();
   const proposals = useProposals();
+  const release = useReleaseCandidates();
   const [discipline, setDiscipline] = useState<ContributorDiscipline>(profile.primary);
   const selectedTrack = profile.disciplines.includes(discipline) ? discipline : profile.primary;
   const track = tracks[selectedTrack];
@@ -183,6 +185,19 @@ function AdmittedDashboard({ profile }: { profile: ContributorProfile }) {
           </Link>
         </div>
       </header>
+      {release.role && (
+        <Link className="candidate-dashboard-link" href="/labs/releases">
+          <span>
+            <strong>Release management</strong>
+            <small>
+              {release.role === 'integration'
+                ? 'Prepare integrated model candidates'
+                : 'Review integrated evaluations'}
+            </small>
+          </span>
+          <Badge>{release.records.length} candidates</Badge>
+        </Link>
+      )}
       <div className="labs-session-note">
         <span>Development preview</span>
         <p>
