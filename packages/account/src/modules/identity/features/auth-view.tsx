@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { brand } from '@neumae/brand';
 import { Alert, Button, TextField, buttonClass } from '@neumae/ui';
-import { accountHome, usePreview } from '../../tenancy';
+import { accountHome, usePreview, useConnectedAccount } from '../../tenancy';
+import { ConnectedAuth } from './connected-auth';
 import {
   findPreviewIdentity,
   isDemoEmail,
@@ -61,7 +62,11 @@ const titles: Record<AuthFlow, { title: string; description: string }> = {
   },
 };
 
-export function AuthView({ flow, continuation }: { flow: AuthFlow; continuation?: string }) {
+export function AuthView(props: { flow: AuthFlow; continuation?: string }) {
+  const connected = useConnectedAccount();
+  return connected?.enabled ? <ConnectedAuth flow={props.flow} /> : <PreviewAuthView {...props} />;
+}
+function PreviewAuthView({ flow, continuation }: { flow: AuthFlow; continuation?: string }) {
   const router = useRouter();
   const { state, dispatch } = usePreview();
   const [displayName, setDisplayName] = useState('');

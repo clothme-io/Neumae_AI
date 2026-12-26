@@ -6,7 +6,7 @@ import { Box, Menu, X, ChevronRight, UserRound } from 'lucide-react';
 import { brand } from '@neumae/brand';
 import { BrandLockup } from './brand-lockup';
 import { ThemeControl } from './theme-control';
-import { WorkspaceSwitcher, usePreview } from '../modules/tenancy';
+import { WorkspaceSwitcher, usePreview, useConnectedAccount } from '../modules/tenancy';
 export type NavigationItem = { href: string; label: string; Icon: typeof Box };
 export function WorkspaceFrame({
   children,
@@ -19,7 +19,10 @@ export function WorkspaceFrame({
 }) {
   const pathname = usePathname();
   const { state } = usePreview();
-  const person = state.identities.find((i) => i.id === state.identityId);
+  const connected = useConnectedAccount();
+  const person = connected?.enabled
+    ? connected.state.account?.identity
+    : state.identities.find((i) => i.id === state.identityId);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const menuClose = useRef<HTMLButtonElement>(null);
@@ -117,7 +120,13 @@ export function WorkspaceFrame({
             </button>
           )}
         </div>
-        <WorkspaceSwitcher onNavigate={closeMenu} />
+        {connected?.enabled ? (
+          <Link className="nav-link" href="/workspaces" onClick={closeMenu}>
+            Switch workspace
+          </Link>
+        ) : (
+          <WorkspaceSwitcher onNavigate={closeMenu} />
+        )}
         <nav className="sidebar-nav expanded-nav" aria-label="Main navigation">
           {groups.map((group) => (
             <div key={group.label} className="workspace-nav-group">
@@ -131,8 +140,13 @@ export function WorkspaceFrame({
             <UserRound size={17} />
           </div>
           <div>
-            <strong>{person?.displayName ?? 'Guest'}</strong>
-            <small>Preview · v{brand.previewVersion}</small>
+            <strong>
+              {(person && ('displayName' in person ? person.displayName : person.display_name)) ??
+                'Guest'}
+            </strong>
+            <small>
+              {connected?.enabled ? 'Connected account' : 'Preview · v' + brand.previewVersion}
+            </small>
           </div>
         </div>
       </aside>

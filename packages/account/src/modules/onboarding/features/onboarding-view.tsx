@@ -21,7 +21,7 @@ import { Alert, Button, Field, Select, TextField, buttonClass } from '@neumae/ui
 import { brand, productName } from '@neumae/brand';
 import { type OnboardingPath } from '@neumae/contracts';
 import { surfacePaths } from '../../../surface';
-import { usePreview, onboardingTargets, accountHome } from '../../tenancy';
+import { usePreview, onboardingTargets, accountHome, useConnectedAccount } from '../../tenancy';
 import { paths, draftFor, wizardReducer, type WizardState } from '../domain/paths';
 const icons = {
   'community-member': Users,
@@ -60,9 +60,20 @@ export function OnboardingView({ initialPath }: { initialPath?: OnboardingPath }
   const [wizard, send] = useReducer(wizardReducer, initial);
   const { state, dispatch, surface } = usePreview();
   const [error, setError] = useState('');
+  const connected = useConnectedAccount();
+  const live = !!connected?.enabled;
+  const [busy, setBusy] = useState(false);
   const step = wizard.step === 'choose' ? 0 : wizard.step === 'configure' ? 1 : 2;
   const draft = wizard.draft;
-  if (!state.identityId)
+  if (live && connected?.state.status === 'loading')
+    return <p role="status">Loading your account…</p>;
+  if (live && connected?.state.status === 'error')
+    return (
+      <Alert title="Account service unavailable">
+        <Button onClick={() => void connected.refresh()}>Try again</Button>
+      </Alert>
+    );
+  if (live ? !connected?.state.account : !state.identityId)
     return (
       <div className="onboard-narrow">
         <h1>Log in to continue</h1>
@@ -77,14 +88,37 @@ export function OnboardingView({ initialPath }: { initialPath?: OnboardingPath }
       wizard.step === 'configure' &&
       (wizard.draft.workspaceName.trim().length < 2 || wizard.draft.workspaceName.length > 64)
     ) {
-      setError('Enter a fictional workspace name with 2–64 characters.');
+      setError(
+        live
+          ? 'Enter a workspace name with 2–64 characters.'
+          : 'Enter a fictional workspace name with 2–64 characters.',
+      );
       return;
     }
     setError('');
     send({ type: 'next' });
   }
-  function finish() {
+  async function finish() {
     if (wizard.step !== 'review') return;
+    if (live && connected) {
+      setBusy(true);
+      setError('');
+      try {
+        const result = await connected.repository.complete({
+          path: wizard.draft.path,
+          workspace_name: wizard.draft.workspaceName,
+          focus: wizard.draft.focus,
+          preference: wizard.draft.preference,
+        });
+        await connected.refresh();
+        router.replace('/workspaces/' + result.workspace_id);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'Unable to create workspace');
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     const result = dispatch({
       type: 'complete-onboarding',
       draft: wizard.draft,
@@ -183,7 +217,7 @@ export function OnboardingView({ initialPath }: { initialPath?: OnboardingPath }
             <h1>Set up your {paths[wizard.draft.path].title.toLowerCase()} experience</h1>
             <p>
               Configure your {productName(onboardingTargets[wizard.draft.path].product)} workspace
-              using fictional preferences.
+              {live ? 'using your preferences.' : 'using fictional preferences.'}
             </p>
           </div>
           <form
@@ -268,8 +302,9 @@ export function OnboardingView({ initialPath }: { initialPath?: OnboardingPath }
             </div>
           </dl>
           <Alert title="Your workspace is independent" icon={<ShieldCheck size={20} />}>
-            This preview is local to your browser. Production tenancy and access controls require
-            Rust enforcement.
+            {live
+              ? 'Your account and workspace are created separately. This does not grant access to model training or contributor privileges.'
+              : 'This preview is local to your browser. Production tenancy and access controls require Rust enforcement.'}
           </Alert>
           {error && <Alert tone="danger" title={error} announce />}
         </>
@@ -291,8 +326,8 @@ export function OnboardingView({ initialPath }: { initialPath?: OnboardingPath }
           </Button>
         )}
         {wizard.step === 'review' ? (
-          <Button key="review" size="lg" onClick={finish}>
-            Create workspace <ArrowRight size={16} />
+          <Button key="review" size="lg" onClick={() => void finish()} disabled={busy}>
+            {busy ? 'Creating workspace…' : 'Create workspace'} <ArrowRight size={16} />
           </Button>
         ) : wizard.step === 'configure' ? (
           <Button key="configure" type="submit" form="onboard-config" size="lg">

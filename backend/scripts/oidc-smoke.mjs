@@ -1,0 +1,133 @@
+// Disposable integration stack only. A real browser exercises the actual Next.js
+// account proxy, preserving the identity provider's redirects and cookie handling.
+import { chromium } from '@playwright/test';
+import { setTimeout as delay } from 'node:timers/promises';
+
+const foundation = 'http://127.0.0.1:3000';
+const cloud = 'http://127.0.0.1:3001';
+const issuer = 'http://127.0.0.1:18090/realms/neumae';
+const password = process.env.IDENTITY_TEST_PASSWORD;
+let stage = 'waiting for disposable services';
+let browser;
+
+function check(condition, reason) {
+  if (!condition) throw new Error(reason);
+}
+
+async function waitFor(url, status) {
+  for (let attempt = 0; attempt < 120; attempt++) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(3000) });
+      if (response.status === status) return;
+    } catch {
+      // Startup includes Keycloak's first realm import.
+    }
+    await delay(2000);
+  }
+  throw new Error('Disposable service did not become ready');
+}
+
+try {
+  check(password, 'Disposable seeded account not configured');
+  await Promise.all([
+    waitFor(issuer + '/.well-known/openid-configuration', 200),
+    waitFor(foundation + '/api/account/me', 401),
+    waitFor(cloud + '/api/account/me', 401),
+  ]);
+  browser = await chromium.launch({ headless: true });
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  // Diagnostics deliberately exclude query strings, credentials, cookies and response bodies.
+  page.on('response', (response) => {
+    const url = new URL(response.url());
+    if (
+      (url.origin === foundation || url.origin === cloud) &&
+      url.pathname.startsWith('/api/account/')
+    ) {
+      console.log('Account response', url.origin, url.pathname, response.status());
+    } else if (url.origin === new URL(issuer).origin && response.status() >= 400) {
+      console.log('Identity provider response', response.status());
+    }
+  });
+
+  async function call(origin, path, method = 'GET', data, expected = 200, originHeader = origin) {
+    const response = await context.request.fetch(origin + '/api/account/' + path, {
+      method,
+      headers: { Origin: originHeader },
+      data,
+      maxRedirects: 0,
+    });
+    check(response.status() === expected, 'Account request returned an unexpected status');
+    return expected === 200 ? response.json() : undefined;
+  }
+
+  async function login(origin) {
+    await page.goto(origin + '/sign-in');
+    await page.locator('a[href="/api/account/auth/login"]').click();
+    const loginForm = page.locator('#kc-form-login');
+    const directory = page.getByRole('heading', { name: 'Your workspaces', exact: true });
+    // Keycloak may reuse its SSO session when entering the other application.
+    await loginForm.or(directory).first().waitFor({ state: 'visible', timeout: 45000 });
+    if (await loginForm.isVisible()) {
+      check(page.url().startsWith(issuer + '/'), 'Unexpected credential destination');
+      await loginForm.locator('#username').fill('local-test');
+      await loginForm.locator('#password').fill(password);
+      await loginForm.locator('#kc-login').click();
+    }
+    await directory.waitFor({ state: 'visible', timeout: 45000 });
+    check(new URL(page.url()).origin === origin, 'Unexpected application origin');
+    return call(origin, 'me');
+  }
+
+  stage = 'Foundation login';
+  const a = await login(foundation);
+  check(a.identity.email === 'local-test@example.test', 'Unexpected test identity');
+  stage = 'cross-surface and cross-origin rejection';
+  await call(cloud, 'me', 'GET', undefined, 401);
+  await call(
+    foundation,
+    'onboarding/complete',
+    'POST',
+    { path: 'researcher', workspace_name: 'Local research' },
+    403,
+    cloud,
+  );
+
+  stage = 'Foundation browser onboarding';
+  await page.goto(foundation + '/onboarding');
+  await page.getByRole('radio', { name: /Researcher/ }).check();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByLabel('Workspace name').fill('Local research');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Create workspace' }).click();
+  await page.getByRole('heading', { name: 'Local research', exact: true }).waitFor();
+  const account = await call(foundation, 'me');
+  check(
+    account.workspaces.some((w) => w.name === 'Local research' && w.product === 'labs'),
+    'Research workspace was not persisted',
+  );
+
+  stage = 'Cloud login and surface isolation';
+  const b = await login(cloud);
+  check(b.identity.id !== a.identity.id && b.workspaces.length === 0, 'Surface isolation failed');
+
+  stage = 'Cloud session revocation';
+  await call(cloud, 'auth/logout', 'POST', undefined, 204);
+  await call(cloud, 'me', 'GET', undefined, 401);
+  check(
+    (await call(foundation, 'me')).identity.id === a.identity.id,
+    'Cloud logout revoked the independent Foundation session',
+  );
+  stage = 'Foundation session revocation';
+  await call(foundation, 'auth/logout', 'POST', undefined, 204);
+  await call(foundation, 'me', 'GET', undefined, 401);
+  console.log(
+    'Browser login, origin enforcement, onboarding, isolation and session revocation passed.',
+  );
+} catch (error) {
+  // Playwright exception messages may contain OAuth codes or form field values.
+  console.error('OIDC integration failed at stage:', stage, error?.name ?? 'Error');
+  process.exitCode = 1;
+} finally {
+  await browser?.close();
+}

@@ -1,0 +1,17 @@
+# ADR 0013 — Identity, sessions and tenant isolation (BE-02)
+
+Status: implemented development slice; production activation requires separate approval and verified release gates.
+
+## Decisions
+
+- Use an OIDC provider (Keycloak proposed for local integration) instead of storing user passwords. Independent confidential clients and exact callbacks. OAuth authorization code + PKCE S256, single-use state, nonce, verified issuer/audience/subject/email, server-side code exchange.
+- Identity is issuer + subject, never email. Foundation and Cloud each keep their own accounts, sessions, memberships, workspaces, audits and PostgreSQL database. Sharing an identity provider does not share product entitlements or private data.
+- Rust APIs enforce authorization. A same-origin Next.js server-only account proxy forwards only allowlisted endpoints and surface-specific cookies. Cookies are host-only, HttpOnly and SameSite=Lax; HTTPS adds Secure and __Host- prefix. Explicit development mode allows only loopback. No access tokens in browser storage.
+- PostgreSQL is authoritative. Revocable hashed opaque sessions with 30-minute idle and 12-hour absolute expiry; role checks on requests; exact Origin on mutations. Tenant and actor context transaction-local. RLS defaults deny; table ownership is separate from runtime. The membership table is not FORCE RLS so the tightly scoped SECURITY DEFINER boolean membership helper can avoid recursion. The runtime is not the owner; all other protected relations use FORCE RLS. Context is trusted server state, not protection from a compromised runtime credential.
+- Personal and developer routes share a personal tenant; organization/institution routes create independent tenants; contributor onboarding creates a private contributor workspace, never grants maintainer or model access. One idempotent initial workspace per onboarding path is supported; further creation is a future workspace operation.
+- Invites require verified matching email, expiry and appropriate authority; accepting does not grant workspace access. Workspace grants are explicit. Strong authentication from a verified configured ACR is required for sensitive actions; never infer MFA from frontend.
+- Connected account UI is opted in on both server and client; only real account workspaces and membership actions are presented. Existing public content remains. Models, compute, research and deployment services remain unavailable.
+
+## Gates / limitations
+
+No public production signups, infrastructure provisioning or Railway configuration changes. Local Keycloak and SMTP test mailbox are not production configuration. Validate actual provider MFA assurance mapping, step-up/user experience, registration & recovery email delivery, and provider logout before deployment; sensitive actions fail closed without the configured verified ACR. Logout currently revokes the product session, not the identity provider SSO session. Invitation codes are issued for secure manual delivery; production notifications are not live. Onboarding completion is persistent; unfinished form drafts remain local. Additional organization/workspace creation, account deletion/export, federation and enterprise SSO policies, session cleanup automation, distributed edge rate limits and independent penetration testing require further work. No backend access to private intelligence or model training is enabled by this slice.

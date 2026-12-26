@@ -16,6 +16,9 @@ tracing.workspace = true
 tracing-subscriber.workspace = true
 uuid.workspace = true
 url.workspace = true
+openidconnect = { version = "4.0.1", default-features = false, features = ["reqwest", "rustls-tls"] }
+sha2 = "0.10"
+
 
 [dev-dependencies]
 tower.workspace = true

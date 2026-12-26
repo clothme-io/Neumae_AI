@@ -3,11 +3,13 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**"]
+      "outputs": [".next/**", "!.next/cache/**"],
+      "passThroughEnv": ["NEUMAE_ACCOUNT_MODE", "NEUMAE_ACCOUNT_API_URL"]
     },
     "dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "passThroughEnv": ["NEUMAE_ACCOUNT_MODE", "NEUMAE_ACCOUNT_API_URL"]
     },
     "lint": {
       "dependsOn": ["^lint"]
@@ -16,5 +18,10 @@
       "dependsOn": ["^typecheck"]
     }
   },
-  "globalEnv": ["NEXT_PUBLIC_FOUNDATION_URL", "NEXT_PUBLIC_CLOUD_URL"]
+  "globalEnv": [
+    "NEXT_PUBLIC_FOUNDATION_URL",
+    "NEXT_PUBLIC_CLOUD_URL",
+    "NEXT_PUBLIC_NEUMAE_ACCOUNT_MODE",
+    "NEXT_PUBLIC_NEUMAE_REGISTRATION_ENABLED"
+  ]
 }

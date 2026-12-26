@@ -1,9 +1,12 @@
+import { redirect } from 'next/navigation';
 import { ContributorApplicationWizard, isDiscipline } from '@/modules/labs';
 export default async function Page({
   searchParams,
 }: {
   searchParams: Promise<{ track?: string; invited?: string }>;
 }) {
+  if (process.env.NEXT_PUBLIC_NEUMAE_ACCOUNT_MODE === 'connected')
+    redirect('/onboarding/researcher');
   const { track, invited } = await searchParams;
   return (
     <ContributorApplicationWizard

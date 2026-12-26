@@ -9,3 +9,5 @@ apps/*/next-env.d.ts
 
 backend/target/
 backend/Cargo.lock
+
+packages/contracts/src/platform-v1.ts

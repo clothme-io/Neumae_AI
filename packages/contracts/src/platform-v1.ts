@@ -28,3 +28,83 @@ export type ApiError = Readonly<{
   message: string;
   request_id: string;
 }>;
+
+export type AccountIdentity = Readonly<{
+  id: string;
+  display_name: string;
+  email: string;
+}>;
+
+export type AccountTenant = Readonly<{
+  id: string;
+  name: string;
+  kind: 'personal' | 'community' | 'organization' | 'institution';
+  role: 'owner' | 'administrator' | 'billing-administrator' | 'developer' | 'researcher' | 'data-steward' | 'member' | 'viewer';
+}>;
+
+export type AccountWorkspace = Readonly<{
+  id: string;
+  tenant_id: string;
+  name: string;
+  product: 'personal' | 'labs' | 'cloud' | 'enterprise';
+}>;
+
+export type AccountMembership = Readonly<{
+  id: string;
+  identity_id: string;
+  role: string;
+}>;
+
+export type AccountSession = Readonly<{
+  id: string;
+  created_at: string;
+  expires_at: string;
+  current: boolean;
+}>;
+
+export type AccountSnapshot = Readonly<{
+  identity: AccountIdentity;
+  tenants: ReadonlyArray<AccountTenant>;
+  workspaces: ReadonlyArray<AccountWorkspace>;
+  completed_paths: ReadonlyArray<string>;
+}>;
+
+export type AccountOnboardingInput = Readonly<{
+  path: string;
+  workspace_name: string;
+  focus: string;
+  preference: string;
+}>;
+
+export type AccountContext = Readonly<{
+  tenant_id: string;
+  workspace_id: string;
+  product: string;
+}>;
+
+export type AccountInvitationInput = Readonly<{
+  email: string;
+  role: string;
+}>;
+
+export type AccountInvitation = Readonly<{
+  id: string;
+  code: string;
+}>;
+
+export type AccountRoleInput = Readonly<{
+  role: string;
+}>;
+
+export type AccountCodeInput = Readonly<{
+  code: string;
+}>;
+
+export type AccountTenantId = Readonly<{
+  tenant_id: string;
+}>;
+
+export type AccountError = Readonly<{
+  code: string;
+  message: string;
+}>;

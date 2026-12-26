@@ -2,14 +2,24 @@
 # Run from any directory. Exclusively targets the disposable local Compose stack.
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# Build connected Next.js applications before loading disposable service credentials.
+(cd "$root" && NEXT_PUBLIC_FOUNDATION_URL=http://127.0.0.1:3000 \
+  NEXT_PUBLIC_CLOUD_URL=http://127.0.0.1:3001 NEXT_PUBLIC_NEUMAE_ACCOUNT_MODE=connected \
+  NEXT_PUBLIC_NEUMAE_REGISTRATION_ENABLED=true pnpm build)
 cd "$root/backend"
 set -a
 source <(bash scripts/local-env.sh)
 set +a
 compose=(docker compose -p neumae-be01-ci -f "$root/infrastructure/backend/compose.yml")
 pids=()
+identity_dir=""
+identity_compose=(docker compose -p neumae-be02-ci -f "$root/infrastructure/backend/compose.identity.yml")
 cleanup() {
   for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
+  if [[ -n "$identity_dir" ]]; then
+    "${identity_compose[@]}" --env-file "$identity_dir/identity.env" down -v --remove-orphans || true
+    rm -rf "$identity_dir"
+  fi
   "${compose[@]}" down -v --remove-orphans
 }
 trap cleanup EXIT
@@ -20,6 +30,10 @@ for service in foundation cloud; do
   "$bin" --migrate
   "$bin" --migrate
 done
+# Test real account RLS, separate sessions, membership permissions and invitations with runtime logins.
+NEUMAE_BE02_TEST_FOUNDATION_URL="$NEUMAE_FOUNDATION_DATABASE_URL" \
+NEUMAE_BE02_TEST_CLOUD_URL="$NEUMAE_CLOUD_DATABASE_URL" \
+cargo test --locked -p neumae-platform real_database_account_and_isolation -- --ignored
 # Different databases with the same migration version must not be interchangeable.
 if NEUMAE_FOUNDATION_MIGRATION_DATABASE_URL="$NEUMAE_CLOUD_MIGRATION_DATABASE_URL" target/debug/neumae-foundation-api --migrate; then
   echo "Cross-surface migration was unexpectedly accepted" >&2
@@ -56,6 +70,28 @@ for port,service in [(18080,'foundation'),(18081,'cloud')]:
 code,body=get(18082,'/health/ready')
 assert code==503 and body['checks']['database']=='unavailable'
 PY
+# Real OIDC login using the disposable provider and verified test account.
+identity_dir="$(mktemp -d)"
+NEUMAE_BE02_SEED_TEST_USER=true python3 scripts/local-auth-env.py "$identity_dir"
+set -a
+source "$identity_dir/identity.env"
+set +a
+"${identity_compose[@]}" --env-file "$identity_dir/identity.env" up -d
+PORT=18083 target/debug/neumae-foundation-api & pids+=("$!")
+PORT=18084 target/debug/neumae-cloud-api & pids+=("$!")
+# Serve the actual Next.js account proxies, not a synthetic callback rewrite.
+# Do not pass provider or database credentials to either frontend process.
+for spec in foundation:3000:18083 cloud:3001:18084; do
+  IFS=: read -r surface port api_port <<<"$spec"
+  (
+    cd "$root/apps/$surface"
+    exec env -i PATH="$PATH" HOME="$HOME" \
+      NEXT_PUBLIC_NEUMAE_ACCOUNT_MODE=connected NEXT_PUBLIC_NEUMAE_REGISTRATION_ENABLED=true \
+      NEUMAE_ACCOUNT_MODE=connected NEUMAE_ACCOUNT_API_URL="http://127.0.0.1:$api_port" \
+      node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port "$port"
+  ) & pids+=("$!")
+done
+node scripts/oidc-smoke.mjs
 # The runtime login must not be able to mutate platform metadata.
 if "${compose[@]}" exec -T -e PGPASSWORD="$FOUNDATION_APP_PASSWORD" foundation-db psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U neumae_app -d foundation -c "UPDATE neumae_platform_meta SET service='foundation'"; then
   echo "Runtime login unexpectedly has write access" >&2

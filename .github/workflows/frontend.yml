@@ -18,3 +18,8 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+      - name: Verify connected account builds
+        env:
+          NEXT_PUBLIC_NEUMAE_ACCOUNT_MODE: connected
+          NEXT_PUBLIC_NEUMAE_REGISTRATION_ENABLED: 'true'
+        run: pnpm build

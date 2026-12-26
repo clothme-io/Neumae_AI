@@ -1,6 +1,6 @@
-# Neumae backend — BE-01
+# Neumae backend — BE-01 and BE-02
 
-Independent Rust Foundation and Cloud APIs; existing Next.js apps remain unchanged and preview-backed.
+Independent Rust Foundation and Cloud APIs; existing Next.js apps default to preview mode; BE-02 adds opt-in connected accounts.
 
 ## Local development
 
@@ -43,13 +43,45 @@ Before starting an API, an authorized migration job with the same image must run
 cargo fmt --all -- --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
+# Install browser-test dependencies from the root before running integration.
+(cd .. && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium)
 bash scripts/integration.sh
 cd ..
 node scripts/generate-platform-contract.mjs --check
 ```
 
-The integration script creates and removes its own disposable Compose project and volumes; it tests real dependencies, idempotent migration, wrong-surface rejection, runtime privilege limits and a cache outage. It requires Docker. Never point the script at real infrastructure.
+The integration script creates and removes its own disposable Compose project and volumes; it tests real dependencies, idempotent migration, wrong-surface rejection, runtime privilege limits and a cache outage. It requires Docker, pnpm, and Playwright Chromium. It builds and starts both connected Next.js apps and runs a real browser login against disposable Keycloak, including the account proxy, session isolation, onboarding, and logout. Ports 3000 and 3001 must be free. Never point the script at real infrastructure.
 
 ## Next approval gate
 
-BE-02: real identity, sessions and tenant/workspace isolation (design and approval first). No customer accounts, private intelligence, contributors, training jobs, or live cloud deployments are activated by BE-01.
+BE-02: real identity, sessions and tenant/workspace isolation (approved development slice; see below). No customer accounts, private intelligence, contributors, training jobs, or live cloud deployments are activated by BE-01.
+
+## BE-02 — connected accounts (local development)
+
+The account and tenancy APIs are opt-in. Use the existing per-surface database setup above and migrate both databases first. Generate identity-provider credentials in a private directory outside the repository, once per disposable stack:
+
+```sh
+cd backend
+python3 scripts/local-auth-env.py "$HOME/.neumae-local-identity"
+set -a
+. "$HOME/.neumae-local-identity/identity.env"
+. ./.env.local
+set +a
+docker compose -p neumae-identity-local -f ../infrastructure/backend/compose.identity.yml up -d
+# Keycloak: http://127.0.0.1:18090/realms/neumae
+# Mailpit local-only mailbox: http://127.0.0.1:18025
+PORT=8080 cargo run --locked --bin neumae-foundation-api
+# In another terminal, source both env files and run:
+PORT=8081 cargo run --locked --bin neumae-cloud-api
+```
+
+In two separate frontend terminals from the repository root (use the exact loopback origins, not localhost):
+
+```sh
+NEXT_PUBLIC_NEUMAE_ACCOUNT_MODE=connected NEXT_PUBLIC_NEUMAE_REGISTRATION_ENABLED=true NEUMAE_ACCOUNT_MODE=connected NEUMAE_ACCOUNT_API_URL=http://127.0.0.1:8080 pnpm dev:foundation
+NEXT_PUBLIC_NEUMAE_ACCOUNT_MODE=connected NEXT_PUBLIC_NEUMAE_REGISTRATION_ENABLED=true NEUMAE_ACCOUNT_MODE=connected NEUMAE_ACCOUNT_API_URL=http://127.0.0.1:8081 pnpm dev:cloud
+```
+
+Browse http://127.0.0.1:3000 and http://127.0.0.1:3001. The flags are build-time public flags plus runtime server flag. The proxy only supports explicit account routes, not arbitrary upstream URLs. To tear down _disposable identity data only_, run `docker compose -p neumae-identity-local -f ../infrastructure/backend/compose.identity.yml down -v` using the same env file; remove the private configuration directory only when no longer needed. Never commit its generated files.
+
+The realm allows local registration, verification and recovery via the disposable mail sink. A real MFA/ACR 2 mapping must be configured and verified at the identity provider before privileged operations are enabled. Production registration is refused by Rust in connected mode. Read [ADR 0013](../docs/decisions/0013-identity-tenancy.md) for the remaining security gates and limitations. Run the disposable integration script for real database role and cross-tenant tests. No live model/compute data is served by the account endpoints.

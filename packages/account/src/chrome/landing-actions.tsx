@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { buttonClass } from '@neumae/ui';
-import { accountHome, usePreview } from '../modules/tenancy';
+import { accountHome, usePreview, useConnectedAccount } from '../modules/tenancy';
 
 export function LandingActions({
   hero = false,
@@ -11,9 +11,13 @@ export function LandingActions({
   community?: boolean;
 }) {
   const { state } = usePreview();
-  if (state.identityId)
+  const connected = useConnectedAccount();
+  if (connected?.enabled ? connected.state.status === 'ready' : state.identityId)
     return (
-      <Link href={accountHome(state)} className={buttonClass('primary', hero ? 'lg' : 'md')}>
+      <Link
+        href={connected?.enabled ? '/workspaces' : accountHome(state)}
+        className={buttonClass('primary', hero ? 'lg' : 'md')}
+      >
         Continue to account
       </Link>
     );
@@ -33,8 +37,9 @@ export function LandingActions({
 
 export function FooterAccountLinks() {
   const { state } = usePreview();
-  return state.identityId ? (
-    <Link href={accountHome(state)}>Continue to account</Link>
+  const connected = useConnectedAccount();
+  return (connected?.enabled ? connected.state.status === 'ready' : state.identityId) ? (
+    <Link href={connected?.enabled ? '/workspaces' : accountHome(state)}>Continue to account</Link>
   ) : (
     <>
       <Link href="/sign-in">Log in</Link>
