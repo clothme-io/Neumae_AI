@@ -1,6 +1,11 @@
 import { ConnectedWorkspace } from '@neumae/account/chrome';
+import { CloudProjectPreview } from '@/modules/cloud';
 import { WorkspaceEntry } from '@/components/workspace-entry';
 export default function Layout({ children }: { children: React.ReactNode }) {
   if (process.env.NEXT_PUBLIC_NEUMAE_ACCOUNT_MODE === 'connected') return <ConnectedWorkspace />;
-  return <WorkspaceEntry>{children}</WorkspaceEntry>;
+  return (
+    <WorkspaceEntry>
+      <CloudProjectPreview>{children}</CloudProjectPreview>
+    </WorkspaceEntry>
+  );
 }
