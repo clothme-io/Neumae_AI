@@ -98,6 +98,46 @@ impl Store {
         }
         Ok(tx)
     }
+    async fn lock_identity(tx: &mut Tx<'_>, id: Uuid) -> Result<(), Fault> {
+        sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))")
+            .bind(id.to_string())
+            .execute(&mut **tx)
+            .await?;
+        Ok(())
+    }
+    async fn individual_tenant_id(
+        tx: &mut Tx<'_>,
+        id: Uuid,
+        kind: &str,
+    ) -> Result<Option<Uuid>, Fault> {
+        Ok(
+            sqlx::query_scalar("SELECT id FROM account_tenants WHERE created_by=$1 AND kind=$2")
+                .bind(id)
+                .bind(kind)
+                .fetch_optional(&mut **tx)
+                .await?,
+        )
+    }
+    async fn create_owned_tenant(
+        tx: &mut Tx<'_>,
+        id: Uuid,
+        kind: &str,
+        name: &str,
+    ) -> Result<Uuid, Fault> {
+        let new = Uuid::new_v4();
+        sqlx::query("INSERT INTO account_tenants(id,name,kind,created_by) VALUES($1,$2,$3,$4)")
+            .bind(new)
+            .bind(name)
+            .bind(kind)
+            .bind(id)
+            .execute(&mut **tx)
+            .await?;
+        tenant_setting(tx, new).await?;
+        sqlx::query("INSERT INTO account_memberships(id,tenant_id,identity_id,role) VALUES($1,$2,$3,'owner')")
+            .bind(Uuid::new_v4()).bind(new).bind(id).execute(&mut **tx).await?;
+        audit(tx, id, Some(new), "tenant.created", Some(new)).await?;
+        Ok(new)
+    }
     pub async fn store_flow(&self, state: &str, nonce: &str, verifier: &str) -> Result<(), Fault> {
         let mut tx = self.begin().await?;
         let hash = digest(state);
@@ -133,6 +173,18 @@ impl Store {
         let id:Uuid=sqlx::query_scalar("INSERT INTO account_identities(id,issuer,subject,email,display_name) VALUES($1,$2,$3,$4,$5) ON CONFLICT(issuer,subject) DO UPDATE SET email=excluded.email,display_name=excluded.display_name RETURNING id")
           .bind(Uuid::new_v4()).bind(issuer).bind(subject).bind(email).bind(display).fetch_one(&mut *tx).await?;
         actor_setting(&mut tx, id).await?;
+        // Provision the private individual tenant before issuing any product session.
+        // Use the same lock as onboarding so simultaneous logins and onboarding cannot
+        // create competing default tenants. This does not create a workspace or
+        // confer contributor, organizational, or model access.
+        Self::lock_identity(&mut tx, id).await?;
+        let (kind, name) = individual_tenant(self.service);
+        if Self::individual_tenant_id(&mut tx, id, kind)
+            .await?
+            .is_none()
+        {
+            Self::create_owned_tenant(&mut tx, id, kind, name).await?;
+        }
         let raw = token();
         let session = Uuid::new_v4();
         sqlx::query(
@@ -260,21 +312,12 @@ impl Store {
         let id = actor.identity.id;
         // Serialize onboarding across sessions for the same identity. Identity row ownership
         // and membership are checked by the database context before this advisory lock.
-        sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))")
-            .bind(id.to_string())
-            .execute(&mut *tx)
-            .await?;
+        Self::lock_identity(&mut tx, id).await?;
         if let Some((tenant_id,workspace_id,product))=sqlx::query_as::<_,(Uuid,Uuid,String)>("SELECT o.tenant_id,o.workspace_id,w.product FROM account_onboarding o JOIN account_workspaces w ON w.id=o.workspace_id WHERE o.identity_id=$1 AND o.path=$2").bind(id).bind(&request.path).fetch_optional(&mut *tx).await? {
             tx.commit().await?; return Ok(Context{tenant_id,workspace_id,product});
         }
         let existing = if matches!(destination.kind, "personal" | "community") {
-            sqlx::query_scalar::<_, Uuid>(
-                "SELECT id FROM account_tenants WHERE created_by=$1 AND kind=$2",
-            )
-            .bind(id)
-            .bind(destination.kind)
-            .fetch_optional(&mut *tx)
-            .await?
+            Self::individual_tenant_id(&mut tx, id, destination.kind).await?
         } else {
             None
         };
@@ -282,18 +325,7 @@ impl Store {
             Self::scope(&mut tx, &actor, tenant).await?;
             tenant
         } else {
-            let new = Uuid::new_v4();
-            sqlx::query("INSERT INTO account_tenants(id,name,kind,created_by) VALUES($1,$2,$3,$4)")
-                .bind(new)
-                .bind(name)
-                .bind(destination.kind)
-                .bind(id)
-                .execute(&mut *tx)
-                .await?;
-            tenant_setting(&mut tx, new).await?;
-            sqlx::query("INSERT INTO account_memberships(id,tenant_id,identity_id,role) VALUES($1,$2,$3,'owner')").bind(Uuid::new_v4()).bind(new).bind(id).execute(&mut *tx).await?;
-            audit(&mut tx, id, Some(new), "tenant.created", Some(new)).await?;
-            new
+            Self::create_owned_tenant(&mut tx, id, destination.kind, name).await?
         };
         let existing_workspace=sqlx::query_scalar::<_,Uuid>("SELECT id FROM account_workspaces WHERE tenant_id=$1 AND product=$2 ORDER BY id LIMIT 1").bind(tenant_id).bind(destination.product).fetch_optional(&mut *tx).await?;
         let workspace_id = if let Some(w) = existing_workspace {
@@ -516,16 +548,35 @@ mod integration_tests {
         let subject_a = Uuid::new_v4().to_string();
         let subject_b = Uuid::new_v4().to_string();
         let email_b = format!("{subject_b}@example.test");
-        let first = store
-            .login(
+        // Simultaneous first logins must create exactly one private tenant.
+        let (first, concurrent) = tokio::join!(
+            store.login(
                 "https://identity.example.test",
                 &subject_a,
                 "owner@example.test",
                 "Owner",
-                true,
-            )
-            .await
-            .unwrap();
+                true
+            ),
+            store.login(
+                "https://identity.example.test",
+                &subject_a,
+                "owner@example.test",
+                "Owner",
+                true
+            ),
+        );
+        let first = first.unwrap();
+        let concurrent = concurrent.unwrap();
+        let initial = store.account(&first).await.unwrap();
+        let concurrent_account = store.account(&concurrent).await.unwrap();
+        assert_eq!(initial.tenants.len(), 1);
+        assert_eq!(concurrent_account.tenants.len(), 1);
+        assert_eq!(initial.tenants[0].id, concurrent_account.tenants[0].id);
+        assert_eq!(initial.tenants[0].kind, "personal");
+        assert_eq!(initial.tenants[0].role, "owner");
+        assert!(initial.workspaces.is_empty());
+        assert!(initial.completed_paths.is_empty());
+        store.revoke_session(&concurrent, None).await.unwrap();
         let second = store
             .login(
                 "https://identity.example.test",
@@ -546,11 +597,21 @@ mod integration_tests {
                 .await,
             Err(Fault::Unavailable)
         ));
+        let other_initial = store.account(&second).await.unwrap();
+        assert_eq!(other_initial.tenants.len(), 1);
+        assert_ne!(initial.tenants[0].id, other_initial.tenants[0].id);
+        assert!(other_initial.workspaces.is_empty());
+        assert!(matches!(
+            store.members(&second, initial.tenants[0].id).await,
+            Err(Fault::NotFound)
+        ));
         let a = store.complete(&first, input("team")).await.unwrap();
+        assert_ne!(a.tenant_id, initial.tenants[0].id);
         let a2 = store.complete(&first, input("team")).await.unwrap();
         assert_eq!(a.workspace_id, a2.workspace_id);
         let personal = store.complete(&first, input("personal")).await.unwrap();
         let dev = store.complete(&first, input("developer")).await.unwrap();
+        assert_eq!(personal.tenant_id, initial.tenants[0].id);
         assert_eq!(personal.tenant_id, dev.tenant_id);
         assert_ne!(personal.workspace_id, dev.workspace_id);
         let b = store.complete(&second, input("team")).await.unwrap();
@@ -736,7 +797,15 @@ mod integration_tests {
             )
             .await
             .unwrap();
+        let foundation_initial = other.account(&session).await.unwrap();
+        assert_eq!(foundation_initial.tenants.len(), 1);
+        assert_eq!(foundation_initial.tenants[0].kind, "community");
+        assert_eq!(foundation_initial.tenants[0].role, "owner");
+        assert_ne!(foundation_initial.tenants[0].id, initial.tenants[0].id);
+        assert!(foundation_initial.workspaces.is_empty());
+        assert!(foundation_initial.completed_paths.is_empty());
         let research = other.complete(&session, input("researcher")).await.unwrap();
+        assert_eq!(research.tenant_id, foundation_initial.tenants[0].id);
         assert_eq!(research.product, "labs");
         assert_eq!(other.account(&session).await.unwrap().workspaces.len(), 1);
         assert!(matches!(
