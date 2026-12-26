@@ -1,4 +1,4 @@
-# Neumae backend — BE-01 and BE-02
+# Neumae backend — BE-01 through BE-03
 
 Independent Rust Foundation and Cloud APIs; existing Next.js apps default to preview mode; BE-02 adds opt-in connected accounts.
 
@@ -85,3 +85,7 @@ NEXT_PUBLIC_NEUMAE_ACCOUNT_MODE=connected NEXT_PUBLIC_NEUMAE_REGISTRATION_ENABLE
 Browse http://127.0.0.1:3000 and http://127.0.0.1:3001. The flags are build-time public flags plus runtime server flag. The proxy only supports explicit account routes, not arbitrary upstream URLs. To tear down _disposable identity data only_, run `docker compose -p neumae-identity-local -f ../infrastructure/backend/compose.identity.yml down -v` using the same env file; remove the private configuration directory only when no longer needed. Never commit its generated files.
 
 The realm allows local registration, verification and recovery via the disposable mail sink. A real MFA/ACR 2 mapping must be configured and verified at the identity provider before privileged operations are enabled. Production registration is refused by Rust in connected mode. Read [ADR 0013](../docs/decisions/0013-identity-tenancy.md) for the remaining security gates and limitations. Run the disposable integration script for real database role and cross-tenant tests. No live model/compute data is served by the account endpoints.
+
+## BE-03 — organization and workspace lifecycle
+
+Connected accounts support additional organizations and institutions, initial and additional workspaces, scoped workspace lookup, renaming, active invitation lists, membership removal and workspace-grant revocation. Apply migrations through version 0003 to both independent stores before starting the APIs. Review [ADR 0014](../docs/decisions/0014-organization-workspaces.md) for allowed products, authorization and release gates. Shared management requires verified strong authentication. No production registration or infrastructure deployment is activated.

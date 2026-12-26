@@ -10,8 +10,16 @@ import type {
   AccountTenant,
   AccountSession,
   AccountMembership,
+  AccountInvitationSummary,
 } from '@neumae/contracts';
-import { useConnectedAccount, roleLabels } from '../modules/tenancy';
+import {
+  useConnectedAccount,
+  roleLabels,
+  CreateOrganizationForm,
+  TenantManagement,
+  WorkspaceManagement,
+  VerifiedWorkspace,
+} from '../modules/tenancy';
 import { FocusedShell } from './focused-shell';
 import { WorkspaceFrame } from './workspace-frame';
 
@@ -49,6 +57,7 @@ export function ConnectedWorkspace() {
       </FocusedShell>
     );
   const account = connected.state.account;
+  const surface = account.tenants.some((t) => t.kind === 'community') ? 'foundation' : 'cloud';
   const requested = path.match(/^\/workspaces\/([^/]+)(?:\/.*)?$/)?.[1];
   const selected = requested ? account.workspaces.find((w) => w.id === requested) : undefined;
   const selectedTenant = selected
@@ -94,46 +103,59 @@ export function ConnectedWorkspace() {
         <AccountSettings key={path} />
       ) : requested ? (
         selected && selectedTenant ? (
-          <section className="page-stack">
-            <div>
-              <p className="muted-copy">{productName(product!)}</p>
-              <h1>{selected.name}</h1>
-              <p>
-                {selectedTenant.name} · {roleLabels[selectedTenant.role]}
-              </p>
-            </div>
-            {path.endsWith('/members') ? (
-              <WorkspaceAccess key={selected.id} tenant={selectedTenant} workspace={selected} />
-            ) : (
-              <Card>
-                <h2>
-                  {product === 'personal'
-                    ? 'Personal intelligence'
-                    : product === 'labs'
-                      ? 'Research workspace'
-                      : product === 'enterprise'
-                        ? 'Institutional intelligence'
-                        : 'Projects and services'}
-                </h2>
+          <VerifiedWorkspace
+            key={selected.id}
+            tenantId={selectedTenant.id}
+            workspaceId={selected.id}
+          >
+            <section className="page-stack">
+              <div>
+                <p className="muted-copy">{productName(product!)}</p>
+                <h1>{selected.name}</h1>
                 <p>
-                  Your verified workspace is ready. Model, research and deployment operations will
-                  be connected in their respective backend milestones.
+                  {selectedTenant.name} · {roleLabels[selectedTenant.role]}
                 </p>
-                {product === 'labs' && (
-                  <Link className="text-link" href="/project">
-                    Explore the public intelligence project
-                  </Link>
-                )}
-                {['owner', 'administrator'].includes(selectedTenant.role) && (
+              </div>
+              {path.endsWith('/members') ? (
+                <WorkspaceAccess key={selected.id} tenant={selectedTenant} workspace={selected} />
+              ) : (
+                <Card>
+                  <h2>
+                    {product === 'personal'
+                      ? 'Personal intelligence'
+                      : product === 'labs'
+                        ? 'Research workspace'
+                        : product === 'enterprise'
+                          ? 'Institutional intelligence'
+                          : 'Projects and services'}
+                  </h2>
                   <p>
-                    <Link className="text-link" href={'/workspaces/' + selected.id + '/members'}>
-                      Manage workspace access
-                    </Link>
+                    Your verified workspace is ready. Model, research and deployment operations will
+                    be connected in their respective backend milestones.
                   </p>
-                )}
-              </Card>
-            )}
-          </section>
+                  {product === 'labs' && (
+                    <Link className="text-link" href="/project">
+                      Explore the public intelligence project
+                    </Link>
+                  )}
+                  {['owner', 'administrator'].includes(selectedTenant.role) && (
+                    <p>
+                      <Link className="text-link" href={'/workspaces/' + selected.id + '/members'}>
+                        Manage workspace access
+                      </Link>
+                    </p>
+                  )}
+                </Card>
+              )}
+              {!path.endsWith('/members') && (
+                <WorkspaceManagement
+                  key={selected.id}
+                  workspace={selected}
+                  tenant={selectedTenant}
+                />
+              )}
+            </section>
+          </VerifiedWorkspace>
         ) : (
           <Alert title="Workspace unavailable">
             You do not have access to this workspace.{' '}
@@ -158,6 +180,7 @@ export function ConnectedWorkspace() {
               </Link>
             </Card>
           )}
+          <CreateOrganizationForm />
           {account.tenants.map((tenant) => (
             <section key={tenant.id} className="page-stack">
               <h2>{tenant.name}</h2>
@@ -175,8 +198,13 @@ export function ConnectedWorkspace() {
                   </Card>
                 ))}
               {account.workspaces.every((w) => w.tenant_id !== tenant.id) && (
-                <p>You have membership but no workspace grant yet.</p>
+                <p>
+                  {['owner', 'administrator'].includes(tenant.role)
+                    ? 'No workspaces yet.'
+                    : 'You have membership but no workspace grant yet.'}
+                </p>
               )}
+              <TenantManagement tenant={tenant} surface={surface} />
             </section>
           ))}
           {account.workspaces.length > 0 && (
@@ -289,6 +317,7 @@ function WorkspaceAccess({
 }) {
   const connected = useConnectedAccount()!;
   const [members, setMembers] = useState<ReadonlyArray<AccountMembership>>([]);
+  const [invitations, setInvitations] = useState<ReadonlyArray<AccountInvitationSummary>>([]);
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<string>('member');
   const [created, setCreated] = useState<{ id: string; code: string } | null>(null);
@@ -300,10 +329,15 @@ function WorkspaceAccess({
   useEffect(() => {
     let active = true;
     if (manager && shared)
-      void connected.repository
-        .members(tenant.id)
-        .then((rows) => {
-          if (active) setMembers(rows);
+      void Promise.all([
+        connected.repository.members(tenant.id),
+        connected.repository.invitations(tenant.id),
+      ])
+        .then(([rows, invites]) => {
+          if (active) {
+            setMembers(rows);
+            setInvitations(invites);
+          }
         })
         .catch((e) => {
           if (active) setError(errorMessage(e));
@@ -346,6 +380,7 @@ function WorkspaceAccess({
             void action(async () => {
               setCreated(await connected.repository.invite(tenant.id, email, role));
               setEmail('');
+              setInvitations(await connected.repository.invitations(tenant.id));
             }, 'Invitation created.');
           }}
         >
@@ -381,6 +416,7 @@ function WorkspaceAccess({
                 void action(async () => {
                   await connected.repository.revokeInvitation(tenant.id, created.id);
                   setCreated(null);
+                  setInvitations(await connected.repository.invitations(tenant.id));
                 }, 'Invitation revoked.')
               }
             >
@@ -388,6 +424,30 @@ function WorkspaceAccess({
             </Button>
           </div>
         )}
+      </Card>
+      <Card>
+        <h2>Pending invitations</h2>
+        {invitations.length === 0 && <p>No active invitations.</p>}
+        {invitations.map((invite) => (
+          <div key={invite.id} className="page-stack">
+            <p>
+              {invite.email} · {invite.role}
+            </p>
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() =>
+                void action(async () => {
+                  await connected.repository.revokeInvitation(tenant.id, invite.id);
+                  if (created?.id === invite.id) setCreated(null);
+                  setInvitations(await connected.repository.invitations(tenant.id));
+                }, 'Invitation revoked.')
+              }
+            >
+              Revoke
+            </Button>
+          </div>
+        ))}
       </Card>
       <Card>
         <h2>Members</h2>
@@ -431,6 +491,42 @@ function WorkspaceAccess({
                   }
                 >
                   Grant workspace access
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => {
+                    if (window.confirm('Revoke access to this workspace?'))
+                      void action(
+                        () =>
+                          connected.repository.revokeWorkspace(
+                            tenant.id,
+                            workspace.id,
+                            member.identity_id,
+                          ),
+                        'Workspace access revoked.',
+                      );
+                  }}
+                >
+                  Revoke workspace access
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        'Remove this member and revoke all their access to this organization?',
+                      )
+                    )
+                      void action(async () => {
+                        await connected.repository.removeMember(tenant.id, member.id);
+                        setMembers(await connected.repository.members(tenant.id));
+                        setInvitations(await connected.repository.invitations(tenant.id));
+                      }, 'Member removed.');
+                  }}
+                >
+                  Remove member
                 </Button>
               </>
             )}

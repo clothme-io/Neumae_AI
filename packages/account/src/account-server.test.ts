@@ -39,6 +39,52 @@ describe('same-origin account proxy', () => {
     expect(response.status).toBe(404);
     expect(fetch).not.toHaveBeenCalled();
   });
+  it('allowlists exact organization, workspace and membership routes only', async () => {
+    connected();
+    const tenant = '00000000-0000-4000-8000-000000000001';
+    const workspace = '00000000-0000-4000-8000-000000000002';
+    const member = '00000000-0000-4000-8000-000000000003';
+    const fetch = vi.fn().mockImplementation(async () => new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetch);
+    const cases = [
+      ['POST', 'tenants'],
+      ['PATCH', 'tenants/' + tenant],
+      ['POST', 'tenants/' + tenant + '/workspaces'],
+      ['GET', 'tenants/' + tenant + '/workspaces/' + workspace],
+      ['PATCH', 'tenants/' + tenant + '/workspaces/' + workspace],
+      ['GET', 'tenants/' + tenant + '/invitations'],
+      ['DELETE', 'tenants/' + tenant + '/members/' + member],
+      ['DELETE', 'tenants/' + tenant + '/workspaces/' + workspace + '/members/' + member],
+    ];
+    for (const [method, path] of cases) {
+      expect(
+        (
+          await proxyAccount(
+            new Request('http://app.test/api/account/' + path, { method }),
+            path!.split('/'),
+            'cloud',
+          )
+        ).status,
+      ).toBe(204);
+    }
+    expect(fetch).toHaveBeenCalledTimes(cases.length);
+    for (const [method, path] of [
+      ['DELETE', 'tenants/' + tenant],
+      ['POST', 'tenants/not-a-uuid/workspaces'],
+      ['GET', 'tenants/' + tenant + '/workspaces/' + workspace + '/secrets'],
+    ]) {
+      expect(
+        (
+          await proxyAccount(
+            new Request('http://app.test/api/account/' + path, { method }),
+            path!.split('/'),
+            'cloud',
+          )
+        ).status,
+      ).toBe(404);
+    }
+    expect(fetch).toHaveBeenCalledTimes(cases.length);
+  });
   it('forwards only the selected surface cookies and leaves redirects to the browser', async () => {
     connected();
     const fetch = vi

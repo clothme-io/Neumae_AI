@@ -140,19 +140,32 @@ pub fn router(accounts: Option<Accounts>) -> Router {
         .route("/api/v1/account/sessions", get(sessions))
         .route("/api/v1/account/sessions/{id}", delete(revoke))
         .route("/api/v1/account/onboarding/complete", post(complete))
+        .route("/api/v1/account/tenants", post(create_organization))
+        .route("/api/v1/account/tenants/{tenant}", patch(rename_tenant))
+        .route(
+            "/api/v1/account/tenants/{tenant}/workspaces",
+            post(create_workspace),
+        )
+        .route(
+            "/api/v1/account/tenants/{tenant}/workspaces/{workspace}",
+            get(get_workspace).patch(rename_workspace),
+        )
         .route("/api/v1/account/tenants/{tenant}/members", get(members))
-        .route("/api/v1/account/tenants/{tenant}/invitations", post(invite))
+        .route(
+            "/api/v1/account/tenants/{tenant}/invitations",
+            post(invite).get(invitations),
+        )
         .route(
             "/api/v1/account/tenants/{tenant}/invitations/{id}",
             delete(revoke_invite),
         )
         .route(
             "/api/v1/account/tenants/{tenant}/members/{id}",
-            patch(change_role),
+            patch(change_role).delete(remove_member),
         )
         .route(
             "/api/v1/account/tenants/{tenant}/workspaces/{workspace}/members/{identity}",
-            post(grant),
+            post(grant).delete(revoke_workspace),
         )
         .route("/api/v1/account/invitations/accept", post(accept))
         .layer(DefaultBodyLimit::max(16384))
@@ -234,6 +247,92 @@ async fn complete(
 ) -> ApiResult<Json<Context>> {
     Ok(Json(a.store.complete(a.mutation(&headers)?, input).await?))
 }
+async fn create_organization(
+    State(a): State<Accounts>,
+    headers: HeaderMap,
+    Json(input): Json<CreateOrganization>,
+) -> ApiResult<Json<Context>> {
+    Ok(Json(
+        a.store
+            .create_organization(a.mutation(&headers)?, input)
+            .await?,
+    ))
+}
+async fn rename_tenant(
+    State(a): State<Accounts>,
+    headers: HeaderMap,
+    Path(tenant): Path<Uuid>,
+    Json(input): Json<Rename>,
+) -> ApiResult<StatusCode> {
+    a.store
+        .rename_tenant(a.mutation(&headers)?, tenant, input)
+        .await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+async fn create_workspace(
+    State(a): State<Accounts>,
+    headers: HeaderMap,
+    Path(tenant): Path<Uuid>,
+    Json(input): Json<CreateWorkspace>,
+) -> ApiResult<Json<Workspace>> {
+    Ok(Json(
+        a.store
+            .create_workspace(a.mutation(&headers)?, tenant, input)
+            .await?,
+    ))
+}
+async fn get_workspace(
+    State(a): State<Accounts>,
+    headers: HeaderMap,
+    Path((tenant, workspace)): Path<(Uuid, Uuid)>,
+) -> ApiResult<Json<Workspace>> {
+    Ok(Json(
+        a.store
+            .workspace(a.session(&headers)?, tenant, workspace)
+            .await?,
+    ))
+}
+async fn rename_workspace(
+    State(a): State<Accounts>,
+    headers: HeaderMap,
+    Path((tenant, workspace)): Path<(Uuid, Uuid)>,
+    Json(input): Json<Rename>,
+) -> ApiResult<StatusCode> {
+    a.store
+        .rename_workspace(a.mutation(&headers)?, tenant, workspace, input)
+        .await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+async fn invitations(
+    State(a): State<Accounts>,
+    headers: HeaderMap,
+    Path(tenant): Path<Uuid>,
+) -> ApiResult<Json<Vec<InvitationSummary>>> {
+    Ok(Json(
+        a.store.invitations(a.session(&headers)?, tenant).await?,
+    ))
+}
+async fn remove_member(
+    State(a): State<Accounts>,
+    headers: HeaderMap,
+    Path((tenant, id)): Path<(Uuid, Uuid)>,
+) -> ApiResult<StatusCode> {
+    a.store
+        .remove_member(a.mutation(&headers)?, tenant, id)
+        .await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+async fn revoke_workspace(
+    State(a): State<Accounts>,
+    headers: HeaderMap,
+    Path((tenant, workspace, identity)): Path<(Uuid, Uuid, Uuid)>,
+) -> ApiResult<StatusCode> {
+    a.store
+        .revoke_workspace(a.mutation(&headers)?, tenant, workspace, identity)
+        .await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
 async fn members(
     State(a): State<Accounts>,
     headers: HeaderMap,
