@@ -3,29 +3,20 @@ import {
   Activity,
   Award,
   Brain,
-  BookOpen,
-  Scale,
   UsersRound,
   Layers,
   Target,
   ScrollText,
   CheckCircle2,
   GitPullRequest,
-  Map,
   Package,
   ArrowRight,
   ShieldCheck,
+  FlaskConical,
 } from 'lucide-react';
-import { Badge, buttonClass } from '@neumae/ui';
+import { Badge, Card } from '@neumae/ui';
 import { flagship, foundingDecisions, workstreams } from '../domain/project';
-import {
-  ArrowLink,
-  ProjectPanel,
-  ProjectSymbol,
-  Roadmap,
-  SidePanel,
-  workstreamIcons,
-} from './shared';
+import { ArrowLink, ProjectPanel, ProjectSymbol, SidePanel, workstreamIcons } from './shared';
 import { ContributionAction } from './actions';
 
 export function ContributorsPanel() {
@@ -102,46 +93,33 @@ export function RecognitionPanel() {
     </SidePanel>
   );
 }
-export function ModelPanel({ title = 'What we’re building' }: { title?: string }) {
+export function ModelPanel({ title = 'Models' }: { title?: string }) {
   return (
     <ProjectPanel title={title} Icon={Brain}>
       <div className="community-panel-body">
         <div className="community-model-top">
           <ProjectSymbol />
           <div>
-            <h3>{flagship.name}</h3>
-            <p>{flagship.description}</p>
+            <h3>{flagship.publicTitle}</h3>
             <div className="community-model-meta">
-              <Badge tone="info">Planned</Badge>
-              <span>
-                <Package size={15} aria-hidden="true" />
-                Not yet released
-              </span>
-              <span>
-                <Scale size={15} aria-hidden="true" />
-                {flagship.licensing}
-              </span>
+              <Badge tone="info">{flagship.developmentStatus}</Badge>
             </div>
           </div>
-          <Link href="/project" className={buttonClass('secondary')}>
-            View project <ArrowRight size={16} aria-hidden="true" />
-          </Link>
         </div>
-        <Roadmap compact />
-      </div>
-      <div className="community-panel-links">
-        <Link href="/project/standards">
-          <BookOpen size={17} aria-hidden="true" />
-          Project charter
-        </Link>
-        <Link href="/project/roadmap">
-          <Map size={17} aria-hidden="true" />
-          Development roadmap
-        </Link>
-        <Link href="/project/improvements">
-          <GitPullRequest size={17} aria-hidden="true" />
-          Improvement process
-        </Link>
+        <Card className="community-model-development community-empty">
+          <FlaskConical size={30} aria-hidden="true" />
+          <h3>The model is under development.</h3>
+          <p>
+            We are building our first frontier model to form the basis for open research and
+            community-driven improvements. Researchers, engineers and data contributors will help
+            shape its development.
+          </p>
+          <ContributionAction />
+        </Card>
+        <p className="community-model-release-note">
+          Model releases, technical documentation and evaluation results will be published here as
+          they become available.
+        </p>
       </div>
     </ProjectPanel>
   );
@@ -215,15 +193,14 @@ export function GovernancePanel() {
 }
 export function StatusPanel() {
   return (
-    <SidePanel title="Project status" Icon={Brain} phase>
+    <SidePanel title="Project status" Icon={Brain}>
+      <div className="community-status-badge">
+        <Badge tone="info">{flagship.developmentStatus}</Badge>
+      </div>
       <dl className="community-status">
         <div>
           <dt>Target</dt>
           <dd>First baseline</dd>
-        </div>
-        <div>
-          <dt>Development</dt>
-          <dd>Founding roadmap</dd>
         </div>
         <div>
           <dt>Release</dt>
@@ -242,11 +219,7 @@ export function ReleasePanel() {
   return (
     <SidePanel title="Latest release" Icon={Package}>
       <h3>No release yet</h3>
-      <p>
-        Versioned model cards, artifacts, evaluations and licensing will accompany approved
-        releases.
-      </p>
-      <ArrowLink href="/project/releases">Release history</ArrowLink>
+      <p>Model releases and associated artifacts will appear here.</p>
     </SidePanel>
   );
 }

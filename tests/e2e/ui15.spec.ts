@@ -10,7 +10,9 @@ for (const theme of ['Light', 'Dark']) {
     await page.goto('/');
     await page.getByRole('button', { name: theme + ' theme' }).click();
     await expect(
-      page.getByRole('heading', { name: 'Free, open-source frontier AI. Developed by all of us.' }),
+      page.getByRole('heading', {
+        name: 'Free, open-source, open-development, open-weight frontier AI. Developed with contribution from all of us.',
+      }),
     ).toBeVisible();
     await expect(
       page.getByText('The Community Developed Intelligence Project', { exact: true }),
@@ -38,11 +40,12 @@ for (const theme of ['Light', 'Dark']) {
     await expect(
       page.getByRole('link', { name: 'Explore the ECMAScript proposal process' }),
     ).toHaveAttribute('href', 'https://tc39.es/process-document/');
-    await expect(page.getByRole('link', { name: 'Explore improvement proposals' })).toHaveAttribute(
-      'href',
-      '/?tab=improvements',
-    );
-    await expect(page.getByText('Aurora', { exact: false })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Explore improvement proposals' })).toHaveCount(0);
+    await expect(page.getByText(/\b(Aurora|Oba)\b/)).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Neumae Personal', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Neumae Enterprise', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Neumae Labs', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Neumae Cloud', exact: true })).toBeVisible();
     await expect(page.getByRole('complementary', { name: 'Project community' })).toHaveCount(0);
     await expect(
       page.locator('.community-intro').getByText('Founding phase', { exact: true }),
@@ -69,19 +72,41 @@ for (const theme of ['Light', 'Dark']) {
     expect(
       (await audit()).violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) })),
     ).toEqual([]);
-    await page.getByRole('link', { name: 'Explore improvement proposals' }).click();
-    await expect(page).toHaveURL('/?tab=improvements');
-    await expect(
-      page.getByRole('heading', { name: 'Improvement proposals', exact: true }),
-    ).toBeVisible();
+    const homeNav = page.getByRole('navigation', { name: 'Community project navigation' });
+    await expect(homeNav.getByRole('link', { name: 'Roadmap', exact: true })).toHaveCount(0);
+    await expect(homeNav.getByRole('link', { name: 'Improvements', exact: true })).toHaveCount(0);
     await page
       .getByRole('navigation', { name: 'Community project navigation' })
       .getByRole('link', { name: 'Models', exact: true })
       .click();
-    await expect(page.getByRole('heading', { name: 'Aurora', exact: true })).toBeVisible();
-    await page.getByRole('link', { name: 'View project' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Our first frontier language model', exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'The model is under development.' }),
+    ).toBeVisible();
+    await expect(page.getByText(/\b(Aurora|Oba)\b/)).toHaveCount(0);
+    const sidebar = page.getByRole('complementary', { name: 'Project community' });
+    await expect(sidebar.getByRole('heading', { name: 'Project status' })).toBeVisible();
+    await expect(sidebar.getByText('Under development', { exact: true })).toBeVisible();
+    await expect(sidebar.getByRole('heading', { name: 'Latest release' })).toBeVisible();
+    await expect(sidebar.getByRole('heading', { name: 'Governance & trust' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'View project' })).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    expect(
+      (await audit()).violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) })),
+    ).toEqual([]);
+    await page
+      .getByRole('navigation', { name: 'Public navigation' })
+      .getByRole('link', { name: 'Project', exact: true })
+      .click();
     await expect(page).toHaveURL('/project');
-    await expect(page.getByRole('heading', { name: 'Aurora', exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Our first frontier language model', exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText(/\b(Aurora|Oba)\b/)).toHaveCount(0);
     await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
     await expect(page.getByText('No release yet', { exact: true })).toBeVisible();
     await expect(page.getByText('Licensing pending', { exact: true })).toBeVisible();
@@ -115,8 +140,6 @@ test('public project tabs lead to shareable pages with transparent empty states'
   await page.goto('/project');
   const nav = page.getByRole('navigation', { name: 'Model project navigation' });
   for (const [tab, heading] of [
-    ['Roadmap', 'Development roadmap'],
-    ['Improvements', 'No public proposals recorded yet.'],
     ['Research', 'No public research findings recorded yet.'],
     ['Datasets', 'No public datasets released yet.'],
     ['Releases', 'No model released yet.'],
@@ -156,7 +179,10 @@ test('signed-in contributor public entry retains role and never exposes profile 
   await expect(
     page.getByRole('link', { name: 'Open contributor workspace', exact: true }).first(),
   ).toBeVisible();
-  await page.getByRole('link', { name: 'View project' }).click();
+  await page
+    .getByRole('navigation', { name: 'Public navigation' })
+    .getByRole('link', { name: 'Project', exact: true })
+    .click();
   await page
     .getByRole('navigation', { name: 'Model project navigation' })
     .getByRole('link', { name: 'Contributors' })
@@ -200,8 +226,6 @@ for (const theme of ['Light', 'Dark']) {
     const side = page.getByRole('complementary', { name: 'Project community' });
     for (const [tab, key, heading, sidebar] of [
       ['Models', 'models', 'Models', 'Project status'],
-      ['Roadmap', 'roadmap', 'Development roadmap', 'Project status'],
-      ['Improvements', 'improvements', 'Improvement proposals', 'Governance & trust'],
       ['Contributors', 'contributors', 'Contributor directory', 'Contributors'],
       ['Working groups', 'working-groups', 'Proposed working groups', 'Contributors'],
       ['Discussions', 'discussions', 'Discussions', 'Project activity'],
@@ -247,10 +271,31 @@ for (const theme of ['Light', 'Dark']) {
     await expect(
       main.getByRole('heading', { name: 'Help shape the future of intelligence.' }),
     ).toBeVisible();
-    await expect(main.getByText('Aurora', { exact: false })).toHaveCount(0);
+    await expect(main.getByText(/\b(Aurora|Oba)\b/)).toHaveCount(0);
     await expect(side).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
   });
 }
+
+test('disabled public sections have no public entry points and old URLs redirect', async ({
+  page,
+}) => {
+  for (const tab of ['roadmap', 'improvements']) {
+    await page.goto('/?tab=' + tab);
+    await expect(page).toHaveURL('/');
+    await expect(page.getByRole('heading', { name: 'What is Neumae?' })).toBeVisible();
+    await page.goto('/project/' + tab);
+    await expect(page).toHaveURL('/project');
+    await expect(
+      page.getByRole('heading', { name: 'Our first frontier language model', exact: true }),
+    ).toBeVisible();
+    const nav = page.getByRole('navigation', { name: 'Model project navigation' });
+    await expect(nav.getByRole('link', { name: 'Roadmap', exact: true })).toHaveCount(0);
+    await expect(nav.getByRole('link', { name: 'Improvements', exact: true })).toHaveCount(0);
+    await expect(
+      page.locator('a[href="/project/roadmap"], a[href="/project/improvements"]'),
+    ).toHaveCount(0);
+  }
+});

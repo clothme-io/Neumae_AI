@@ -7,7 +7,6 @@ import {
   BookOpen,
   Brain,
   Cloud,
-  Building2,
   MessageCircle,
   FlaskConical,
   UsersRound,
@@ -30,6 +29,7 @@ import { LandingActions, FooterAccountLinks } from '@/components/landing-actions
 import { ThemeControl } from '@/components/theme-control';
 import {
   flagship,
+  isCommunitySectionAvailable,
   milestones,
   publicProjectHref,
   publicHomeHref,
@@ -113,28 +113,32 @@ export function PublicTabs(
       aria-label={props.home ? 'Community project navigation' : 'Model project navigation'}
     >
       {props.home
-        ? homeTabs.map(({ label, section, Icon }) => (
-            <Link
-              key={section}
-              href={publicHomeHref(section)}
-              scroll={false}
-              aria-current={section === props.section ? 'page' : undefined}
-            >
-              <Icon size={17} aria-hidden="true" />
-              {label}
-            </Link>
-          ))
-        : projectTabs.map(({ label, section, Icon }) => (
-            <Link
-              key={section}
-              href={publicProjectHref(section)}
-              scroll={false}
-              aria-current={section === props.section ? 'page' : undefined}
-            >
-              <Icon size={17} aria-hidden="true" />
-              {label}
-            </Link>
-          ))}
+        ? homeTabs
+            .filter(({ section }) => isCommunitySectionAvailable(section))
+            .map(({ label, section, Icon }) => (
+              <Link
+                key={section}
+                href={publicHomeHref(section)}
+                scroll={false}
+                aria-current={section === props.section ? 'page' : undefined}
+              >
+                <Icon size={17} aria-hidden="true" />
+                {label}
+              </Link>
+            ))
+        : projectTabs
+            .filter(({ section }) => isCommunitySectionAvailable(section))
+            .map(({ label, section, Icon }) => (
+              <Link
+                key={section}
+                href={publicProjectHref(section)}
+                scroll={false}
+                aria-current={section === props.section ? 'page' : undefined}
+              >
+                <Icon size={17} aria-hidden="true" />
+                {label}
+              </Link>
+            ))}
     </nav>
   );
 }
@@ -273,14 +277,12 @@ export function Ecosystem() {
   const products = [
     ['labs', FlaskConical],
     ['cloud', Cloud],
-    ['personal', MessageCircle],
-    ['enterprise', Building2],
   ] as const;
   return (
     <section id="products" className="community-ecosystem" aria-label="Neumae ecosystem">
       <div>
         <h2>Neumae ecosystem</h2>
-        <p>Research, infrastructure and applications powered by shared intelligence.</p>
+        <p>Research and infrastructure supporting community-developed intelligence.</p>
       </div>
       <div className="community-ecosystem-links">
         {products.map(([p, Icon]) => (
