@@ -139,6 +139,7 @@
   margin-bottom: 24px;
 }
 .community-intro + .community-tabs {
+  margin-top: 20px;
   margin-bottom: 44px;
 }
 .community-tabs a {
