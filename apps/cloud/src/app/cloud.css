@@ -152,7 +152,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 40px;
   align-items: end;
-  margin-bottom: 36px;
+  margin-bottom: var(--layout-public-gap);
 }
 .cloud-section-title h2,
 .cloud-infrastructure h2,
@@ -166,7 +166,7 @@
 .cloud-section-title-centered {
   display: block;
   text-align: center;
-  margin: 0 auto 42px;
+  margin: 0 auto clamp(var(--layout-public-gap), 4.5vw, var(--space-14));
   max-width: 780px;
 }
 .cloud-section-title-centered p {
@@ -193,7 +193,7 @@
 }
 .cloud-capability-stack {
   display: grid;
-  gap: 24px;
+  gap: var(--layout-column-gap);
 }
 .cloud-capability {
   display: grid;
@@ -232,10 +232,10 @@
   text-wrap: balance;
 }
 .cloud-feature-list {
-  margin-top: 25px;
+  margin-top: var(--layout-public-padding);
 }
 .cloud-feature-list > div {
-  padding-block: 17px;
+  padding-block: var(--space-5);
   border-top: 1px solid var(--line);
 }
 .cloud-feature-list > div:last-child {
@@ -365,14 +365,14 @@
 .cloud-mode-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--layout-sidebar-padding);
 }
 .cloud-mode-grid > article {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 14px;
-  padding: clamp(20px, 2.8vw, 34px);
+  gap: var(--space-4);
+  padding: var(--layout-public-padding);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
@@ -398,17 +398,17 @@
 .cloud-audience-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: var(--layout-sidebar-padding);
 }
 .cloud-audience-grid article,
 .cloud-templates .cloud-audience-grid .ui-card {
   border: 1px solid var(--line);
-  padding: 23px;
+  padding: var(--layout-public-padding);
   background: var(--surface);
   border-radius: 10px;
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: var(--space-4);
 }
 .cloud-audience-grid .cloud-audience-label {
   font-weight: 650;
@@ -435,7 +435,7 @@
   margin-block: 64px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  padding: 38px;
+  padding: var(--layout-public-gap);
   background: var(--surface);
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
@@ -450,7 +450,7 @@
 }
 .cloud-infra-list {
   display: grid;
-  gap: 10px;
+  gap: var(--space-4);
 }
 .cloud-infra-list > div {
   display: flex;
@@ -485,7 +485,7 @@
 .cloud-ownership-details {
   display: grid;
   align-content: center;
-  gap: 22px;
+  gap: var(--layout-column-gap);
 }
 .cloud-ownership-details article {
   display: flex;
@@ -530,7 +530,7 @@
 .cloud-templates {
   padding-block: 30px 75px;
   display: grid;
-  gap: 22px;
+  gap: var(--layout-section-gap);
 }
 .cloud-templates header {
   display: flex;
