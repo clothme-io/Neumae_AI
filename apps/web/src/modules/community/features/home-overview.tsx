@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { brand, productName } from '@neumae/brand';
 import { buttonClass } from '@neumae/ui';
 import { ContributionAction } from './actions';
-import { publicHomeHref } from '../domain/project';
+import { isCommunitySectionAvailable, publicHomeHref } from '../domain/project';
 
 /** Introduce the initiative itself. Project details belong to the separate public tabs. */
 export function HomeOverview() {
@@ -75,11 +75,13 @@ export function HomeOverview() {
             recommendation for further consideration. Integration and model release require separate
             approvals.
           </p>
-          <div className="overview-links">
-            <Link href={publicHomeHref('improvements')} className="overview-text-link">
-              Explore improvement proposals
-            </Link>
-          </div>
+          {isCommunitySectionAvailable('improvements') && (
+            <div className="overview-links">
+              <Link href={publicHomeHref('improvements')} className="overview-text-link">
+                Explore improvement proposals
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 

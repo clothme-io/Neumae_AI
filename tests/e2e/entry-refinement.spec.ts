@@ -29,7 +29,8 @@ for (const theme of ['Light', 'Dark']) {
     await verifyNoHorizontalOverflow(page);
     await verifyAccessible(page);
     await publicNav.getByRole('link', { name: 'Products' }).click();
-    await expect(page.getByRole('link', { name: 'Neumae Personal', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Neumae Personal', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Neumae Enterprise', exact: true })).toHaveCount(0);
     await publicNav.getByRole('link', { name: 'Community' }).click();
     await expect(page.getByRole('link', { name: 'Become a contributor' })).toBeVisible();
     await page.getByRole('link', { name: 'Create account', exact: true }).first().click();

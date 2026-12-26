@@ -3,7 +3,8 @@ import { brand } from '@neumae/brand';
 /** Public planning record only. No identity, tenant, experimental or private fixture data. */
 export const flagship = {
   name: brand.community.flagshipName,
-  description: 'Our first frontier language model.',
+  publicTitle: brand.community.flagshipPublicTitle,
+  developmentStatus: 'Under development',
   stage: 'Founding phase',
   released: false,
   licensing: 'Licensing pending',
@@ -83,6 +84,18 @@ export type PublicSection = 'overview' | (typeof publicSections)[number];
 export function isPublicSection(value: string): value is (typeof publicSections)[number] {
   return publicSections.some((section) => section === value);
 }
+// Retain unfinished sections and their content; one switch controls public discovery and routing.
+export const communitySectionAvailability = {
+  roadmap: false,
+  improvements: false,
+} as const;
+
+export function isCommunitySectionAvailable(section: string): boolean {
+  if (section === 'roadmap' || section === 'improvements')
+    return communitySectionAvailability[section];
+  return true;
+}
+
 export function publicProjectHref(section: PublicSection = 'overview') {
   return section === 'overview' ? '/project' : `/project/${section}`;
 }
@@ -98,7 +111,10 @@ export const homeSections = [
 ] as const;
 export type HomeSection = (typeof homeSections)[number];
 export function parseHomeSection(value: unknown): HomeSection {
-  return homeSections.find((section) => section === value) ?? 'overview';
+  return (
+    homeSections.find((section) => section === value && isCommunitySectionAvailable(section)) ??
+    'overview'
+  );
 }
 export function publicHomeHref(section: HomeSection) {
   return section === 'overview' ? '/' : '/?tab=' + section;

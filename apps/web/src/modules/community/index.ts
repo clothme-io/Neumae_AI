@@ -2,6 +2,7 @@ export { CommunityHome } from './features/home';
 export { FrontierProject } from './features/project';
 export {
   isPublicSection,
+  isCommunitySectionAvailable,
   publicSections,
   publicProjectHref,
   parseHomeSection,

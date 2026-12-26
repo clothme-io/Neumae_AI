@@ -15,8 +15,13 @@ import {
   ScrollText,
 } from 'lucide-react';
 import { Badge, Card, buttonClass } from '@neumae/ui';
-import { foundingDecisions, workstreams, type PublicSection } from '../domain/project';
-import { ProjectPanel, Roadmap, ArrowLink, workstreamIcons } from './shared';
+import {
+  foundingDecisions,
+  isCommunitySectionAvailable,
+  workstreams,
+  type PublicSection,
+} from '../domain/project';
+import { ProjectPanel, ArrowLink, workstreamIcons } from './shared';
 import { ContributionAction } from './actions';
 import { ActivityPanel, DecisionsPanel, OpportunitiesPanel } from './panels';
 
@@ -45,21 +50,15 @@ function Overview() {
             <ScrollText size={17} aria-hidden="true" />
             Project charter
           </Link>
-          <Link href="/project/improvements">
-            <ShieldCheck size={17} aria-hidden="true" />
-            Review process
-          </Link>
+          {isCommunitySectionAvailable('improvements') && (
+            <Link href="/project/improvements">
+              <ShieldCheck size={17} aria-hidden="true" />
+              Review process
+            </Link>
+          )}
         </div>
       </ProjectPanel>
-      <ProjectPanel
-        title="Development roadmap"
-        Icon={Map}
-        link={{ href: '/project/roadmap', label: 'Full roadmap' }}
-      >
-        <div className="community-panel-body">
-          <Roadmap />
-        </div>
-      </ProjectPanel>
+      {isCommunitySectionAvailable('roadmap') && <RoadmapPanel />}
       <ProjectPanel
         title="Ways to contribute"
         Icon={Target}
@@ -241,19 +240,26 @@ const publicEmptySections = {
   },
 } as const;
 
+function RoadmapPanel() {
+  return (
+    <ProjectPanel title="Development roadmap" Icon={Map}>
+      <div className="community-panel-body community-empty">
+        <Map size={30} aria-hidden="true" />
+        <h3>Our roadmap is in development.</h3>
+        <p>
+          We are establishing the technical direction, research priorities and development
+          milestones for Neumae. The roadmap will evolve through research and contributions from the
+          community.
+        </p>
+        <p>The roadmap will be published once the initial priorities have been established.</p>
+      </div>
+    </ProjectPanel>
+  );
+}
+
 export function PublicSectionContent({ section }: { section: PublicSection }) {
   if (section === 'overview') return <Overview />;
-  if (section === 'roadmap')
-    return (
-      <ProjectPanel title="Development roadmap" Icon={Map}>
-        <div className="community-panel-body">
-          <Roadmap />
-          <p className="community-note">
-            The proposed milestones do not imply actual training or release dates.
-          </p>
-        </div>
-      </ProjectPanel>
-    );
+  if (section === 'roadmap') return <RoadmapPanel />;
   if (section === 'working-groups') return <WorkingGroups />;
   if (section === 'standards') return <Standards />;
   if (section === 'contribute')

@@ -84,9 +84,11 @@
   margin-bottom: 8px;
 }
 .community-intro h1 {
-  font-size: clamp(36px, 4.15vw, 56px);
+  font-size: clamp(34px, 3.7vw, 52px);
   font-weight: 630;
   letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   line-height: 1.08;
   max-width: 930px;
   margin: 0 0 14px;
@@ -223,7 +225,7 @@
 }
 .community-model-top {
   display: grid;
-  grid-template-columns: 62px minmax(0, 1fr) auto;
+  grid-template-columns: 62px minmax(0, 1fr);
   align-items: center;
   gap: 14px;
 }
@@ -267,6 +269,20 @@
 }
 .community-model-top .ui-button {
   white-space: nowrap;
+}
+.community-model-development.ui-card {
+  margin-top: 22px;
+  padding: 20px;
+  background: var(--canvas);
+}
+.community-model-release-note {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.community-status-badge {
+  margin-bottom: 14px;
 }
 .community-milestone {
   padding: 0;

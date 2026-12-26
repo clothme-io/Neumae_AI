@@ -1,8 +1,13 @@
-import { notFound } from 'next/navigation';
-import { FrontierProject, isPublicSection, publicSections } from '@/modules/community';
+import { notFound, redirect } from 'next/navigation';
+import {
+  FrontierProject,
+  isPublicSection,
+  isCommunitySectionAvailable,
+  publicSections,
+} from '@/modules/community';
 
 export function generateStaticParams() {
-  return publicSections.map((section) => ({ section }));
+  return publicSections.filter(isCommunitySectionAvailable).map((section) => ({ section }));
 }
 export default async function PublicProjectSection({
   params,
@@ -11,5 +16,6 @@ export default async function PublicProjectSection({
 }) {
   const { section } = await params;
   if (!isPublicSection(section)) notFound();
+  if (!isCommunitySectionAvailable(section)) redirect('/project');
   return <FrontierProject section={section} />;
 }
