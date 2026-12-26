@@ -24,15 +24,14 @@ settings = {
 }
 for surface, port in (("foundation", 3000), ("cloud", 3001)):
     origin = f"http://127.0.0.1:{port}"
-    ci_origin = f"http://127.0.0.1:{18083 if surface == 'foundation' else 18084}"
     secret = secrets.token_hex(32)
     client = f"neumae-{surface}"
     clients.append({
         "clientId": client, "enabled": True, "protocol": "openid-connect",
         "publicClient": False, "secret": secret, "standardFlowEnabled": True,
         "directAccessGrantsEnabled": False, "serviceAccountsEnabled": False,
-        "redirectUris": [f"{origin}/api/account/auth/callback", f"{ci_origin}/api/account/auth/callback"],
-        "webOrigins": [origin, ci_origin],
+        "redirectUris": [f"{origin}/api/account/auth/callback"],
+        "webOrigins": [origin],
         "attributes": {"pkce.code.challenge.method": "S256"}
     })
     prefix = f"NEUMAE_{surface.upper()}_"

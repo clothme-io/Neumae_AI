@@ -43,12 +43,14 @@ Before starting an API, an authorized migration job with the same image must run
 cargo fmt --all -- --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
+# Install browser-test dependencies from the root before running integration.
+(cd .. && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium)
 bash scripts/integration.sh
 cd ..
 node scripts/generate-platform-contract.mjs --check
 ```
 
-The integration script creates and removes its own disposable Compose project and volumes; it tests real dependencies, idempotent migration, wrong-surface rejection, runtime privilege limits and a cache outage. It requires Docker. Never point the script at real infrastructure.
+The integration script creates and removes its own disposable Compose project and volumes; it tests real dependencies, idempotent migration, wrong-surface rejection, runtime privilege limits and a cache outage. It requires Docker, pnpm, and Playwright Chromium. It builds and starts both connected Next.js apps and runs a real browser login against disposable Keycloak, including the account proxy, session isolation, onboarding, and logout. Ports 3000 and 3001 must be free. Never point the script at real infrastructure.
 
 ## Next approval gate
 

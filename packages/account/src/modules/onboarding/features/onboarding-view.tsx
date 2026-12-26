@@ -88,7 +88,11 @@ export function OnboardingView({ initialPath }: { initialPath?: OnboardingPath }
       wizard.step === 'configure' &&
       (wizard.draft.workspaceName.trim().length < 2 || wizard.draft.workspaceName.length > 64)
     ) {
-      setError('Enter a workspace name with 2–64 characters.');
+      setError(
+        live
+          ? 'Enter a workspace name with 2–64 characters.'
+          : 'Enter a fictional workspace name with 2–64 characters.',
+      );
       return;
     }
     setError('');
