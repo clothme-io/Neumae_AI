@@ -85,6 +85,29 @@ describe('same-origin account proxy', () => {
     }
     expect(fetch).toHaveBeenCalledTimes(cases.length);
   });
+  it('only exposes the exact contributor programme routes on Foundation', async () => {
+    connected();
+    const fetch = vi.fn().mockImplementation(async () => new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetch);
+    const id = '00000000-0000-4000-8000-000000000001';
+    for (const [method, path] of [
+      ['GET', 'contributors/me'],
+      ['GET', 'contributors/directory'],
+      ['POST', 'contributors/applications'],
+      ['POST', 'contributors/review/' + id + '/actions'],
+      ['PATCH', 'contributors/members/' + id + '/designation'],
+    ]) {
+      for (const surface of ['foundation', 'cloud'] as const) {
+        const result = await proxyAccount(
+          new Request('http://app.test/api/account/' + path, { method }),
+          path!.split('/'),
+          surface,
+        );
+        expect(result.status).toBe(surface === 'foundation' ? 204 : 404);
+      }
+    }
+    expect(fetch).toHaveBeenCalledTimes(5);
+  });
   it('forwards only the selected surface cookies and leaves redirects to the browser', async () => {
     connected();
     const fetch = vi

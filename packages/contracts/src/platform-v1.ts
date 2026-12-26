@@ -133,3 +133,103 @@ export type AccountInvitationSummary = Readonly<{
   role: string;
   expires_at: string;
 }>;
+
+export type ProgrammeApplicationInput = Readonly<{
+  id: string;
+  disciplines: ReadonlyArray<'researcher' | 'engineer' | 'data-contributor'>;
+  primary: 'researcher' | 'engineer' | 'data-contributor';
+  expertise: string;
+  background: string;
+  evidence: string;
+  interests: string;
+  availability: string;
+  collaboration: string;
+  acknowledged: boolean;
+  public_profile: boolean;
+}>;
+
+export type ProgrammeApplication = Readonly<{
+  id: string;
+  display_name: string;
+  disciplines: ReadonlyArray<'researcher' | 'engineer' | 'data-contributor'>;
+  primary_discipline: 'researcher' | 'engineer' | 'data-contributor';
+  expertise: string;
+  background: string;
+  evidence: string;
+  interests: string;
+  availability: string;
+  collaboration: string;
+  status: 'submitted' | 'under-review' | 'information-requested' | 'recommended' | 'accepted' | 'rejected' | 'withdrawn' | 'appeal-requested';
+  appeal_used: boolean;
+  submitted_at: string;
+}>;
+
+export type ProgrammeEvent = Readonly<{
+  action: string;
+  message: string;
+  created_at: string;
+}>;
+
+export type ProgrammeApplicantView = Readonly<{
+  application: ProgrammeApplication;
+  events: ReadonlyArray<ProgrammeEvent>;
+}>;
+
+export type ProgrammeReviewView = Readonly<{
+  application: ProgrammeApplication;
+  reviewer_id?: string;
+  recommendation?: 'accepted' | 'rejected';
+  events: ReadonlyArray<ProgrammeEvent>;
+}>;
+
+export type ProgrammePublicProfile = Readonly<{
+  id: string;
+  display_name: string;
+  disciplines: ReadonlyArray<'researcher' | 'engineer' | 'data-contributor'>;
+  primary_discipline: 'researcher' | 'engineer' | 'data-contributor';
+  biography: string;
+  expertise: string;
+  level: '1' | '2' | '3' | '4' | '5';
+  founding: boolean;
+  maintainer: boolean;
+}>;
+
+export type ProgrammeProfile = Readonly<{
+  id: string;
+  display_name: string;
+  disciplines: ReadonlyArray<'researcher' | 'engineer' | 'data-contributor'>;
+  primary_discipline: 'researcher' | 'engineer' | 'data-contributor';
+  biography: string;
+  expertise: string;
+  level: '1' | '2' | '3' | '4' | '5';
+  founding: boolean;
+  maintainer: boolean;
+  public_profile: boolean;
+  research_authorized: boolean;
+  working_groups: ReadonlyArray<'research' | 'engineering' | 'data-knowledge' | 'evaluation-safety'>;
+}>;
+
+export type ProgrammeState = Readonly<{
+  applications: ReadonlyArray<ProgrammeApplicantView>;
+  profiles: ReadonlyArray<ProgrammeProfile>;
+  review_roles: ReadonlyArray<'reviewer' | 'decider' | 'programme-admin'>;
+}>;
+
+export type ProgrammeAction = Readonly<{
+  action: 'respond' | 'withdraw' | 'appeal' | 'claim' | 'recuse' | 'request-information' | 'note' | 'recommend-accept' | 'recommend-reject' | 'accept' | 'reject';
+  message?: string;
+}>;
+
+export type ProgrammeProfileInput = Readonly<{
+  biography: string;
+  expertise: string;
+  public_profile: boolean;
+  working_groups: ReadonlyArray<'research' | 'engineering' | 'data-knowledge' | 'evaluation-safety'>;
+}>;
+
+export type ProgrammeDesignation = Readonly<{
+  level: '1' | '2' | '3' | '4' | '5';
+  maintainer: boolean;
+  research_authorized: boolean;
+  message: string;
+}>;

@@ -18,6 +18,13 @@ const routes: ReadonlyArray<[string, RegExp]> = [
   ['PATCH', new RegExp('^tenants/' + uuid + '/members/' + uuid + '$')],
   ['POST', new RegExp('^tenants/' + uuid + '/workspaces/' + uuid + '/members/' + uuid + '$')],
 ];
+const contributorRoutes: ReadonlyArray<[string, RegExp]> = [
+  ['GET', /^contributors\/(me|review|directory|members)$/],
+  ['POST', /^contributors\/applications$/],
+  ['POST', new RegExp('^contributors/(application|review)/' + uuid + '/actions$')],
+  ['PATCH', /^contributors\/profile$/],
+  ['PATCH', new RegExp('^contributors/members/' + uuid + '/designation$')],
+];
 function error(status: number, message: string) {
   return Response.json({ message }, { status, headers: { 'cache-control': 'no-store' } });
 }
@@ -32,7 +39,11 @@ export async function proxyAccount(
   )
     return error(503, 'Account services are disabled.');
   const path = parts.join('/');
-  if (!routes.some(([method, pattern]) => method === request.method && pattern.test(path)))
+  if (
+    ![...routes, ...(surface === 'foundation' ? contributorRoutes : [])].some(
+      ([method, pattern]) => method === request.method && pattern.test(path),
+    )
+  )
     return error(404, 'Route unavailable.');
   try {
     const base = new URL(process.env.NEUMAE_ACCOUNT_API_URL ?? '');

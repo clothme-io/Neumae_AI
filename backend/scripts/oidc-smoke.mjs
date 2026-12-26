@@ -118,6 +118,37 @@ try {
     'Research workspace was not persisted',
   );
 
+  stage = 'Foundation data contributor application';
+  await page.goto(foundation + '/contribute/apply');
+  await page.getByRole('heading', { name: 'Apply to contribute' }).waitFor();
+  await page.getByRole('checkbox', { name: 'Data & knowledge contributor' }).check();
+  await page.getByLabel('Primary discipline').selectOption('data-contributor');
+  await page.getByLabel('Areas of expertise').fill('Test language expertise');
+  await page.getByLabel('Experience and background').fill('Test teaching experience');
+  await page.getByLabel('What would you like to contribute?').fill('Corpus validation');
+  await page.getByLabel('Availability', { exact: true }).fill('Occasional');
+  await page.getByLabel('Preferred collaboration').fill('Independent');
+  await page.getByRole('checkbox', { name: /I understand that admission/ }).check();
+  await page.getByRole('button', { name: 'Submit application' }).click();
+  await page.getByRole('heading', { name: 'Your application' }).waitFor();
+  const programme = await call(foundation, 'contributors/me');
+  check(
+    programme.applications.length === 1 &&
+      programme.applications[0].application.status === 'submitted' &&
+      programme.profiles.length === 0,
+    'Application does not grant admission',
+  );
+  await call(foundation, 'contributors/review', 'GET', undefined, 403);
+  await call(
+    foundation,
+    'contributors/application/' + programme.applications[0].application.id + '/actions',
+    'POST',
+    { action: 'withdraw' },
+    403,
+    cloud,
+  );
+  await call(cloud, 'contributors/directory', 'GET', undefined, 404);
+
   stage = 'Cloud login and surface isolation';
   const b = await login(cloud);
   check(b.identity.id !== a.identity.id && b.workspaces.length === 0, 'Surface isolation failed');

@@ -1,4 +1,5 @@
 use super::{domain::*, oidc::Oidc, store::Store};
+mod contributors;
 use axum::{
     Json, Router,
     extract::{DefaultBodyLimit, Path, Query, State},
@@ -131,7 +132,7 @@ pub fn router(accounts: Option<Accounts>) -> Router {
             axum::routing::any(|| async { Fault::Disabled }),
         );
     };
-    Router::new()
+    let routes = Router::new()
         .route("/api/v1/account/auth/login", get(login))
         .route("/api/v1/account/auth/register", get(register))
         .route("/api/v1/account/auth/callback", get(callback))
@@ -167,7 +168,13 @@ pub fn router(accounts: Option<Accounts>) -> Router {
             "/api/v1/account/tenants/{tenant}/workspaces/{workspace}/members/{identity}",
             post(grant).delete(revoke_workspace),
         )
-        .route("/api/v1/account/invitations/accept", post(accept))
+        .route("/api/v1/account/invitations/accept", post(accept));
+    let routes = if accounts.oidc.service == crate::Service::Foundation {
+        routes.merge(contributors::routes())
+    } else {
+        routes
+    };
+    routes
         .layer(DefaultBodyLimit::max(16384))
         .with_state(accounts)
 }

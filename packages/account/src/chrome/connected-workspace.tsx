@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Layers, Plus, Settings, ShieldCheck, Box, UsersRound } from 'lucide-react';
@@ -34,7 +34,7 @@ const allowed = [
 function errorMessage(e: unknown) {
   return e instanceof Error ? e.message : 'The operation could not be completed.';
 }
-export function ConnectedWorkspace() {
+export function ConnectedWorkspace({ foundationProgramme }: { foundationProgramme?: ReactNode }) {
   const connected = useConnectedAccount();
   const router = useRouter();
   const path = usePathname();
@@ -64,7 +64,13 @@ export function ConnectedWorkspace() {
     ? account.tenants.find((t) => t.id === selected.tenant_id)
     : undefined;
   const product = selected?.product;
-  const title = path.startsWith('/account') ? 'Account settings' : (selected?.name ?? 'Workspaces');
+  const programmeRoute =
+    foundationProgramme && /^\/labs\/(contributors|review\/contributors)(\/|$)/.test(path);
+  const title = programmeRoute
+    ? 'Contributor programme'
+    : path.startsWith('/account')
+      ? 'Account settings'
+      : (selected?.name ?? 'Workspaces');
   return (
     <WorkspaceFrame
       currentLabel={title}
@@ -73,6 +79,9 @@ export function ConnectedWorkspace() {
           label: 'Workspace',
           items: [
             { href: '/workspaces', label: 'All workspaces', Icon: Layers },
+            ...(foundationProgramme
+              ? [{ href: '/labs/contributors', label: 'Contributor programme', Icon: UsersRound }]
+              : []),
             ...(selected
               ? [
                   { href: '/workspaces/' + selected.id, label: selected.name, Icon: Box },
@@ -99,7 +108,9 @@ export function ConnectedWorkspace() {
         },
       ]}
     >
-      {path.startsWith('/account') ? (
+      {programmeRoute ? (
+        foundationProgramme
+      ) : path.startsWith('/account') ? (
         <AccountSettings key={path} />
       ) : requested ? (
         selected && selectedTenant ? (
