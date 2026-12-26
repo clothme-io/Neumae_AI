@@ -170,8 +170,12 @@ export function CloudLanding() {
           <div className="cloud-hero-copy">
             <h1 id="cloud-hero-title">Intelligence that belongs to you.</h1>
             <p className="cloud-lead">
-              Automatically train, serve and continuously improve intelligence — from your everyday
-              life and business to the world&apos;s largest institutions.
+              Automatically train, serve and continuously improve intelligence for your everyday
+              life and business — no specialist AI expertise required.
+            </p>
+            <p className="cloud-hero-audience">
+              For individuals, small businesses, startups, enterprises, governments and
+              institutions.
             </p>
             <div className="cloud-actions">
               <Link href="/sign-up" className={buttonClass('primary', 'lg')}>

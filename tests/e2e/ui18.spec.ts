@@ -15,6 +15,9 @@ for (const theme of ['Light', 'Dark']) {
     for (const name of ['Auto-train', 'Serve', 'Improve'])
       await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
     await expect(page.locator('.cloud-lead')).toContainText('everyday life and business');
+    await expect(page.locator('.cloud-hero-audience')).toHaveText(
+      'For individuals, small businesses, startups, enterprises, governments and institutions.',
+    );
     await expect(
       page.getByRole('heading', { name: 'Start simply. Take control when you need it.' }),
     ).toBeVisible();

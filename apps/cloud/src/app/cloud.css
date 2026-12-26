@@ -73,8 +73,17 @@
   font-size: clamp(17px, 1.6vw, 21px);
   line-height: 1.6;
   max-width: 720px;
-  margin: 24px auto 28px;
+  margin: 24px auto 14px;
   text-wrap: pretty;
+}
+.cloud-hero-audience {
+  color: var(--ink);
+  font-size: clamp(14px, 1.25vw, 17px);
+  line-height: 1.6;
+  font-weight: 550;
+  max-width: 790px;
+  margin: 0 auto 28px;
+  text-wrap: balance;
 }
 .cloud-actions {
   gap: 10px;
