@@ -10,11 +10,25 @@ for (const theme of ['Light', 'Dark']) {
     await page.setViewportSize({ width: theme === 'Dark' ? 390 : 1440, height: 900 });
     await page.goto('/');
     await page.getByRole('button', { name: theme + ' theme' }).click();
+    const headline = page.getByRole('heading', {
+      name: 'Free, open-source, open-development, open-weight frontier AI.',
+      exact: true,
+      level: 1,
+    });
+    await expect(headline).toBeVisible();
     await expect(
-      page.getByRole('heading', {
-        name: 'Free, open-source, open-development, open-weight frontier AI. Developed with contribution from all of us.',
+      page.locator('.community-intro').getByRole('heading', {
+        name: 'Developed with contribution from all of us.',
+        exact: true,
+        level: 2,
       }),
     ).toBeVisible();
+    expect(
+      await headline.evaluate((element) => {
+        const { fontSize, lineHeight } = getComputedStyle(element);
+        return Number.parseFloat(lineHeight) - 1.08 * Number.parseFloat(fontSize);
+      }),
+    ).toBeCloseTo((5 * 4) / 3, 2);
     await expect(
       page.getByText('The Community Developed Intelligence Project', { exact: true }),
     ).toBeVisible();

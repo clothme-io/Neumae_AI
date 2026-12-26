@@ -89,7 +89,7 @@
   letter-spacing: -0.05em;
   overflow-wrap: anywhere;
   text-wrap: balance;
-  line-height: calc(1.08em + 2pt);
+  line-height: calc(1.08em + 5pt);
   max-width: 930px;
   margin: 0 0 14px;
 }

@@ -17,7 +17,7 @@ export function CommunityHome({ section = 'overview' }: { section?: HomeSection 
         <div>
           <p className="community-initiative">{brand.community.initiative}</p>
           <h1>{brand.community.headline}</h1>
-          <h2>{brand.community.tagline}</h2>
+          <h2>{brand.community.heroSubtitle}</h2>
         </div>
         <div className="community-intro-actions">
           <ContributionAction label="Help build intelligence" />
