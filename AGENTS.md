@@ -2,9 +2,9 @@
 
 Read [Neumae-Frontend-Engineering-Standard.md](./Neumae-Frontend-Engineering-Standard.md) before changing architecture or implementing a feature. It is the canonical frontend engineering guide (founder-endorsed architecture, v0.2). The instructions below are its actionable repository summary.
 
-## UI-first scope
+## Implementation scope
 
-- This is a Next.js frontend development preview. Every example must be clearly synthetic. Do not imply production model release, private authentication/tenancy, GPU access, real deployment, billing or compensation.
+- The Next.js frontend remains a development preview. BE-01 adds independently deployable Rust operational services under `backend/`; read `backend/AGENTS.md` before backend changes. Every example must be clearly synthetic. Do not imply production model release, private authentication/tenancy, GPU access, real deployment, billing or compensation.
 - Preserve the previous prototype as a reference only. Do not embed it as production code.
 - Use the supplied Neumae symbol, revised wordmark and canonical brand config in packages/brand; do not hardcode product names in features when a brand config value exists.
 
@@ -13,7 +13,7 @@ Read [Neumae-Frontend-Engineering-Standard.md](./Neumae-Frontend-Engineering-Sta
 - DDD bounded contexts in apps/foundation/src/modules and apps/cloud/src/modules; shared account modules in packages/account/src/modules. Modular monolith, vertical feature slices, dependency inversion. No premature abstractions, micro-frontends or heavy DI framework.
 - Clean Architecture: feature/views -> application use cases -> domain and repository ports; infrastructure adapters implement ports. Wire at composition only. Domain is pure TypeScript and framework-independent; app routing composes public module APIs.
 - Enforce SOLID, DRY, KISS, YAGNI, composition over inheritance, separation of concerns, single source of truth, repository/adapter patterns and explicit workflow state transitions. Avoid any, hidden dependency cycles and duplicated knowledge.
-- Keep public contracts in packages/contracts (currently mock-only, future OpenAPI/Rust). Do not invent live endpoints or bypass Rust authorization.
+- Keep public contracts in packages/contracts (preview DTOs remain separate from the actual versioned OpenAPI operational contract). Do not invent live endpoints or bypass Rust authorization.
 - Treat identity, tenant, membership, workspace and profile as distinct. All future private resource requests and caches must be scoped; mock UI is not access control. Avoid sensitive data in logs, URLs or persistent browser state.
 
 ## UI and quality

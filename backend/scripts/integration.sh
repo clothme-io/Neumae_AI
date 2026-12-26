@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# Run from any directory. Exclusively targets the disposable local Compose stack.
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$root/backend"
+set -a
+source <(bash scripts/local-env.sh)
+set +a
+compose=(docker compose -p neumae-be01-ci -f "$root/infrastructure/backend/compose.yml")
+pids=()
+cleanup() {
+  for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
+  "${compose[@]}" down -v --remove-orphans
+}
+trap cleanup EXIT
+"${compose[@]}" up -d --wait --wait-timeout 180
+cargo build --locked --workspace
+for service in foundation cloud; do
+  bin="target/debug/neumae-$service-api"
+  "$bin" --migrate
+  "$bin" --migrate
+done
+# Different databases with the same migration version must not be interchangeable.
+if NEUMAE_FOUNDATION_MIGRATION_DATABASE_URL="$NEUMAE_CLOUD_MIGRATION_DATABASE_URL" target/debug/neumae-foundation-api --migrate; then
+  echo "Cross-surface migration was unexpectedly accepted" >&2
+  exit 1
+fi
+PORT=18080 target/debug/neumae-foundation-api & pids+=("$!")
+PORT=18081 target/debug/neumae-cloud-api & pids+=("$!")
+NEUMAE_FOUNDATION_DATABASE_URL="$NEUMAE_CLOUD_DATABASE_URL" PORT=18082 target/debug/neumae-foundation-api & pids+=("$!")
+python - <<'PY'
+import json,time,urllib.request,urllib.error
+def get(port,path):
+    try:
+        with urllib.request.urlopen(f'http://127.0.0.1:{port}{path}', timeout=12) as res:
+            return res.status,json.load(res)
+    except urllib.error.HTTPError as e:
+        return e.code,json.load(e)
+def wait_ready(port,service):
+    for _ in range(60):
+        try:
+            code,body=get(port,'/health/ready')
+            if code == 200:
+                assert body['service']==service
+                assert body['checks']==dict(database='ready',broker='ready',cache='ready')
+                return
+        except (OSError,TimeoutError): pass
+        time.sleep(2)
+    raise AssertionError(f'{service} never became ready')
+for port,service in [(18080,'foundation'),(18081,'cloud')]:
+    wait_ready(port,service)
+    code,body=get(port,'/health/live')
+    assert code==200 and body==dict(service=service,status='alive')
+    code,body=get(port,'/api/v1/openapi.json')
+    assert code==200 and body['openapi']=='3.1.0'
+code,body=get(18082,'/health/ready')
+assert code==503 and body['checks']['database']=='unavailable'
+PY
+# The runtime login must not be able to mutate platform metadata.
+if "${compose[@]}" exec -T -e PGPASSWORD="$FOUNDATION_APP_PASSWORD" foundation-db psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U neumae_app -d foundation -c "UPDATE neumae_platform_meta SET service='foundation'"; then
+  echo "Runtime login unexpectedly has write access" >&2
+  exit 1
+fi
+"${compose[@]}" stop foundation-cache
+python - <<'PY'
+import urllib.request,urllib.error,json
+with urllib.request.urlopen('http://127.0.0.1:18080/health/live') as res:
+    assert res.status==200
+try:
+    urllib.request.urlopen('http://127.0.0.1:18080/health/ready', timeout=12)
+except urllib.error.HTTPError as e:
+    assert e.code==503 and json.load(e)['checks']['cache']=='unavailable'
+else:
+    raise AssertionError('Foundation ready despite cache outage')
+with urllib.request.urlopen('http://127.0.0.1:18081/health/ready',timeout=12) as res:
+    assert res.status==200
+PY

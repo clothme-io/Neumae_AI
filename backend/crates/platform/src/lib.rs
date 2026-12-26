@@ -1,0 +1,81 @@
+mod application;
+mod config;
+mod domain;
+mod http;
+mod infrastructure;
+
+use application::{Probe, Readiness};
+use config::Config;
+pub use domain::Service;
+use http::AppState;
+use infrastructure::Infrastructure;
+use std::{process::ExitCode, sync::Arc};
+use tracing_subscriber::EnvFilter;
+
+pub async fn run(service: Service) -> ExitCode {
+    tracing_subscriber::fmt()
+        .json()
+        .with_env_filter(
+            EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| EnvFilter::new("info,sqlx=warn,lapin=warn")),
+        )
+        .init();
+    match start(service).await {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(message) => {
+            tracing::error!(service = service.name(), %message, "service stopped");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+async fn start(service: Service) -> Result<(), String> {
+    let args: Vec<_> = std::env::args().skip(1).collect();
+    if args == ["--migrate"] {
+        infrastructure::migrate(service, &config::migration_url(service)?).await?;
+        tracing::info!(service = service.name(), "migrations completed");
+        return Ok(());
+    }
+    if !args.is_empty() {
+        return Err("unsupported command: expected no arguments or --migrate".into());
+    }
+    let config = Config::from_env(service)?;
+    let probe: Option<Arc<dyn Probe>> = config
+        .connections
+        .map(|connection| {
+            Infrastructure::new(service, connection, config.timeout)
+                .map(|adapter| Arc::new(adapter) as Arc<dyn Probe>)
+        })
+        .transpose()?;
+    let state = AppState {
+        service,
+        mode: config.mode,
+        readiness: Readiness {
+            probe,
+            timeout: config.timeout,
+        },
+    };
+    let listener = tokio::net::TcpListener::bind(config.address)
+        .await
+        .map_err(|_| "listen failed")?;
+    tracing::info!(service = service.name(), mode = ?config.mode, address = %config.address, "listening");
+    axum::serve(listener, http::router(state))
+        .with_graceful_shutdown(shutdown())
+        .await
+        .map_err(|_| "HTTP server failed".into())
+}
+
+async fn shutdown() {
+    #[cfg(unix)]
+    {
+        let mut terminate =
+            tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
+                .expect("SIGTERM handler");
+        tokio::select! {
+            _ = tokio::signal::ctrl_c() => {},
+            _ = terminate.recv() => {},
+        }
+    }
+    #[cfg(not(unix))]
+    let _ = tokio::signal::ctrl_c().await;
+}

@@ -1,0 +1,9 @@
+**
+!backend/
+!backend/**
+backend/target/
+backend/.env*
+!packages/
+!packages/contracts/
+!packages/contracts/openapi/
+!packages/contracts/openapi/**
