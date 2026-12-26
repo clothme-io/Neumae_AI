@@ -1,11 +1,13 @@
 # Build from repository root; one image per API.
-FROM rust:1.101.0-bookworm AS build
+# Rustup selects the exact compiler from backend/rust-toolchain.toml.
+# The official Bookworm builder can lag new Rust release tags.
+FROM rust:bookworm AS build
 ARG SERVICE
 WORKDIR /source
 COPY backend ./backend
 COPY packages/contracts/openapi ./packages/contracts/openapi
 RUN case "$SERVICE" in foundation|cloud) ;; *) exit 1 ;; esac && \
-    cd backend && cargo build --locked --release --bin "neumae-${SERVICE}-api" && \
+    cd backend && unset RUSTUP_TOOLCHAIN && rustup show && cargo build --locked --release --bin "neumae-${SERVICE}-api" && \
     cp "target/release/neumae-${SERVICE}-api" /neumae-api
 
 FROM debian:bookworm-slim
