@@ -1,4 +1,4 @@
-# Neumae backend — BE-01 through BE-03
+# Neumae backend — BE-01 through BE-04
 
 Independent Rust Foundation and Cloud APIs; existing Next.js apps default to preview mode; BE-02 adds opt-in connected accounts.
 
@@ -89,3 +89,7 @@ The realm allows local registration, verification and recovery via the disposabl
 ## BE-03 — organization and workspace lifecycle
 
 Connected accounts support additional organizations and institutions, initial and additional workspaces, scoped workspace lookup, renaming, active invitation lists, membership removal and workspace-grant revocation. Apply migrations through version 0003 to both independent stores before starting the APIs. Review [ADR 0014](../docs/decisions/0014-organization-workspaces.md) for allowed products, authorization and release gates. Shared management requires verified strong authentication. No production registration or infrastructure deployment is activated.
+
+## BE-04 — Foundation contributor applications and membership
+
+Foundation only: see [ADR 0015](../docs/decisions/0015-contributor-programme.md). The connected Foundation contributor programme supports real founding applications, review, appeals, membership designations and opt-in profiles. Review authority is separately provisioned by a verified governance operator using the migration-owner connection; strong authentication is mandatory. No organization role, contributor level or designation directly activates training, compute, compensation or model access. The existing disposable integration script tests the workflow using the runtime database role and connected browser. No new services, costs or deployment changes.

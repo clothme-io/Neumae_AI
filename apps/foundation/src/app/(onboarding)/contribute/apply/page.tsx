@@ -6,7 +6,7 @@ export default async function Page({
   searchParams: Promise<{ track?: string; invited?: string }>;
 }) {
   if (process.env.NEXT_PUBLIC_NEUMAE_ACCOUNT_MODE === 'connected')
-    redirect('/onboarding/researcher');
+    redirect('/labs/contributors/application');
   const { track, invited } = await searchParams;
   return (
     <ContributorApplicationWizard
