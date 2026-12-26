@@ -11,13 +11,13 @@ for (const theme of ['Light', 'Dark']) {
     await page.goto('/');
     await page.getByRole('button', { name: theme + ' theme' }).click();
     const headline = page.getByRole('heading', {
-      name: 'Open-source, open-development, open-weight frontier AI.',
+      name: 'Open-source, open-weight, open-development frontier AI.',
       exact: true,
       level: 1,
     });
     await expect(headline).toBeVisible();
     const opening = headline.locator('.community-headline-opening');
-    await expect(opening).toHaveText('Open-source, open-development,');
+    await expect(opening).toHaveText('Open-source, open-weight,');
     if (theme === 'Light') {
       expect(
         await opening.evaluate((element) => {
@@ -34,7 +34,7 @@ for (const theme of ['Light', 'Dark']) {
           element.previousElementSibling!.getBoundingClientRect().bottom
         );
       }),
-    ).toBeCloseTo(0, 1);
+    ).toBeCloseTo(20, 1);
     expect(
       await page.locator('.community-intro + .community-tabs').evaluate((element) => {
         return (
