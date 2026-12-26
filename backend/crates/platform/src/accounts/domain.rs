@@ -84,6 +84,13 @@ pub struct Target {
     pub kind: &'static str,
     pub product: &'static str,
 }
+/// Individual account tenancy is surface-specific, not an entitlement to a product.
+pub fn individual_tenant(service: Service) -> (&'static str, &'static str) {
+    match service {
+        Service::Foundation => ("community", "Community"),
+        Service::Cloud => ("personal", "Personal"),
+    }
+}
 pub fn target(service: Service, path: &str) -> Result<Target, Fault> {
     let (kind, product) = match (service, path) {
         (
@@ -131,6 +138,8 @@ mod tests {
     use super::*;
     #[test]
     fn product_boundary() {
+        assert_eq!(individual_tenant(Service::Foundation).0, "community");
+        assert_eq!(individual_tenant(Service::Cloud).0, "personal");
         assert_eq!(
             target(Service::Foundation, "researcher").unwrap().kind,
             "community"
