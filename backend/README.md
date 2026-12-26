@@ -1,4 +1,4 @@
-# Neumae backend — BE-01 through BE-04
+# Neumae backend — BE-01 through BE-05
 
 Independent Rust Foundation and Cloud APIs; existing Next.js apps default to preview mode; BE-02 adds opt-in connected accounts.
 
@@ -93,3 +93,7 @@ Connected accounts support additional organizations and institutions, initial an
 ## BE-04 — Foundation contributor applications and membership
 
 Foundation only: see [ADR 0015](../docs/decisions/0015-contributor-programme.md). The connected Foundation contributor programme supports real founding applications, review, appeals, membership designations and opt-in profiles. Review authority is separately provisioned by a verified governance operator using the migration-owner connection; strong authentication is mandatory. No organization role, contributor level or designation directly activates training, compute, compensation or model access. The existing disposable integration script tests the workflow using the runtime database role and connected browser. No new services, costs or deployment changes.
+
+## BE-05 — Foundation model registry and governed release metadata
+
+See [ADR 0016](../docs/decisions/0016-model-release-registry.md). Authorized model authors can register projects and immutable version documentation with reported artifact manifests. Independent reviewers and release authorities record decisions before publication. Published metadata only is available publicly; no model weight hosting, inference, artifact verification service or training execution. The Foundation registry uses its own grants and migrations, never Cloud tenant roles. No new dependencies or services.

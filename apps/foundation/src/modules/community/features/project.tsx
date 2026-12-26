@@ -23,15 +23,19 @@ export function FrontierProject({ section = 'overview' }: { section?: PublicSect
             <p className="community-initiative">{brand.community.initiative}</p>
             <div className="community-hub-title">
               <h1>{flagship.publicTitle}</h1>
-              <Badge tone="info">{flagship.developmentStatus}</Badge>
+              {process.env.NEXT_PUBLIC_NEUMAE_ACCOUNT_MODE !== 'connected' && (
+                <Badge tone="info">{flagship.developmentStatus}</Badge>
+              )}
             </div>
             <p>Follow the research, shape its development and contribute to the work.</p>
-            <div className="community-model-meta">
-              <span>
-                <Scale size={16} aria-hidden="true" />
-                {flagship.licensing}
-              </span>
-            </div>
+            {process.env.NEXT_PUBLIC_NEUMAE_ACCOUNT_MODE !== 'connected' && (
+              <div className="community-model-meta">
+                <span>
+                  <Scale size={16} aria-hidden="true" />
+                  {flagship.licensing}
+                </span>
+              </div>
+            )}
           </div>
         </div>
         <div className="community-hub-actions">
@@ -41,9 +45,11 @@ export function FrontierProject({ section = 'overview' }: { section?: PublicSect
           <ContributionAction label="Contribute" />
         </div>
       </header>
-      <p className="community-disclaimer">
-        Development preview · No public release, live inference or published contributor records.
-      </p>
+      {process.env.NEXT_PUBLIC_NEUMAE_ACCOUNT_MODE !== 'connected' && (
+        <p className="community-disclaimer">
+          Development preview · No public release, live inference or published contributor records.
+        </p>
+      )}
       <PublicTabs section={section} />
       <div className="community-layout community-hub-layout">
         <div className="community-column">

@@ -149,6 +149,36 @@ try {
   );
   await call(cloud, 'contributors/directory', 'GET', undefined, 404);
 
+  stage = 'Foundation model registry authorization';
+  const models = await call(foundation, 'models/manage');
+  check(
+    models.roles.length === 0 && models.projects.length === 0,
+    'Ordinary accounts cannot manage models',
+  );
+  await call(
+    foundation,
+    'models/projects',
+    'POST',
+    {
+      id: randomUUID(),
+      name: 'Unauthorized test project',
+      summary: 'Must never be persisted',
+    },
+    403,
+  );
+  const anonymous = await fetch(foundation + '/api/account/models/registry');
+  check(
+    anonymous.status === 200 && (await anonymous.json()).length === 0,
+    'Anonymous registry must show no synthetic releases',
+  );
+  const registry = await call(foundation, 'models/registry');
+  check(registry.length === 0, 'No synthetic public release');
+  await call(cloud, 'models/registry', 'GET', undefined, 404);
+  await page.goto(foundation + '/?tab=models');
+  await page
+    .getByText('Our first frontier language model is under development.', { exact: true })
+    .waitFor();
+
   stage = 'Cloud login and surface isolation';
   const b = await login(cloud);
   check(b.identity.id !== a.identity.id && b.workspaces.length === 0, 'Surface isolation failed');

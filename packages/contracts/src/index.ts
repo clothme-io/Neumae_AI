@@ -73,3 +73,14 @@ export type {
   ProgrammeProfileInput,
   ProgrammeDesignation,
 } from './platform-v1';
+
+export type {
+  ModelProjectInput,
+  ModelProjectRecord,
+  ModelVersionInput,
+  ModelVersionRecord,
+  ModelReleaseEvent,
+  ModelRegistryState,
+  ModelReleaseAction,
+  ModelPublicRelease,
+} from './platform-v1';

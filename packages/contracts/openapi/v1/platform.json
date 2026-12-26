@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Neumae Platform API",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "description": "Shared operational contract for independently deployed Foundation and Cloud services."
   },
   "paths": {
@@ -2697,6 +2697,430 @@
           }
         }
       }
+    },
+    "/api/v1/account/models/manage": {
+      "get": {
+        "operationId": "modelRegistryManagement",
+        "description": "Foundation only. Strong Foundation model registry grants determine private access.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelRegistryState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/models/projects": {
+      "post": {
+        "operationId": "createModelProject",
+        "description": "Foundation only. Register an immature Foundation model project as an authorized author.",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelProjectInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/models/projects/{id}/versions": {
+      "post": {
+        "operationId": "createModelVersion",
+        "description": "Foundation only. Record an immutable candidate model card and artifact manifest.",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelVersionInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/models/versions/{id}/actions": {
+      "post": {
+        "operationId": "transitionModelRelease",
+        "description": "Foundation only. Authorize independent review, approval, publication or withdrawal.",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelReleaseAction"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/models/registry": {
+      "get": {
+        "operationId": "publicModelRegistry",
+        "description": "Foundation only. Published model metadata only; no weights or private evidence.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ModelPublicRelease"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3494,6 +3918,315 @@
             "type": "boolean"
           },
           "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ModelProjectInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "summary"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          }
+        }
+      },
+      "ModelProjectRecord": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "summary", "owner_id"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "owner_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ModelVersionInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "card",
+          "license",
+          "intended_use",
+          "limitations",
+          "evaluation",
+          "artifact_name",
+          "artifact_format",
+          "artifact_sha256",
+          "artifact_bytes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "string"
+          },
+          "card": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "intended_use": {
+            "type": "string"
+          },
+          "limitations": {
+            "type": "string"
+          },
+          "evaluation": {
+            "type": "string"
+          },
+          "artifact_name": {
+            "type": "string"
+          },
+          "artifact_format": {
+            "type": "string",
+            "enum": ["safetensors", "gguf", "manifest"]
+          },
+          "artifact_sha256": {
+            "type": "string"
+          },
+          "artifact_bytes": {
+            "type": "string"
+          }
+        }
+      },
+      "ModelVersionRecord": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "card",
+          "license",
+          "intended_use",
+          "limitations",
+          "evaluation",
+          "artifact_name",
+          "artifact_format",
+          "artifact_sha256",
+          "artifact_bytes",
+          "model_id",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "string"
+          },
+          "card": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "intended_use": {
+            "type": "string"
+          },
+          "limitations": {
+            "type": "string"
+          },
+          "evaluation": {
+            "type": "string"
+          },
+          "artifact_name": {
+            "type": "string"
+          },
+          "artifact_format": {
+            "type": "string",
+            "enum": ["safetensors", "gguf", "manifest"]
+          },
+          "artifact_sha256": {
+            "type": "string"
+          },
+          "artifact_bytes": {
+            "type": "string"
+          },
+          "model_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "submitted",
+              "recommended",
+              "approved",
+              "rejected",
+              "published",
+              "withdrawn"
+            ]
+          },
+          "reviewer_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "approver_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ModelReleaseEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["version_id", "action", "reason", "created_at"],
+        "properties": {
+          "version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          }
+        }
+      },
+      "ModelRegistryState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["roles", "projects", "versions", "events"],
+        "properties": {
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["model-author", "model-reviewer", "model-releaser"]
+            }
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelProjectRecord"
+            }
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelVersionRecord"
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelReleaseEvent"
+            }
+          }
+        }
+      },
+      "ModelReleaseAction": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action", "reason"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["submit", "recommend", "reject", "approve", "publish", "withdraw"]
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "ModelPublicRelease": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "card",
+          "license",
+          "intended_use",
+          "limitations",
+          "evaluation",
+          "artifact_name",
+          "artifact_format",
+          "artifact_sha256",
+          "artifact_bytes",
+          "model_id",
+          "name",
+          "summary",
+          "published_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "string"
+          },
+          "card": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "intended_use": {
+            "type": "string"
+          },
+          "limitations": {
+            "type": "string"
+          },
+          "evaluation": {
+            "type": "string"
+          },
+          "artifact_name": {
+            "type": "string"
+          },
+          "artifact_format": {
+            "type": "string",
+            "enum": ["safetensors", "gguf", "manifest"]
+          },
+          "artifact_sha256": {
+            "type": "string"
+          },
+          "artifact_bytes": {
+            "type": "string"
+          },
+          "model_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "published_at": {
             "type": "string"
           }
         }

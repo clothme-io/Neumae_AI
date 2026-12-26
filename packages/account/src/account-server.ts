@@ -25,6 +25,12 @@ const contributorRoutes: ReadonlyArray<[string, RegExp]> = [
   ['PATCH', /^contributors\/profile$/],
   ['PATCH', new RegExp('^contributors/members/' + uuid + '/designation$')],
 ];
+const modelRoutes: ReadonlyArray<[string, RegExp]> = [
+  ['GET', /^models\/(manage|registry)$/],
+  ['POST', /^models\/projects$/],
+  ['POST', new RegExp('^models/projects/' + uuid + '/versions$')],
+  ['POST', new RegExp('^models/versions/' + uuid + '/actions$')],
+];
 function error(status: number, message: string) {
   return Response.json({ message }, { status, headers: { 'cache-control': 'no-store' } });
 }
@@ -40,7 +46,7 @@ export async function proxyAccount(
     return error(503, 'Account services are disabled.');
   const path = parts.join('/');
   if (
-    ![...routes, ...(surface === 'foundation' ? contributorRoutes : [])].some(
+    ![...routes, ...(surface === 'foundation' ? [...contributorRoutes, ...modelRoutes] : [])].some(
       ([method, pattern]) => method === request.method && pattern.test(path),
     )
   )

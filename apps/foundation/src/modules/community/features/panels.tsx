@@ -18,6 +18,7 @@ import { Badge, Card } from '@neumae/ui';
 import { flagship, foundingDecisions, workstreams } from '../domain/project';
 import { ArrowLink, ProjectPanel, ProjectSymbol, SidePanel, workstreamIcons } from './shared';
 import { ContributionAction } from './actions';
+import { ConnectedPublicModels } from '@/modules/labs/client';
 
 export function ContributorsPanel() {
   return (
@@ -94,6 +95,14 @@ export function RecognitionPanel() {
   );
 }
 export function ModelPanel({ title = 'Models' }: { title?: string }) {
+  if (process.env.NEXT_PUBLIC_NEUMAE_ACCOUNT_MODE === 'connected')
+    return (
+      <ProjectPanel title={title} Icon={Brain}>
+        <div className="community-panel-body">
+          <ConnectedPublicModels />
+        </div>
+      </ProjectPanel>
+    );
   return (
     <ProjectPanel title={title} Icon={Brain}>
       <div className="community-panel-body">
@@ -192,6 +201,13 @@ export function GovernancePanel() {
   );
 }
 export function StatusPanel() {
+  if (process.env.NEXT_PUBLIC_NEUMAE_ACCOUNT_MODE === 'connected')
+    return (
+      <SidePanel title="Project status" Icon={Brain}>
+        <ConnectedPublicModels summary />
+        <p className="community-note">Weight storage and live inference are not connected.</p>
+      </SidePanel>
+    );
   return (
     <SidePanel title="Project status" Icon={Brain}>
       <div className="community-status-badge">
@@ -216,6 +232,13 @@ export function StatusPanel() {
   );
 }
 export function ReleasePanel() {
+  if (process.env.NEXT_PUBLIC_NEUMAE_ACCOUNT_MODE === 'connected')
+    return (
+      <SidePanel title="Latest release" Icon={Package}>
+        <ConnectedPublicModels summary />
+        <ArrowLink href="/project/releases">Release history</ArrowLink>
+      </SidePanel>
+    );
   return (
     <SidePanel title="Latest release" Icon={Package}>
       <h3>No release yet</h3>

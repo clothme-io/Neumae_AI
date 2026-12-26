@@ -23,7 +23,7 @@ import {
 } from '../domain/project';
 import { ProjectPanel, ArrowLink, workstreamIcons } from './shared';
 import { ContributionAction } from './actions';
-import { ActivityPanel, DecisionsPanel, OpportunitiesPanel } from './panels';
+import { ActivityPanel, DecisionsPanel, OpportunitiesPanel, ModelPanel } from './panels';
 
 function Overview() {
   return (
@@ -259,6 +259,8 @@ function RoadmapPanel() {
 
 export function PublicSectionContent({ section }: { section: PublicSection }) {
   if (section === 'overview') return <Overview />;
+  if (section === 'releases' && process.env.NEXT_PUBLIC_NEUMAE_ACCOUNT_MODE === 'connected')
+    return <ModelPanel title="Model releases" />;
   if (section === 'roadmap') return <RoadmapPanel />;
   if (section === 'working-groups') return <WorkingGroups />;
   if (section === 'standards') return <Standards />;
