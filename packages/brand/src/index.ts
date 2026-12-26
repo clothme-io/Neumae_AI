@@ -4,8 +4,8 @@ export const brand = {
   previewVersion: '0.12.1',
   community: {
     initiative: 'The Community Developed Intelligence Project',
-    headline:
-      'Free, open-source, open-development, open-weight frontier AI. Developed with contribution from all of us.',
+    headline: 'Free, open-source, open-development, open-weight frontier AI.',
+    heroSubtitle: 'Developed with contribution from all of us.',
     tagline: 'Intelligence built by the world, for the world.',
     flagshipName: 'Oba',
     flagshipPublicTitle: 'Our first frontier language model',
