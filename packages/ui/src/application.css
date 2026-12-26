@@ -216,12 +216,12 @@ h3 {
 .content {
   max-width: 1450px;
   margin: 0 auto;
-  padding: 38px 44px 64px;
+  padding: var(--layout-content-top) var(--space-11) var(--space-16);
 }
 .page-stack {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: var(--layout-section-gap);
 }
 .page-heading {
   display: flex;
@@ -331,7 +331,7 @@ h3 {
 .model-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: var(--layout-grid-gap);
 }
 .model-card {
   min-height: 247px;
@@ -519,7 +519,7 @@ h3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .content {
-    padding: 32px 28px 50px;
+    padding: var(--layout-content-top) var(--space-7) 50px;
   }
   .workspace {
     grid-template-columns: 216px minmax(0, 1fr);
@@ -562,10 +562,10 @@ h3 {
     gap: 6px;
   }
   .content {
-    padding: 26px 18px 40px;
+    padding: var(--layout-content-top) 18px var(--space-10);
   }
   .page-stack {
-    gap: 22px;
+    gap: var(--layout-section-gap);
   }
   h1 {
     font-size: 29px;
@@ -916,10 +916,10 @@ h3 {
   background: var(--surface);
 }
 .auth-form-panel {
-  padding: clamp(24px, 5vw, 36px);
+  padding: clamp(var(--space-6), 5vw, var(--space-10));
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--layout-column-gap);
   min-width: 0;
 }
 .auth-heading h1 {
@@ -935,7 +935,7 @@ h3 {
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--layout-form-gap);
   min-width: 0;
 }
 .auth-layout .auth-form .ui-button {
@@ -1242,17 +1242,18 @@ h3 {
 .directory-section {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: var(--layout-grid-gap);
 }
 .directory-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--layout-grid-gap);
 }
 .directory-card {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--space-5);
+  padding: var(--layout-panel-padding);
   min-width: 0;
 }
 .directory-card-top,
@@ -1557,12 +1558,12 @@ h3 {
 .release-panel-stack {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--layout-card-gap);
 }
 .release-overview-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 18px;
+  gap: var(--layout-column-gap);
 }
 .release-card {
   display: flex;
@@ -2006,7 +2007,7 @@ h3 {
 }
 .contributor-grid {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--layout-grid-gap);
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
 }
@@ -2432,7 +2433,7 @@ h3 {
 .research-overview {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: var(--space-4);
+  gap: var(--layout-column-gap);
   align-items: start;
 }
 .research-list {
@@ -2789,11 +2790,12 @@ h3 {
 .journey-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--layout-grid-gap);
 }
 .journey-card {
   display: grid;
-  gap: 14px;
+  gap: var(--space-4);
+  padding: var(--layout-panel-padding);
   align-content: start;
   justify-items: start;
 }
@@ -2805,7 +2807,7 @@ h3 {
   margin-bottom: 16px;
 }
 .journey-link-card {
-  padding: 22px;
+  padding: var(--layout-panel-padding);
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--surface);
@@ -2841,7 +2843,7 @@ h3 {
 }
 .chat-welcome {
   display: grid;
-  gap: 18px;
+  gap: var(--space-5);
   justify-items: center;
   text-align: center;
   padding: 26px 0;
@@ -2860,7 +2862,7 @@ h3 {
 }
 .chat-suggestions {
   display: flex;
-  gap: 10px;
+  gap: var(--space-3);
   justify-content: center;
   flex-wrap: wrap;
 }
@@ -3372,7 +3374,7 @@ h3 {
   width: min(100%, 1000px);
 }
 .entry-onboarding {
-  gap: 24px;
+  gap: var(--layout-column-gap);
 }
 .entry-onboarding .onboard-heading h1 {
   font-size: clamp(30px, 3.5vw, 42px);
@@ -3383,7 +3385,7 @@ h3 {
   font-size: 16px;
 }
 .entry-onboarding .onboard-steps {
-  margin: 0 0 6px;
+  margin: 0 0 var(--space-2);
   gap: 20px;
 }
 .entry-onboarding .onboard-steps li {
@@ -3393,7 +3395,7 @@ h3 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: 28px 24px;
+  gap: var(--layout-column-gap);
 }
 .path-group {
   display: grid;
@@ -3409,7 +3411,7 @@ h3 {
 .path-group-options {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-4);
 }
 .path-groups .path-card {
   min-height: 84px;
@@ -3417,7 +3419,8 @@ h3 {
   flex-direction: row;
   gap: 13px;
   align-items: center;
-  padding: 14px 46px 14px 14px;
+  padding: var(--layout-sidebar-padding) var(--space-12) var(--layout-sidebar-padding)
+    var(--layout-sidebar-padding);
   border-radius: 10px;
 }
 .path-groups .path-card input {
@@ -3445,13 +3448,13 @@ h3 {
 }
 .entry-onboarding .onboard-actions {
   border-top: 1px solid var(--line);
-  padding-top: 22px;
+  padding-top: var(--layout-sidebar-padding);
 }
 .entry-onboarding .onboard-actions .ui-button {
   min-height: 44px;
 }
 .entry-onboarding .onboard-form {
-  padding: clamp(20px, 3.2vw, 30px);
+  padding: var(--layout-panel-padding);
 }
 @media (max-width: 1050px) {
   .entry-product-grid {
@@ -3653,12 +3656,12 @@ h3 {
   line-height: 1.6;
 }
 .labs-registry-refined .registry-section {
-  gap: 18px;
+  gap: var(--layout-grid-gap);
 }
 .labs-registry-refined .model-card {
   min-height: 270px;
-  padding: 23px;
-  gap: 14px;
+  padding: var(--layout-panel-padding);
+  gap: var(--space-4);
   box-shadow: none;
 }
 .labs-registry-refined .model-card h3 {
@@ -3683,7 +3686,7 @@ h3 {
   margin-top: 4px;
 }
 .labs-contribution-banner {
-  padding: 26px;
+  padding: var(--layout-panel-padding);
   background: var(--surface-muted);
 }
 .labs-contribution-banner h2 {
@@ -3740,7 +3743,7 @@ h3 {
   font-size: 14px;
 }
 .labs-programme-refined {
-  gap: 36px;
+  gap: var(--layout-section-gap);
 }
 .labs-programme-refined .contributor-hero {
   max-width: none;
@@ -3872,7 +3875,7 @@ h3 {
 
 /* UI-11 — contributor overview. The existing Labs shell and theme tokens are shared. */
 .labs-dashboard {
-  gap: 24px;
+  gap: var(--layout-section-gap);
   min-width: 0;
 }
 .labs-dashboard-header {
@@ -3957,12 +3960,12 @@ h3 {
 .labs-work-metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--layout-grid-gap);
 }
 .labs-dashboard-metric {
   display: grid;
-  gap: 18px;
-  padding: 18px;
+  gap: var(--space-5);
+  padding: var(--layout-sidebar-padding);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
@@ -3999,7 +4002,7 @@ h3 {
 .labs-dashboard-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.62fr) minmax(270px, 1fr);
-  gap: 22px;
+  gap: var(--layout-column-gap);
   align-items: start;
 }
 .labs-dashboard-main,
@@ -4011,7 +4014,7 @@ h3 {
 }
 .labs-dashboard-main,
 .labs-dashboard-side {
-  gap: 26px;
+  gap: clamp(var(--layout-card-gap), 3vw, var(--space-9));
 }
 .labs-section-heading {
   display: flex;
@@ -4442,12 +4445,12 @@ h3 {
 .proposal-metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-3);
+  gap: var(--layout-grid-gap);
 }
 .proposal-metric {
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-4);
+  padding: var(--layout-sidebar-padding);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
@@ -4953,4 +4956,37 @@ a.proposal-metric:hover,
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+/* UI-19: retain a compact rhythm inside the interactive tools. */
+.page-stack.playground-page,
+.page-stack.research-experiment-page {
+  gap: var(--space-7);
+}
+.content:has(> .personal-chat) {
+  padding-block: 38px 64px;
+}
+.research-page:not(.research-experiment-page) .research-project-card {
+  padding: var(--layout-panel-padding);
+  gap: var(--space-4);
+}
+@media (max-width: 1050px) {
+  .content:has(> .personal-chat) {
+    padding-block: 32px 50px;
+  }
+}
+@media (max-width: 760px) {
+  .content:has(> .personal-chat) {
+    padding-block: 26px 40px;
+  }
+  .page-stack.playground-page,
+  .page-stack.research-experiment-page {
+    gap: var(--space-5);
+  }
+  .path-group-options {
+    gap: var(--space-3);
+  }
+  .path-groups .path-card {
+    padding: var(--space-4) var(--space-11) var(--space-4) var(--space-4);
+  }
 }
