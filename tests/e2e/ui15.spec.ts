@@ -34,7 +34,15 @@ for (const theme of ['Light', 'Dark']) {
           element.previousElementSibling!.getBoundingClientRect().bottom
         );
       }),
-    ).toBeCloseTo(20, 1);
+    ).toBeCloseTo(0, 1);
+    expect(
+      await page.locator('.community-intro + .community-tabs').evaluate((element) => {
+        return (
+          element.nextElementSibling!.getBoundingClientRect().top -
+          element.getBoundingClientRect().bottom
+        );
+      }),
+    ).toBeCloseTo(44, 1);
     await expect(
       page.locator('.community-intro').getByRole('heading', {
         name: 'Developed with contribution from all of us.',
