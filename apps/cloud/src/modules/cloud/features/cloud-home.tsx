@@ -1,64 +1,143 @@
 'use client';
+import { useState } from 'react';
 import Link from 'next/link';
-import { Cloud, FolderKanban, Settings, Users, Server } from 'lucide-react';
-import { Alert, Card, EmptyState, buttonClass } from '@neumae/ui';
-import { productName } from '@neumae/brand';
+import {
+  Activity,
+  ArrowUpRight,
+  BrainCircuit,
+  Database,
+  FolderKanban,
+  FolderOpen,
+  Radio,
+  Rocket,
+  Server,
+  Settings,
+  Users,
+  Zap,
+} from 'lucide-react';
+import { Alert, Button, EmptyState, buttonClass } from '@neumae/ui';
 import {
   activeExperience,
   resolveScope,
   usePreview,
   WorkspaceDirectory,
 } from '@neumae/account/tenancy';
-export function CloudHome() {
+import { goals, type GoalId } from '../domain/goals';
+
+const goalIcons = {
+  train: BrainCircuit,
+  serve: Radio,
+  app: Rocket,
+  database: Database,
+  storage: FolderOpen,
+  cache: Zap,
+  monitor: Activity,
+  server: Server,
+} satisfies Record<GoalId, typeof Server>;
+
+function ProjectEmpty({ team }: { team: boolean }) {
+  return (
+    <section className="cloud-projects-panel" aria-labelledby="cloud-projects-heading">
+      <h2 id="cloud-projects-heading">{team ? 'Team projects' : 'Your projects'}</h2>
+      <EmptyState
+        icon={<FolderKanban size={28} />}
+        title="No projects yet"
+        description="Project creation will be available when the Cloud projects service is connected."
+      />
+    </section>
+  );
+}
+
+export function CloudHome({ projectsOnly = false }: { projectsOnly?: boolean }) {
   const { state } = usePreview();
   const selected = resolveScope(state, state.active);
-  if (!selected || selected.workspace.product !== 'cloud')
+  if (!state.identityId || !selected || selected.workspace.product !== 'cloud')
     return <WorkspaceDirectory product="cloud" />;
-  const team = activeExperience(state) === 'team';
-  const base = '/workspaces/' + selected.workspace.id;
   return (
-    <div className="page-stack">
-      <div className="page-heading">
+    <CloudWorkspaceHome
+      key={state.identityId + ':' + selected.workspace.id}
+      workspaceName={selected.workspace.name}
+      workspaceId={selected.workspace.id}
+      team={activeExperience(state) === 'team'}
+      projectsOnly={projectsOnly}
+    />
+  );
+}
+
+function CloudWorkspaceHome({
+  workspaceName,
+  workspaceId,
+  team,
+  projectsOnly,
+}: {
+  workspaceName: string;
+  workspaceId: string;
+  team: boolean;
+  projectsOnly: boolean;
+}) {
+  const [advanced, setAdvanced] = useState(false);
+  const base = '/workspaces/' + workspaceId;
+  return (
+    <div className="page-stack cloud-workspace-home">
+      <div className="page-heading cloud-workspace-heading">
         <div>
-          <p className="eyebrow">{productName('cloud')}</p>
-          <h1>{team ? 'Team projects' : 'Your projects'}</h1>
-          <p className="lead">{selected.workspace.name}</p>
+          <p className="muted-copy">{workspaceName}</p>
+          <h1>{projectsOnly ? 'Projects' : 'What would you like to do?'}</h1>
+          <p className="lead">
+            {projectsOnly
+              ? 'Keep your applications and services together.'
+              : 'Build, train and deploy without the complexity.'}
+          </p>
         </div>
         <Link className={buttonClass('secondary')} href={base + '/settings'}>
-          <Settings size={16} /> Workspace settings
+          <Settings size={16} aria-hidden="true" /> Workspace settings
         </Link>
       </div>
       <Alert title="Development preview">
-        Project and infrastructure deployment services are not connected. No resources are
-        provisioned or billed.
+        Explore configuration plans. No infrastructure is provisioned, no prices are quoted and no
+        charges are incurred.
       </Alert>
-      <div className="journey-grid">
-        <Card className="journey-card">
-          <FolderKanban size={23} />
-          <h3>Projects</h3>
-          <strong className="journey-value">0</strong>
-        </Card>
-        <Card className="journey-card">
-          <Server size={23} />
-          <h3>Active services</h3>
-          <strong className="journey-value">0</strong>
-        </Card>
-        <Card className="journey-card">
-          <Cloud size={23} />
-          <h3>Compute usage</h3>
-          <strong className="journey-value">Not connected</strong>
-        </Card>
-      </div>
-      <Card>
-        <EmptyState
-          icon={<FolderKanban size={28} />}
-          title="Your cloud projects will appear here"
-          description="Project creation, environments, templates and service deployment are planned for this workspace. They are not available yet."
-        />
-      </Card>
+      {!projectsOnly && (
+        <section aria-label="Create a service" className="cloud-create-section">
+          <div className="cloud-create-toolbar">
+            <Button
+              variant="ghost"
+              aria-pressed={advanced}
+              onClick={() => setAdvanced((value) => !value)}
+            >
+              {advanced ? 'Simple mode' : 'Advanced mode'}
+            </Button>
+          </div>
+          <div className="cloud-goal-grid">
+            {goals.map((goal) => {
+              const Icon = goalIcons[goal.id];
+              return (
+                <Link
+                  key={goal.id}
+                  className="cloud-goal-card"
+                  href={'/cloud/create/' + goal.id + (advanced ? '?mode=advanced' : '')}
+                >
+                  <div className="cloud-goal-icon">
+                    <Icon size={25} strokeWidth={1.6} aria-hidden="true" />
+                    <ArrowUpRight aria-hidden="true" size={16} />
+                  </div>
+                  <h2>{advanced ? goal.advanced : goal.title}</h2>
+                  <p>{advanced ? goal.title : goal.description}</p>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+      <ProjectEmpty team={team} />
+      {projectsOnly && (
+        <Link className={buttonClass('secondary')} href="/cloud">
+          Explore service plans
+        </Link>
+      )}
       {team && (
         <Link className="journey-link-card" href={base + '/members'}>
-          <Users size={24} />
+          <Users size={24} aria-hidden="true" />
           <h3>Manage team</h3>
           <p>Review members and workspace roles.</p>
         </Link>

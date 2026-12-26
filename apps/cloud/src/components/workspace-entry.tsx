@@ -10,7 +10,11 @@ export function WorkspaceEntry({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
   const { state } = usePreview();
-  const destination = state.identityId ? undefined : guestWorkspaceDestination(path);
+  const destination = state.identityId
+    ? undefined
+    : path.startsWith('/cloud/')
+      ? '/cloud'
+      : guestWorkspaceDestination(path);
   const login = destination ? signInHref(destination) : undefined;
 
   useEffect(() => {
