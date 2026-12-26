@@ -1,0 +1,12 @@
+# Backend engineering rules (BE-01 onward)
+
+Respect the root engineering standard and approved Foundation/Cloud boundary. The backend is now an approved implementation phase; frontend preview data is still not live.
+
+- Shared domain and application code must not depend on Axum, SQLx, RabbitMQ or Dragonfly. Adapter dependencies point inward; binaries compose the service.
+- Foundation and Cloud have independent persistent storage, migration histories, credentials and runtime identity. No cross-surface direct database access in application code.
+- Keep PostgreSQL authoritative. RabbitMQ is event transport and Dragonfly is ephemeral cache, not identity, entitlement or financial truth.
+- Never trust client tenant identifiers, frontend roles, or unverified identity claims. BE-01 does not implement auth or tenancy.
+- OpenAPI is the versioned boundary; regenerate cross-language contracts and test failures as well as successful responses.
+- No automatic migration at API start. Separate migration credentials and execution. Never log connection URLs, credentials, raw private payloads or internal errors.
+- Use clear domain language and explicit ownership. Avoid new services, queues, generic abstractions or dependencies without a real use case.
+- Run locked Rust checks and integration tests before merge; preserve the existing frontend gates.

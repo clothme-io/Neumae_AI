@@ -28,3 +28,13 @@ export * from './dataset-preview';
 export * from './proposal-preview';
 
 export * from './release-candidate-preview';
+
+// Actual BE-01 operational contract; separate from all preview DTOs.
+export type {
+  Service as PlatformService,
+  Mode as PlatformMode,
+  CheckStatus as PlatformCheckStatus,
+  Liveness as PlatformLiveness,
+  Readiness as PlatformReadiness,
+  ApiError as PlatformApiError,
+} from './platform-v1';

@@ -6,3 +6,6 @@ playwright-report/
 test-results/
 Neumae-Frontend-Engineering-Standard.md
 apps/*/next-env.d.ts
+
+backend/target/
+backend/Cargo.lock

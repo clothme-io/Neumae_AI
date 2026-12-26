@@ -1,0 +1,179 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Neumae Platform API",
+    "version": "1.0.0",
+    "description": "Shared operational contract for independently deployed Foundation and Cloud services."
+  },
+  "paths": {
+    "/health/live": {
+      "get": {
+        "operationId": "liveness",
+        "responses": {
+          "200": {
+            "description": "Process alive",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Liveness"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "readiness",
+        "responses": {
+          "200": {
+            "description": "All dependencies ready",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Readiness"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not ready",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Readiness"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/openapi.json": {
+      "get": {
+        "operationId": "openapi",
+        "responses": {
+          "200": {
+            "description": "This OpenAPI contract",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Service": {
+        "type": "string",
+        "enum": ["foundation", "cloud"]
+      },
+      "Mode": {
+        "type": "string",
+        "enum": ["standalone", "connected"]
+      },
+      "CheckStatus": {
+        "type": "string",
+        "enum": ["ready", "unavailable", "not_configured"]
+      },
+      "Liveness": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["service", "status"],
+        "properties": {
+          "service": {
+            "$ref": "#/components/schemas/Service"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["alive"]
+          }
+        }
+      },
+      "ReadinessChecks": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["database", "broker", "cache"],
+        "properties": {
+          "database": {
+            "$ref": "#/components/schemas/CheckStatus"
+          },
+          "broker": {
+            "$ref": "#/components/schemas/CheckStatus"
+          },
+          "cache": {
+            "$ref": "#/components/schemas/CheckStatus"
+          }
+        }
+      },
+      "Readiness": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["service", "mode", "status", "checks"],
+        "properties": {
+          "service": {
+            "$ref": "#/components/schemas/Service"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/Mode"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["ready", "not_ready"]
+          },
+          "checks": {
+            "$ref": "#/components/schemas/ReadinessChecks"
+          }
+        }
+      },
+      "ApiError": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "message", "request_id"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": ["NOT_FOUND", "METHOD_NOT_ALLOWED"]
+          },
+          "message": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    }
+  }
+}
