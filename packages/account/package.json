@@ -1,0 +1,28 @@
+{
+  "name": "@neumae/account",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/surface.ts",
+    "./identity": "./src/modules/identity/index.ts",
+    "./tenancy": "./src/modules/tenancy/index.ts",
+    "./onboarding": "./src/modules/onboarding/index.ts",
+    "./chrome": "./src/chrome/index.ts"
+  },
+  "dependencies": {
+    "@neumae/brand": "workspace:*",
+    "@neumae/contracts": "workspace:*",
+    "@neumae/ui": "workspace:*",
+    "lucide-react": "^0.577.0"
+  },
+  "peerDependencies": {
+    "next": "^16.5.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0"
+  }
+}

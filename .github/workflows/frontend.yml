@@ -3,6 +3,9 @@ on: [push, pull_request]
 jobs:
   frontend:
     runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_FOUNDATION_URL: http://127.0.0.1:3000
+      NEXT_PUBLIC_CLOUD_URL: http://127.0.0.1:3001
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

@@ -2,8 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 
-const root = path.resolve('apps/web/src');
-const modules = path.join(root, 'modules');
+const appRoots = ['foundation', 'cloud'].map((app) => path.resolve('apps', app, 'src'));
+const accountModules = path.resolve('packages/account/src/modules');
+const moduleRoots = [...appRoots.map((root) => path.join(root, 'modules')), accountModules];
+const moduleRoot = (file) => moduleRoots.find((root) => file.startsWith(root + path.sep));
 const errors = [];
 const sources = [];
 function walk(directory) {
@@ -13,7 +15,7 @@ function walk(directory) {
     else if (/\.[cm]?tsx?$/.test(entry.name) && !entry.name.endsWith('.d.ts')) sources.push(full);
   }
 }
-walk(root);
+for (const root of appRoots) walk(root);
 const packagesRoot = path.resolve('packages');
 for (const entry of fs.readdirSync(packagesRoot, { withFileTypes: true })) {
   const sharedSource = path.join(packagesRoot, entry.name, 'src');
@@ -21,16 +23,23 @@ for (const entry of fs.readdirSync(packagesRoot, { withFileTypes: true })) {
 }
 const graph = new Map();
 function inspectImport(from, specifier) {
-  const relative = path.relative(modules, from).split(path.sep);
-  const isModule = !relative[0].startsWith('..') && relative.length >= 2;
+  const modules = moduleRoot(from);
+  const relative = modules ? path.relative(modules, from).split(path.sep) : [];
+  const isModule = relative.length >= 2;
   const [domain, layer] = relative;
   const sourceLayer = isModule ? layer : null;
   const isShared = from.startsWith(packagesRoot + path.sep);
   if (isShared && specifier.startsWith('@/'))
     errors.push(`${from}: shared packages must not import app aliases`);
   let resolved = null;
-  if (specifier.startsWith('@/')) resolved = path.join(root, specifier.slice(2));
-  else if (specifier.startsWith('.')) resolved = path.resolve(path.dirname(from), specifier);
+  const root = appRoots.find((root) => from.startsWith(root + path.sep));
+  if (specifier.startsWith('@/') && root) resolved = path.join(root, specifier.slice(2));
+  else if (specifier.startsWith('@neumae/account/')) {
+    const sub = specifier.slice('@neumae/account/'.length);
+    if (!['identity', 'tenancy', 'onboarding', 'chrome'].includes(sub))
+      errors.push(`${from}: import shared account public entry point`);
+    resolved = path.resolve('packages/account/src', sub === 'chrome' ? 'chrome' : 'modules/' + sub);
+  } else if (specifier.startsWith('.')) resolved = path.resolve(path.dirname(from), specifier);
   const target =
     resolved &&
     [
@@ -42,7 +51,10 @@ function inspectImport(from, specifier) {
     ].find((candidate) => sources.includes(candidate));
   if (target) {
     graph.get(from).push(target);
-    if (isShared && target.startsWith(root + path.sep))
+    const targetRoot = appRoots.find((root) => target.startsWith(root + path.sep));
+    if (root && targetRoot && root !== targetRoot)
+      errors.push(`${from}: cannot import another app`);
+    if (isShared && targetRoot)
       errors.push(`${from}: shared packages cannot import application code`);
   }
   const forbiddenFramework =
@@ -52,15 +64,16 @@ function inspectImport(from, specifier) {
   if (['domain', 'application'].includes(sourceLayer) && forbiddenFramework)
     errors.push(`${from}: ${sourceLayer} cannot import ${specifier}`);
   if (!target) return;
-  const targetRelative = path.relative(modules, target).split(path.sep);
-  const targetIsModule = !targetRelative[0].startsWith('..');
+  const targetModules = moduleRoot(target);
+  const targetRelative = targetModules ? path.relative(targetModules, target).split(path.sep) : [];
+  const targetIsModule = targetRelative.length >= 2;
   if (targetIsModule) {
     if (
-      (!isModule || domain !== targetRelative[0]) &&
+      (!isModule || modules !== targetModules || domain !== targetRelative[0]) &&
       !['index.ts', 'client.ts'].includes(targetRelative.slice(1).join('/'))
     )
       errors.push(`${from}: import public module entry point instead of ${specifier}`);
-    if (isModule && domain === targetRelative[0]) {
+    if (isModule && modules === targetModules && domain === targetRelative[0]) {
       const targetLayer = targetRelative[1];
       const rules = {
         domain: ['domain'],

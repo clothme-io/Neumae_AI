@@ -1,10 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { cloudPage } from './support/surfaces';
 import { enterPreviewCredentials } from './support/account';
 
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Main navigation' });
-async function logIn(page: Page, identity = 'alex') {
-  await page.goto('/sign-in');
+async function logIn(page: Page, identity = 'alex', cloud = false) {
+  if (cloud) await cloudPage(page, '/sign-in');
+  else await page.goto('/sign-in');
   await enterPreviewCredentials(page, identity);
   await expect(page.getByRole('button', { name: /^Switch workspace/ })).toBeVisible();
 }
@@ -60,7 +62,7 @@ test('registry and release actions respect contributor admission status', async 
 test('signed-in landing footer returns to the account without offering a new login', async ({
   page,
 }) => {
-  await logIn(page);
+  await logIn(page, 'alex', true);
   await page.getByRole('link', { name: 'Neumae home' }).click();
   const footer = page.getByRole('contentinfo');
   await expect(footer.getByRole('link', { name: 'Continue to account' })).toBeVisible();
@@ -73,7 +75,7 @@ test('signed-in landing footer returns to the account without offering a new log
 test('workspace directory and details have a clear path to the correct product', async ({
   page,
 }) => {
-  await logIn(page);
+  await logIn(page, 'alex', true);
   await nav(page).getByRole('link', { name: 'All workspaces' }).click();
   await page.getByRole('button', { name: 'Open Northstar Studio' }).click();
   await expect(page.getByRole('heading', { name: 'Team projects' })).toBeVisible();
@@ -102,7 +104,7 @@ for (const theme of ['Light', 'Dark'] as const) {
   test(`account, Cloud and Enterprise settings are usable in ${theme.toLowerCase()} at phone width`, async ({
     page,
   }) => {
-    await logIn(page, 'casey');
+    await logIn(page, 'casey', true);
     await page.getByRole('button', { name: theme + ' theme' }).click();
     await switchTo(page, 'Northstar Studio');
     await expect(page.getByRole('heading', { name: 'Team projects' })).toBeVisible();
@@ -130,7 +132,7 @@ for (const theme of ['Light', 'Dark'] as const) {
 
 test('signed-out product routes do not expose workspace records', async ({ page }) => {
   for (const path of ['/cloud', '/enterprise', '/personal', '/workspaces', '/account/profile']) {
-    await page.goto(path);
+    await cloudPage(page, path);
     await expect(
       page.getByRole('main').getByRole('button', { name: 'Log in', exact: true }),
     ).toBeVisible();

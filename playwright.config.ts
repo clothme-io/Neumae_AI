@@ -10,10 +10,20 @@ export default defineConfig({
     },
     trace: 'retain-on-failure',
   },
-  webServer: {
-    command: 'pnpm --filter @neumae/web start --hostname 127.0.0.1',
-    url: 'http://127.0.0.1:3000',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120000,
-  },
+  webServer: [
+    {
+      cwd: './apps/foundation',
+      command: 'node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000',
+      url: 'http://127.0.0.1:3000',
+      reuseExistingServer: !process.env.CI,
+      timeout: 120000,
+    },
+    {
+      cwd: './apps/cloud',
+      command: 'node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3001',
+      url: 'http://127.0.0.1:3001',
+      reuseExistingServer: !process.env.CI,
+      timeout: 120000,
+    },
+  ],
 });

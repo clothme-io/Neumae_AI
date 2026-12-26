@@ -1,8 +1,10 @@
+import { cloudPage, cloudUrl } from './support/surfaces';
 import { enterPreviewCredentials } from './support/account';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-async function signIn(page: Page, identity = 'alex') {
-  await page.goto('/sign-in');
+async function signIn(page: Page, identity = 'alex', cloud = false) {
+  if (cloud) await cloudPage(page, '/sign-in');
+  else await page.goto('/sign-in');
   await enterPreviewCredentials(page, identity);
   await page.waitForURL(/\/(personal|labs)$/);
   const mobileMenu = page.getByRole('button', { name: 'Open menu' });
@@ -39,7 +41,7 @@ test('sign-up verification and sidebar-free data contributor onboarding', async 
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('heading', { name: 'How will you use Neumae?' })).toBeVisible();
   await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
-  await expect(page.getByRole('radio')).toHaveCount(9);
+  await expect(page.getByRole('radio')).toHaveCount(6);
   await page.getByRole('radio', { name: /Data contributor/ }).check();
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByLabel('Contribution area')).toBeVisible();
@@ -63,7 +65,7 @@ test('sign-up verification and sidebar-free data contributor onboarding', async 
 test('organization creation, membership roles, invitations and tenant switching', async ({
   page,
 }) => {
-  await signIn(page);
+  await signIn(page, 'alex', true);
   await switchWorkspace(page, 'Northstar Studio');
   await page.getByRole('link', { name: 'Members', exact: true }).click();
   await expect(page.getByText('Casey Chen')).toBeVisible();
@@ -85,12 +87,13 @@ test('organization creation, membership roles, invitations and tenant switching'
   await expect(
     page.getByRole('row').filter({ hasText: 'new@example.test' }).getByText('Revoked'),
   ).toBeVisible();
-  await switchWorkspace(page, 'Research Collective');
-  await page.getByRole('link', { name: 'Invitations', exact: true }).click();
+  await page.getByRole('button', { name: /^Switch workspace/ }).click();
+  await expect(
+    page.getByRole('dialog').getByRole('button', { name: /Research Collective/ }),
+  ).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await switchWorkspace(page, 'Personal workspace');
   await expect(page.getByText('new@example.test')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Invite member' })).toBeDisabled();
-  await page.getByRole('link', { name: 'Settings', exact: true }).click();
-  await expect(page.getByLabel('Workspace name')).toBeDisabled();
   await page.getByRole('link', { name: 'All workspaces' }).click();
   await page.getByRole('button', { name: 'New organization' }).click();
   await page.getByLabel('Organization name').fill('New demo company');
@@ -98,23 +101,23 @@ test('organization creation, membership roles, invitations and tenant switching'
   await expect(page.getByRole('heading', { name: 'New demo company' })).toBeVisible();
 });
 test('identity switch and sign-out clear former workspace data', async ({ page }) => {
-  await signIn(page);
+  await signIn(page, 'alex', true);
   await expect(page.getByRole('heading', { name: 'Northstar Studio' })).toBeVisible();
-  await signIn(page, 'jordan');
+  await signIn(page, 'jordan', true);
   await expect(page.getByRole('heading', { name: 'Northstar Studio' })).toHaveCount(0);
   await switchWorkspace(page, 'Atlas Institute');
   await page.getByRole('link', { name: 'Settings', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Save changes' })).toBeDisabled();
-  await page.goto('/workspaces/studio-cloud');
-  await expect(page).toHaveURL('/sign-in?next=%2Fworkspaces');
+  await cloudPage(page, '/workspaces/studio-cloud');
+  await expect(page).toHaveURL(cloudUrl + '/sign-in?next=%2Fworkspaces');
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
   await enterPreviewCredentials(page, 'jordan');
-  await expect(page).toHaveURL('/workspaces');
+  await expect(page).toHaveURL(cloudUrl + '/workspaces');
   await expect(page.getByText('Northstar Studio')).toHaveCount(0);
   await page.getByRole('link', { name: 'Account settings' }).click();
   await page.getByRole('button', { name: 'Log out' }).click();
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
-  await page.goto('/workspaces');
+  await cloudPage(page, '/workspaces');
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
   await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
 });
@@ -141,7 +144,7 @@ test('join workspace and account settings without unfinished auth controls', asy
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
 });
 test('login is focused, starts empty and rejects incorrect credentials', async ({ page }) => {
-  await page.goto('/sign-in');
+  await cloudPage(page, '/sign-in');
   await expect(page.getByLabel('Email address')).toHaveValue('');
   await expect(page.getByLabel('Password')).toHaveValue('');
   await expect(page.getByRole('combobox')).toHaveCount(0);
@@ -165,7 +168,7 @@ for (const theme of ['light', 'dark'] as const) {
   test(`${theme} onboarding, sign-in and tenant directory accessibility smoke`, async ({
     page,
   }) => {
-    await page.goto('/sign-in');
+    await cloudPage(page, '/sign-in');
     await page
       .getByRole('button', { name: theme === 'light' ? 'Light theme' : 'Dark theme' })
       .click();
@@ -187,7 +190,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.getByRole('heading', { name: 'Workspaces', exact: true })).toBeVisible();
     await audit('directory');
     await page.getByRole('main').getByRole('link', { name: 'Add experience' }).click();
-    await expect(page.getByRole('radio')).toHaveCount(9);
+    await expect(page.getByRole('radio')).toHaveCount(5);
     await audit('onboarding chooser');
     await page.getByRole('radio', { name: /Enterprise/ }).check();
     await page.getByRole('button', { name: 'Continue' }).click();
@@ -196,7 +199,7 @@ for (const theme of ['light', 'dark'] as const) {
 }
 test('mobile onboarding and workspace drawer operate without page overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await signIn(page);
+  await signIn(page, 'alex', true);
   await page.getByRole('main').getByRole('link', { name: 'Add experience' }).click();
   await page.getByRole('radio', { name: /Personal/ }).check();
   await page.getByRole('button', { name: 'Continue' }).click();

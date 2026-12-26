@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { onboardingPaths } from '../../packages/contracts/src/workspace-preview';
+import { surfacePaths } from '../../packages/account/src/surface';
+const onboardingPaths = surfacePaths.foundation;
 
 async function verifyAccessible(page: Page) {
   const result = await new AxeBuilder({ page })
@@ -47,12 +48,7 @@ for (const theme of ['Light', 'Dark']) {
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'How will you use Neumae?' })).toBeVisible();
     await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
-    for (const group of [
-      'Individuals and families',
-      'Research and contributions',
-      'Developers and teams',
-      'Institutions',
-    ]) {
+    for (const group of ['Research and contributions', 'Institutions']) {
       await expect(page.getByRole('heading', { name: group, exact: true })).toBeVisible();
     }
     await expect(page.getByRole('radio')).toHaveCount(onboardingPaths.length);

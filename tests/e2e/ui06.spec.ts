@@ -5,7 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 async function signIn(page: Page, identity: string) {
   await page.goto('/sign-in');
   await enterPreviewCredentials(page, identity);
-  await page.waitForURL(identity === 'alex' ? '**/personal' : '**/labs');
+  await page.waitForURL('**/labs');
   if (identity === 'alex') {
     await page.getByRole('button', { name: /^Switch workspace/ }).click();
     await page.getByRole('dialog').getByRole('link', { name: 'Explore Labs' }).click();

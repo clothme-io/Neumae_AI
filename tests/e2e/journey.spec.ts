@@ -1,12 +1,11 @@
 import { enterPreviewCredentials } from './support/account';
 import { test, expect, type Page } from '@playwright/test';
+import { cloudPage } from './support/surfaces';
 import AxeBuilder from '@axe-core/playwright';
 
-async function signUp(page: Page) {
-  await page.goto('/');
-  await page
-    .getByRole('heading', { name: 'Intelligence built by the world, for the world.' })
-    .waitFor();
+async function signUp(page: Page, cloud: boolean) {
+  if (cloud) await cloudPage(page);
+  else await page.goto('/');
   await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
   await page.getByRole('link', { name: 'Create account', exact: true }).first().click();
   await page.getByLabel('Full name').fill('Jamie Example');
@@ -80,7 +79,7 @@ const journeys = [
 ] as const;
 for (const journey of journeys) {
   test(`landing -> new account -> ${journey.path} experience`, async ({ page }) => {
-    await signUp(page);
+    await signUp(page, journey.route !== 'labs');
     await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
     await page.getByRole('radio', { name: journey.radio }).check();
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
@@ -120,7 +119,7 @@ for (const journey of journeys) {
 }
 
 test('returning accounts bypass onboarding and can switch product context', async ({ page }) => {
-  await page.goto('/');
+  await cloudPage(page);
   await page.getByRole('link', { name: 'Log in', exact: true }).first().click();
   await enterPreviewCredentials(page);
   await expect(page.getByRole('heading', { name: 'How can I help you, Alex?' })).toBeVisible();
@@ -131,11 +130,14 @@ test('returning accounts bypass onboarding and can switch product context', asyn
     .click();
   await expect(page.getByRole('heading', { name: 'Team projects' })).toBeVisible();
   await page.getByRole('button', { name: /Switch workspace/ }).click();
+  await expect(
+    page.getByRole('dialog').getByRole('button', { name: /Research Collective/ }),
+  ).toHaveCount(0);
   await page
     .getByRole('dialog')
-    .getByRole('button', { name: /Research Collective/ })
+    .getByRole('button', { name: /Personal workspace/ })
     .click();
-  await expect(page.getByRole('heading', { name: 'Research', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'How can I help you, Alex?' })).toBeVisible();
   await page.getByRole('link', { name: 'Account settings' }).click();
   await page.getByRole('button', { name: 'Log out' }).click();
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
@@ -144,7 +146,7 @@ test('returning accounts bypass onboarding and can switch product context', asyn
 test('landing and personal account remain accessible in light, dark and mobile', async ({
   page,
 }) => {
-  await page.goto('/');
+  await cloudPage(page);
   for (const theme of ['Light', 'Dark']) {
     await page.getByRole('button', { name: theme + ' theme' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme.toLowerCase());
