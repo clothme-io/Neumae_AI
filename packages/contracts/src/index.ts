@@ -59,3 +59,17 @@ export type {
   AccountRename,
   AccountInvitationSummary,
 } from './platform-v1';
+
+export type {
+  ProgrammeApplicationInput,
+  ProgrammeApplication,
+  ProgrammeEvent,
+  ProgrammeApplicantView,
+  ProgrammeReviewView,
+  ProgrammePublicProfile,
+  ProgrammeProfile,
+  ProgrammeState,
+  ProgrammeAction,
+  ProgrammeProfileInput,
+  ProgrammeDesignation,
+} from './platform-v1';

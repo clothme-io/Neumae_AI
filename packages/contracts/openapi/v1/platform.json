@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Neumae Platform API",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "Shared operational contract for independently deployed Foundation and Cloud services."
   },
   "paths": {
@@ -1931,6 +1931,772 @@
           }
         }
       }
+    },
+    "/api/v1/account/contributors/me": {
+      "get": {
+        "operationId": "contributorProgrammeState",
+        "description": "Foundation only. Read own application and membership.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgrammeState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/contributors/applications": {
+      "post": {
+        "operationId": "submitContributorApplication",
+        "description": "Foundation only. Submit one founding application; UUID enables retries.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgrammeApplicantView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgrammeApplicationInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/contributors/application/{id}/actions": {
+      "post": {
+        "operationId": "contributorApplicantAction",
+        "description": "Foundation only. Respond, withdraw or submit one appeal.",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgrammeAction"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/contributors/review": {
+      "get": {
+        "operationId": "contributorReviewQueue",
+        "description": "Foundation only. Strong Foundation reviewer or decider grant required.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProgrammeReviewView"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/contributors/review/{id}/actions": {
+      "post": {
+        "operationId": "contributorReviewAction",
+        "description": "Foundation only. Independent reviewer and deciding authority; conflicts excluded.",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgrammeAction"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/contributors/profile": {
+      "patch": {
+        "operationId": "updateContributorProfile",
+        "description": "Foundation only. Edit admitted profile, group interests and directory consent.",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgrammeProfileInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/contributors/directory": {
+      "get": {
+        "operationId": "contributorDirectory",
+        "description": "Foundation only. Public opt-in profiles only.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProgrammePublicProfile"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/contributors/members": {
+      "get": {
+        "operationId": "contributorMembers",
+        "description": "Foundation only. Strong Foundation programme administrator grant required.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProgrammeProfile"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/contributors/members/{id}/designation": {
+      "patch": {
+        "operationId": "contributorDesignation",
+        "description": "Foundation only. Audited separate membership level, maintainer and research authorization.",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgrammeDesignation"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2325,6 +3091,409 @@
             "type": "string"
           },
           "expires_at": {
+            "type": "string"
+          }
+        }
+      },
+      "ProgrammeApplicationInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "disciplines",
+          "primary",
+          "expertise",
+          "background",
+          "evidence",
+          "interests",
+          "availability",
+          "collaboration",
+          "acknowledged",
+          "public_profile"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "disciplines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["researcher", "engineer", "data-contributor"]
+            }
+          },
+          "primary": {
+            "type": "string",
+            "enum": ["researcher", "engineer", "data-contributor"]
+          },
+          "expertise": {
+            "type": "string"
+          },
+          "background": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "interests": {
+            "type": "string"
+          },
+          "availability": {
+            "type": "string"
+          },
+          "collaboration": {
+            "type": "string"
+          },
+          "acknowledged": {
+            "type": "boolean"
+          },
+          "public_profile": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ProgrammeApplication": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "display_name",
+          "disciplines",
+          "primary_discipline",
+          "expertise",
+          "background",
+          "evidence",
+          "interests",
+          "availability",
+          "collaboration",
+          "status",
+          "appeal_used",
+          "submitted_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "disciplines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["researcher", "engineer", "data-contributor"]
+            }
+          },
+          "primary_discipline": {
+            "type": "string",
+            "enum": ["researcher", "engineer", "data-contributor"]
+          },
+          "expertise": {
+            "type": "string"
+          },
+          "background": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "interests": {
+            "type": "string"
+          },
+          "availability": {
+            "type": "string"
+          },
+          "collaboration": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "submitted",
+              "under-review",
+              "information-requested",
+              "recommended",
+              "accepted",
+              "rejected",
+              "withdrawn",
+              "appeal-requested"
+            ]
+          },
+          "appeal_used": {
+            "type": "boolean"
+          },
+          "submitted_at": {
+            "type": "string"
+          }
+        }
+      },
+      "ProgrammeEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action", "message", "created_at"],
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          }
+        }
+      },
+      "ProgrammeApplicantView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["application", "events"],
+        "properties": {
+          "application": {
+            "$ref": "#/components/schemas/ProgrammeApplication"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgrammeEvent"
+            }
+          }
+        }
+      },
+      "ProgrammeReviewView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["application", "events"],
+        "properties": {
+          "application": {
+            "$ref": "#/components/schemas/ProgrammeApplication"
+          },
+          "reviewer_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recommendation": {
+            "type": "string",
+            "enum": ["accepted", "rejected"]
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgrammeEvent"
+            }
+          }
+        }
+      },
+      "ProgrammePublicProfile": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "display_name",
+          "disciplines",
+          "primary_discipline",
+          "biography",
+          "expertise",
+          "level",
+          "founding",
+          "maintainer"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "disciplines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["researcher", "engineer", "data-contributor"]
+            }
+          },
+          "primary_discipline": {
+            "type": "string",
+            "enum": ["researcher", "engineer", "data-contributor"]
+          },
+          "biography": {
+            "type": "string"
+          },
+          "expertise": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": ["1", "2", "3", "4", "5"]
+          },
+          "founding": {
+            "type": "boolean"
+          },
+          "maintainer": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ProgrammeProfile": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "display_name",
+          "disciplines",
+          "primary_discipline",
+          "biography",
+          "expertise",
+          "level",
+          "founding",
+          "maintainer",
+          "public_profile",
+          "research_authorized",
+          "working_groups"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "disciplines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["researcher", "engineer", "data-contributor"]
+            }
+          },
+          "primary_discipline": {
+            "type": "string",
+            "enum": ["researcher", "engineer", "data-contributor"]
+          },
+          "biography": {
+            "type": "string"
+          },
+          "expertise": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": ["1", "2", "3", "4", "5"]
+          },
+          "founding": {
+            "type": "boolean"
+          },
+          "maintainer": {
+            "type": "boolean"
+          },
+          "public_profile": {
+            "type": "boolean"
+          },
+          "research_authorized": {
+            "type": "boolean"
+          },
+          "working_groups": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["research", "engineering", "data-knowledge", "evaluation-safety"]
+            }
+          }
+        }
+      },
+      "ProgrammeState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["applications", "profiles", "review_roles"],
+        "properties": {
+          "applications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgrammeApplicantView"
+            }
+          },
+          "profiles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgrammeProfile"
+            }
+          },
+          "review_roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["reviewer", "decider", "programme-admin"]
+            }
+          }
+        }
+      },
+      "ProgrammeAction": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "respond",
+              "withdraw",
+              "appeal",
+              "claim",
+              "recuse",
+              "request-information",
+              "note",
+              "recommend-accept",
+              "recommend-reject",
+              "accept",
+              "reject"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ProgrammeProfileInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["biography", "expertise", "public_profile", "working_groups"],
+        "properties": {
+          "biography": {
+            "type": "string"
+          },
+          "expertise": {
+            "type": "string"
+          },
+          "public_profile": {
+            "type": "boolean"
+          },
+          "working_groups": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["research", "engineering", "data-knowledge", "evaluation-safety"]
+            }
+          }
+        }
+      },
+      "ProgrammeDesignation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["level", "maintainer", "research_authorized", "message"],
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": ["1", "2", "3", "4", "5"]
+          },
+          "maintainer": {
+            "type": "boolean"
+          },
+          "research_authorized": {
+            "type": "boolean"
+          },
+          "message": {
             "type": "string"
           }
         }

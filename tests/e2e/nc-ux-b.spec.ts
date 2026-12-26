@@ -75,6 +75,37 @@ test('direct project routes do not expose another workspace or persisted preview
   await openProjects(page);
   await page.getByRole('button', { name: 'Open example project' }).click();
   await expect(page.getByRole('heading', { name: 'Customer Assistant' })).toBeVisible();
+  // The preview session itself is memory-only. Switching scope clears drafts, and
+  // reloading a private route must return to sign-in rather than restore a project.
+  await page.getByRole('button', { name: /Switch workspace/ }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /Personal workspace/ })
+    .click();
+  await page.getByRole('button', { name: /Switch workspace/ }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /Northstar Studio/ })
+    .click();
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'Projects', exact: true })
+    .click();
+  await expect(page.getByRole('heading', { name: 'No projects yet' })).toBeVisible();
+  await page.getByRole('button', { name: 'Open example project' }).click();
+  await expect(page.getByRole('heading', { name: 'Customer Assistant' })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Project unavailable' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Customer Assistant' })).toHaveCount(0);
+  await enterPreviewCredentials(page);
+  await page.getByRole('button', { name: /Switch workspace/ }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /Northstar Studio/ })
+    .click();
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'Projects', exact: true })
+    .click();
+  await expect(page.getByRole('heading', { name: 'No projects yet' })).toBeVisible();
 });
