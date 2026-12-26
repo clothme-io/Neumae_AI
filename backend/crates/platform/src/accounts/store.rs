@@ -1,0 +1,747 @@
+use super::domain::*;
+use crate::Service;
+use sha2::{Digest, Sha256};
+use sqlx::{PgPool, Postgres, Row, Transaction, postgres::PgRow};
+use uuid::Uuid;
+type Tx<'a> = Transaction<'a, Postgres>;
+
+macro_rules! row {
+    ($type:ty, $($field:ident),+) => {
+        impl<'r> sqlx::FromRow<'r, PgRow> for $type {
+            fn from_row(row: &'r PgRow) -> Result<Self, sqlx::Error> {
+                Ok(Self { $($field: row.try_get(stringify!($field))?),+ })
+            }
+        }
+    }
+}
+row!(Identity, id, display_name, email);
+row!(Tenant, id, name, kind, role);
+row!(Workspace, id, tenant_id, name, product);
+row!(Membership, id, identity_id, role);
+row!(Session, id, created_at, expires_at, current);
+
+impl From<sqlx::Error> for Fault {
+    fn from(error: sqlx::Error) -> Self {
+        match error {
+            sqlx::Error::RowNotFound => Self::NotFound,
+            sqlx::Error::Database(ref e) if e.is_unique_violation() => Self::Conflict,
+            _ => Self::Unavailable,
+        }
+    }
+}
+pub fn token() -> String {
+    format!("{}{}", Uuid::new_v4().simple(), Uuid::new_v4().simple())
+}
+pub fn digest(value: &str) -> String {
+    format!("{:x}", Sha256::digest(value.as_bytes()))
+}
+pub fn valid_token(value: &str) -> bool {
+    value.len() == 64 && value.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+#[derive(Clone)]
+pub struct Store {
+    pool: PgPool,
+    service: Service,
+}
+pub struct Actor {
+    pub identity: Identity,
+    pub session_id: Uuid,
+    pub strong: bool,
+}
+async fn setting(tx: &mut Tx<'_>, key: &str, value: &str) -> Result<(), Fault> {
+    sqlx::query("SELECT set_config($1,$2,true)")
+        .bind(key)
+        .bind(value)
+        .execute(&mut **tx)
+        .await?;
+    Ok(())
+}
+async fn actor_setting(tx: &mut Tx<'_>, id: Uuid) -> Result<(), Fault> {
+    setting(tx, "neumae.actor", &id.to_string()).await
+}
+async fn tenant_setting(tx: &mut Tx<'_>, id: Uuid) -> Result<(), Fault> {
+    setting(tx, "neumae.tenant", &id.to_string()).await
+}
+async fn audit(
+    tx: &mut Tx<'_>,
+    actor: Uuid,
+    tenant: Option<Uuid>,
+    action: &str,
+    target: Option<Uuid>,
+) -> Result<(), Fault> {
+    sqlx::query(
+        "INSERT INTO account_audit(id,actor_id,tenant_id,action,target_id) VALUES($1,$2,$3,$4,$5)",
+    )
+    .bind(Uuid::new_v4())
+    .bind(actor)
+    .bind(tenant)
+    .bind(action)
+    .bind(target)
+    .execute(&mut **tx)
+    .await?;
+    Ok(())
+}
+impl Store {
+    pub fn new(pool: PgPool, service: Service) -> Self {
+        Self { pool, service }
+    }
+    async fn begin(&self) -> Result<Tx<'_>, Fault> {
+        let mut tx = self.pool.begin().await?;
+        // A wrong-service database must never serve account data, even if readiness is ignored.
+        let actual: String =
+            sqlx::query_scalar("SELECT service FROM neumae_platform_meta WHERE singleton")
+                .fetch_one(&mut *tx)
+                .await?;
+        if actual != self.service.name() {
+            return Err(Fault::Unavailable);
+        }
+        Ok(tx)
+    }
+    pub async fn store_flow(&self, state: &str, nonce: &str, verifier: &str) -> Result<(), Fault> {
+        let mut tx = self.begin().await?;
+        let hash = digest(state);
+        setting(&mut tx, "neumae.flow", &hash).await?;
+        sqlx::query("INSERT INTO account_login_flows(digest,nonce,verifier) VALUES($1,$2,$3)")
+            .bind(hash)
+            .bind(nonce)
+            .bind(verifier)
+            .execute(&mut *tx)
+            .await?;
+        tx.commit().await?;
+        Ok(())
+    }
+    pub async fn consume_flow(&self, state: &str) -> Result<(String, String), Fault> {
+        let mut tx = self.begin().await?;
+        let hash = digest(state);
+        setting(&mut tx, "neumae.flow", &hash).await?;
+        let flow=sqlx::query_as::<_,(String,String)>("DELETE FROM account_login_flows WHERE digest=$1 AND expires_at>now() RETURNING nonce,verifier").bind(hash).fetch_optional(&mut *tx).await?.ok_or(Fault::Unauthenticated)?;
+        tx.commit().await?;
+        Ok(flow)
+    }
+    pub async fn login(
+        &self,
+        issuer: &str,
+        subject: &str,
+        email: &str,
+        display: &str,
+        strong: bool,
+    ) -> Result<String, Fault> {
+        let mut tx = self.begin().await?;
+        setting(&mut tx, "neumae.issuer", issuer).await?;
+        setting(&mut tx, "neumae.subject", subject).await?;
+        let id:Uuid=sqlx::query_scalar("INSERT INTO account_identities(id,issuer,subject,email,display_name) VALUES($1,$2,$3,$4,$5) ON CONFLICT(issuer,subject) DO UPDATE SET email=excluded.email,display_name=excluded.display_name RETURNING id")
+          .bind(Uuid::new_v4()).bind(issuer).bind(subject).bind(email).bind(display).fetch_one(&mut *tx).await?;
+        actor_setting(&mut tx, id).await?;
+        let raw = token();
+        let session = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO account_sessions(id,identity_id,digest,strong_auth) VALUES($1,$2,$3,$4)",
+        )
+        .bind(session)
+        .bind(id)
+        .bind(digest(&raw))
+        .bind(strong)
+        .execute(&mut *tx)
+        .await?;
+        audit(&mut tx, id, None, "session.created", Some(session)).await?;
+        tx.commit().await?;
+        Ok(raw)
+    }
+    async fn authenticated(&self, raw: &str) -> Result<(Tx<'_>, Actor), Fault> {
+        if !valid_token(raw) {
+            return Err(Fault::Unauthenticated);
+        }
+        let mut tx = self.begin().await?;
+        let hash = digest(raw);
+        setting(&mut tx, "neumae.session", &hash).await?;
+        let (session_id,id,strong): (Uuid,Uuid,bool)=sqlx::query_as("SELECT id,identity_id,strong_auth FROM account_sessions WHERE digest=$1 AND revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '30 minutes'")
+         .bind(hash).fetch_optional(&mut *tx).await?.ok_or(Fault::Unauthenticated)?;
+        actor_setting(&mut tx, id).await?;
+        let identity =
+            sqlx::query_as("SELECT id,display_name,email FROM account_identities WHERE id=$1")
+                .bind(id)
+                .fetch_one(&mut *tx)
+                .await?;
+        let updated=sqlx::query("UPDATE account_sessions SET last_seen=now() WHERE id=$1 AND revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '30 minutes'").bind(session_id).execute(&mut *tx).await?.rows_affected();
+        if updated == 0 {
+            return Err(Fault::Unauthenticated);
+        }
+        Ok((
+            tx,
+            Actor {
+                identity,
+                session_id,
+                strong,
+            },
+        ))
+    }
+    pub async fn account(&self, raw: &str) -> Result<Account, Fault> {
+        let (mut tx, actor) = self.authenticated(raw).await?;
+        let id = actor.identity.id;
+        let tenants=sqlx::query_as("SELECT t.id,t.name,t.kind,m.role FROM account_tenants t JOIN account_memberships m ON m.tenant_id=t.id WHERE m.identity_id=$1 ORDER BY t.name,t.id").bind(id).fetch_all(&mut *tx).await?;
+        let workspaces=sqlx::query_as("SELECT w.id,w.tenant_id,w.name,w.product FROM account_workspaces w JOIN account_workspace_memberships m ON m.workspace_id=w.id WHERE m.identity_id=$1 ORDER BY w.name,w.id").bind(id).fetch_all(&mut *tx).await?;
+        let completed_paths = sqlx::query_scalar(
+            "SELECT path FROM account_onboarding WHERE identity_id=$1 ORDER BY path",
+        )
+        .bind(id)
+        .fetch_all(&mut *tx)
+        .await?;
+        tx.commit().await?;
+        Ok(Account {
+            identity: actor.identity,
+            tenants,
+            workspaces,
+            completed_paths,
+        })
+    }
+    pub async fn sessions(&self, raw: &str) -> Result<Vec<Session>, Fault> {
+        let (mut tx, actor) = self.authenticated(raw).await?;
+        let sessions=sqlx::query_as("SELECT id,created_at::text,expires_at::text,id=$2 AS current FROM account_sessions WHERE identity_id=$1 AND revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '30 minutes' ORDER BY created_at DESC")
+          .bind(actor.identity.id).bind(actor.session_id).fetch_all(&mut *tx).await?;
+        tx.commit().await?;
+        Ok(sessions)
+    }
+    pub async fn revoke_session(&self, raw: &str, id: Option<Uuid>) -> Result<(), Fault> {
+        let (mut tx, actor) = self.authenticated(raw).await?;
+        let target = id.unwrap_or(actor.session_id);
+        let changed=sqlx::query("UPDATE account_sessions SET revoked_at=now() WHERE id=$1 AND identity_id=$2 AND revoked_at IS NULL").bind(target).bind(actor.identity.id).execute(&mut *tx).await?.rows_affected();
+        if changed == 0 {
+            return Err(Fault::NotFound);
+        }
+        audit(
+            &mut tx,
+            actor.identity.id,
+            None,
+            "session.revoked",
+            Some(target),
+        )
+        .await?;
+        tx.commit().await?;
+        Ok(())
+    }
+    async fn scope(tx: &mut Tx<'_>, actor: &Actor, tenant: Uuid) -> Result<String, Fault> {
+        let _: String = sqlx::query_scalar(
+            "SELECT role FROM account_memberships WHERE tenant_id=$1 AND identity_id=$2",
+        )
+        .bind(tenant)
+        .bind(actor.identity.id)
+        .fetch_optional(&mut **tx)
+        .await?
+        .ok_or(Fault::NotFound)?;
+        tenant_setting(tx, tenant).await?;
+        let role: String = sqlx::query_scalar(
+            "SELECT role FROM account_memberships WHERE tenant_id=$1 AND identity_id=$2 FOR SHARE",
+        )
+        .bind(tenant)
+        .bind(actor.identity.id)
+        .fetch_optional(&mut **tx)
+        .await?
+        .ok_or(Fault::NotFound)?;
+        Ok(role)
+    }
+    async fn require_manager(tx: &mut Tx<'_>, actor: &Actor, tenant: Uuid) -> Result<(), Fault> {
+        let role = Self::scope(tx, actor, tenant).await?;
+        if !manageable(&role) || !actor.strong {
+            return Err(Fault::Forbidden);
+        }
+        Ok(())
+    }
+    pub async fn complete(&self, raw: &str, request: Onboarding) -> Result<Context, Fault> {
+        let destination = target(self.service, &request.path)?;
+        let name = name(&request.workspace_name)?;
+        if [&request.focus, &request.preference]
+            .iter()
+            .any(|value| value.chars().count() > 128 || value.chars().any(char::is_control))
+        {
+            return Err(Fault::Invalid);
+        }
+        let (mut tx, actor) = self.authenticated(raw).await?;
+        let id = actor.identity.id;
+        // Serialize onboarding across sessions for the same identity. Identity row ownership
+        // and membership are checked by the database context before this advisory lock.
+        sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))")
+            .bind(id.to_string())
+            .execute(&mut *tx)
+            .await?;
+        if let Some((tenant_id,workspace_id,product))=sqlx::query_as::<_,(Uuid,Uuid,String)>("SELECT o.tenant_id,o.workspace_id,w.product FROM account_onboarding o JOIN account_workspaces w ON w.id=o.workspace_id WHERE o.identity_id=$1 AND o.path=$2").bind(id).bind(&request.path).fetch_optional(&mut *tx).await? {
+            tx.commit().await?; return Ok(Context{tenant_id,workspace_id,product});
+        }
+        let existing = if matches!(destination.kind, "personal" | "community") {
+            sqlx::query_scalar::<_, Uuid>(
+                "SELECT id FROM account_tenants WHERE created_by=$1 AND kind=$2",
+            )
+            .bind(id)
+            .bind(destination.kind)
+            .fetch_optional(&mut *tx)
+            .await?
+        } else {
+            None
+        };
+        let tenant_id = if let Some(tenant) = existing {
+            Self::scope(&mut tx, &actor, tenant).await?;
+            tenant
+        } else {
+            let new = Uuid::new_v4();
+            sqlx::query("INSERT INTO account_tenants(id,name,kind,created_by) VALUES($1,$2,$3,$4)")
+                .bind(new)
+                .bind(name)
+                .bind(destination.kind)
+                .bind(id)
+                .execute(&mut *tx)
+                .await?;
+            tenant_setting(&mut tx, new).await?;
+            sqlx::query("INSERT INTO account_memberships(id,tenant_id,identity_id,role) VALUES($1,$2,$3,'owner')").bind(Uuid::new_v4()).bind(new).bind(id).execute(&mut *tx).await?;
+            audit(&mut tx, id, Some(new), "tenant.created", Some(new)).await?;
+            new
+        };
+        let existing_workspace=sqlx::query_scalar::<_,Uuid>("SELECT id FROM account_workspaces WHERE tenant_id=$1 AND product=$2 ORDER BY id LIMIT 1").bind(tenant_id).bind(destination.product).fetch_optional(&mut *tx).await?;
+        let workspace_id = if let Some(w) = existing_workspace {
+            w
+        } else {
+            let new = Uuid::new_v4();
+            sqlx::query(
+                "INSERT INTO account_workspaces(id,tenant_id,name,product) VALUES($1,$2,$3,$4)",
+            )
+            .bind(new)
+            .bind(tenant_id)
+            .bind(name)
+            .bind(destination.product)
+            .execute(&mut *tx)
+            .await?;
+            sqlx::query("INSERT INTO account_workspace_memberships(tenant_id,workspace_id,identity_id) VALUES($1,$2,$3)").bind(tenant_id).bind(new).bind(id).execute(&mut *tx).await?;
+            audit(&mut tx, id, Some(tenant_id), "workspace.created", Some(new)).await?;
+            new
+        };
+        sqlx::query("INSERT INTO account_onboarding(identity_id,path,tenant_id,workspace_id,focus,preference) VALUES($1,$2,$3,$4,$5,$6)").bind(id).bind(&request.path).bind(tenant_id).bind(workspace_id).bind(&request.focus).bind(&request.preference).execute(&mut *tx).await?;
+        audit(
+            &mut tx,
+            id,
+            Some(tenant_id),
+            "onboarding.completed",
+            Some(workspace_id),
+        )
+        .await?;
+        tx.commit().await?;
+        Ok(Context {
+            tenant_id,
+            workspace_id,
+            product: destination.product.into(),
+        })
+    }
+    pub async fn members(&self, raw: &str, tenant: Uuid) -> Result<Vec<Membership>, Fault> {
+        let (mut tx, actor) = self.authenticated(raw).await?;
+        Self::require_manager(&mut tx, &actor, tenant).await?;
+        let rows = sqlx::query_as(
+            "SELECT id,identity_id,role FROM account_memberships WHERE tenant_id=$1 ORDER BY id",
+        )
+        .bind(tenant)
+        .fetch_all(&mut *tx)
+        .await?;
+        tx.commit().await?;
+        Ok(rows)
+    }
+    pub async fn invite(
+        &self,
+        raw: &str,
+        tenant: Uuid,
+        request: Invite,
+    ) -> Result<Invitation, Fault> {
+        if !valid_email(&request.email) || !assignable(&request.role) {
+            return Err(Fault::Invalid);
+        }
+        let (mut tx, actor) = self.authenticated(raw).await?;
+        Self::require_manager(&mut tx, &actor, tenant).await?;
+        let kind: String = sqlx::query_scalar("SELECT kind FROM account_tenants WHERE id=$1")
+            .bind(tenant)
+            .fetch_one(&mut *tx)
+            .await?;
+        // Personal/individual research scopes are never shared by invitation.
+        if !matches!(kind.as_str(), "organization" | "institution") {
+            return Err(Fault::Forbidden);
+        }
+        let code = token();
+        let id = Uuid::new_v4();
+        sqlx::query("INSERT INTO account_invitations(id,tenant_id,email,digest,role,created_by) VALUES($1,$2,$3,$4,$5,$6)")
+         .bind(id).bind(tenant).bind(request.email.to_lowercase()).bind(digest(&code)).bind(request.role).bind(actor.identity.id).execute(&mut *tx).await?;
+        audit(
+            &mut tx,
+            actor.identity.id,
+            Some(tenant),
+            "invitation.created",
+            Some(id),
+        )
+        .await?;
+        tx.commit().await?;
+        Ok(Invitation { id, code })
+    }
+    pub async fn accept(&self, raw: &str, code: &str) -> Result<Uuid, Fault> {
+        if !valid_token(code) {
+            return Err(Fault::Invalid);
+        }
+        let (mut tx, actor) = self.authenticated(raw).await?;
+        setting(&mut tx, "neumae.invitation", &digest(code)).await?;
+        setting(
+            &mut tx,
+            "neumae.email",
+            &actor.identity.email.to_lowercase(),
+        )
+        .await?;
+        let invited:Option<(Uuid,Uuid,String)>=sqlx::query_as("SELECT id,tenant_id,role FROM account_invitations WHERE digest=$1 AND email=$2 AND consumed_at IS NULL AND revoked_at IS NULL AND expires_at>now() FOR UPDATE").bind(digest(code)).bind(actor.identity.email.to_lowercase()).fetch_optional(&mut *tx).await?;
+        let (invite, tenant, role) = invited.ok_or(Fault::NotFound)?;
+        tenant_setting(&mut tx, tenant).await?;
+        sqlx::query("INSERT INTO account_memberships(id,tenant_id,identity_id,role) VALUES($1,$2,$3,$4) ON CONFLICT(tenant_id,identity_id) DO NOTHING").bind(Uuid::new_v4()).bind(tenant).bind(actor.identity.id).bind(role).execute(&mut *tx).await?;
+        sqlx::query("UPDATE account_invitations SET consumed_at=now() WHERE id=$1")
+            .bind(invite)
+            .execute(&mut *tx)
+            .await?;
+        audit(
+            &mut tx,
+            actor.identity.id,
+            Some(tenant),
+            "invitation.accepted",
+            Some(invite),
+        )
+        .await?;
+        tx.commit().await?;
+        Ok(tenant)
+    }
+    pub async fn revoke_invitation(&self, raw: &str, tenant: Uuid, id: Uuid) -> Result<(), Fault> {
+        let (mut tx, actor) = self.authenticated(raw).await?;
+        Self::require_manager(&mut tx, &actor, tenant).await?;
+        let n=sqlx::query("UPDATE account_invitations SET revoked_at=now() WHERE id=$1 AND tenant_id=$2 AND consumed_at IS NULL AND revoked_at IS NULL").bind(id).bind(tenant).execute(&mut *tx).await?.rows_affected();
+        if n == 0 {
+            return Err(Fault::NotFound);
+        }
+        audit(
+            &mut tx,
+            actor.identity.id,
+            Some(tenant),
+            "invitation.revoked",
+            Some(id),
+        )
+        .await?;
+        tx.commit().await?;
+        Ok(())
+    }
+    pub async fn change_role(
+        &self,
+        raw: &str,
+        tenant: Uuid,
+        membership: Uuid,
+        role: &str,
+    ) -> Result<(), Fault> {
+        if !assignable(role) {
+            return Err(Fault::Invalid);
+        }
+        let (mut tx, actor) = self.authenticated(raw).await?;
+        Self::require_manager(&mut tx, &actor, tenant).await?;
+        let n=sqlx::query("UPDATE account_memberships SET role=$1 WHERE id=$2 AND tenant_id=$3 AND role NOT IN ('owner','administrator') AND identity_id<>$4")
+          .bind(role).bind(membership).bind(tenant).bind(actor.identity.id).execute(&mut *tx).await?.rows_affected();
+        if n == 0 {
+            return Err(Fault::NotFound);
+        }
+        audit(
+            &mut tx,
+            actor.identity.id,
+            Some(tenant),
+            "membership.role_changed",
+            Some(membership),
+        )
+        .await?;
+        tx.commit().await?;
+        Ok(())
+    }
+    pub async fn grant_workspace(
+        &self,
+        raw: &str,
+        tenant: Uuid,
+        workspace: Uuid,
+        identity: Uuid,
+    ) -> Result<(), Fault> {
+        let (mut tx, actor) = self.authenticated(raw).await?;
+        Self::require_manager(&mut tx, &actor, tenant).await?;
+        // Explicit workspace grant only; no content access via membership alone.
+        let accessible: bool = sqlx::query_scalar(
+            "SELECT EXISTS(SELECT 1 FROM account_workspaces WHERE id=$1 AND tenant_id=$2)",
+        )
+        .bind(workspace)
+        .bind(tenant)
+        .fetch_one(&mut *tx)
+        .await?;
+        let member:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM account_memberships WHERE tenant_id=$1 AND identity_id=$2)").bind(tenant).bind(identity).fetch_one(&mut *tx).await?;
+        if !accessible || !member {
+            return Err(Fault::NotFound);
+        }
+        sqlx::query("INSERT INTO account_workspace_memberships(tenant_id,workspace_id,identity_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING").bind(tenant).bind(workspace).bind(identity).execute(&mut *tx).await?;
+        audit(
+            &mut tx,
+            actor.identity.id,
+            Some(tenant),
+            "workspace.membership_granted",
+            Some(workspace),
+        )
+        .await?;
+        tx.commit().await?;
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod integration_tests {
+    use super::*;
+    fn input(path: &str) -> Onboarding {
+        Onboarding {
+            path: path.into(),
+            workspace_name: "Integration workspace".into(),
+            focus: "Test scope".into(),
+            preference: "Test preference".into(),
+        }
+    }
+    #[tokio::test]
+    #[ignore = "requires disposable migrated PostgreSQL databases with the runtime role"]
+    async fn real_database_account_and_isolation() {
+        let foundation = PgPool::connect(
+            &std::env::var("NEUMAE_BE02_TEST_FOUNDATION_URL").expect("disposable Foundation DB"),
+        )
+        .await
+        .unwrap();
+        let cloud = PgPool::connect(
+            &std::env::var("NEUMAE_BE02_TEST_CLOUD_URL").expect("disposable Cloud DB"),
+        )
+        .await
+        .unwrap();
+        let store = Store::new(cloud.clone(), Service::Cloud);
+        let other = Store::new(foundation.clone(), Service::Foundation);
+        let subject_a = Uuid::new_v4().to_string();
+        let subject_b = Uuid::new_v4().to_string();
+        let email_b = format!("{subject_b}@example.test");
+        let first = store
+            .login(
+                "https://identity.example.test",
+                &subject_a,
+                "owner@example.test",
+                "Owner",
+                true,
+            )
+            .await
+            .unwrap();
+        let second = store
+            .login(
+                "https://identity.example.test",
+                &subject_b,
+                &email_b,
+                "Member",
+                false,
+            )
+            .await
+            .unwrap();
+        assert!(matches!(
+            other.account(&first).await,
+            Err(Fault::Unauthenticated)
+        ));
+        assert!(matches!(
+            Store::new(cloud.clone(), Service::Foundation)
+                .account(&first)
+                .await,
+            Err(Fault::Unavailable)
+        ));
+        let a = store.complete(&first, input("team")).await.unwrap();
+        let a2 = store.complete(&first, input("team")).await.unwrap();
+        assert_eq!(a.workspace_id, a2.workspace_id);
+        let personal = store.complete(&first, input("personal")).await.unwrap();
+        let dev = store.complete(&first, input("developer")).await.unwrap();
+        assert_eq!(personal.tenant_id, dev.tenant_id);
+        assert_ne!(personal.workspace_id, dev.workspace_id);
+        let b = store.complete(&second, input("team")).await.unwrap();
+        assert_ne!(a.tenant_id, b.tenant_id);
+        assert!(matches!(
+            store.complete(&first, input("researcher")).await,
+            Err(Fault::Invalid)
+        ));
+        assert!(matches!(
+            store.members(&second, a.tenant_id).await,
+            Err(Fault::NotFound)
+        ));
+        assert!(matches!(
+            store.members(&second, b.tenant_id).await,
+            Err(Fault::Forbidden)
+        ));
+        let first_account = store.account(&first).await.unwrap();
+        assert_eq!(first_account.workspaces.len(), 3);
+        assert!(
+            first_account
+                .workspaces
+                .iter()
+                .all(|w| w.tenant_id != b.tenant_id)
+        );
+        let second_account = store.account(&second).await.unwrap();
+        let second_identity = second_account.identity.id;
+
+        // Real runtime role has no authority without a scope, and a wrong tenant
+        // setting cannot expose membership or workspace data for this actor.
+        let count: i64 = sqlx::query_scalar("SELECT count(*) FROM account_workspaces")
+            .fetch_one(&cloud)
+            .await
+            .unwrap();
+        assert_eq!(count, 0);
+        let mut tx = cloud.begin().await.unwrap();
+        actor_setting(&mut tx, second_identity).await.unwrap();
+        tenant_setting(&mut tx, a.tenant_id).await.unwrap();
+        let count: i64 =
+            sqlx::query_scalar("SELECT count(*) FROM account_memberships WHERE tenant_id=$1")
+                .bind(a.tenant_id)
+                .fetch_one(&mut *tx)
+                .await
+                .unwrap();
+        assert_eq!(count, 0);
+        let count: i64 =
+            sqlx::query_scalar("SELECT count(*) FROM account_workspaces WHERE tenant_id=$1")
+                .bind(a.tenant_id)
+                .fetch_one(&mut *tx)
+                .await
+                .unwrap();
+        assert_eq!(count, 0);
+        tx.rollback().await.unwrap();
+        assert!(matches!(
+            store
+                .invite(
+                    &first,
+                    personal.tenant_id,
+                    Invite {
+                        email: email_b.clone(),
+                        role: "member".into()
+                    }
+                )
+                .await,
+            Err(Fault::Forbidden)
+        ));
+        assert!(matches!(
+            store
+                .invite(
+                    &first,
+                    a.tenant_id,
+                    Invite {
+                        email: email_b.clone(),
+                        role: "owner".into()
+                    }
+                )
+                .await,
+            Err(Fault::Invalid)
+        ));
+        let invitation = store
+            .invite(
+                &first,
+                a.tenant_id,
+                Invite {
+                    email: email_b.clone(),
+                    role: "member".into(),
+                },
+            )
+            .await
+            .unwrap();
+        assert!(matches!(
+            store.accept(&first, &invitation.code).await,
+            Err(Fault::NotFound)
+        ));
+        assert_eq!(
+            store.accept(&second, &invitation.code).await.unwrap(),
+            a.tenant_id
+        );
+        assert!(matches!(
+            store.accept(&second, &invitation.code).await,
+            Err(Fault::NotFound)
+        ));
+        assert!(
+            !store
+                .account(&second)
+                .await
+                .unwrap()
+                .workspaces
+                .iter()
+                .any(|w| w.id == a.workspace_id)
+        );
+        store
+            .grant_workspace(&first, a.tenant_id, a.workspace_id, second_identity)
+            .await
+            .unwrap();
+        assert!(
+            store
+                .account(&second)
+                .await
+                .unwrap()
+                .workspaces
+                .iter()
+                .any(|w| w.id == a.workspace_id)
+        );
+        let member = store
+            .members(&first, a.tenant_id)
+            .await
+            .unwrap()
+            .into_iter()
+            .find(|m| m.identity_id == second_identity)
+            .unwrap();
+        store
+            .change_role(&first, a.tenant_id, member.id, "viewer")
+            .await
+            .unwrap();
+        assert!(matches!(
+            store
+                .change_role(&first, a.tenant_id, member.id, "owner")
+                .await,
+            Err(Fault::Invalid)
+        ));
+        let invitation = store
+            .invite(
+                &first,
+                a.tenant_id,
+                Invite {
+                    email: email_b,
+                    role: "viewer".into(),
+                },
+            )
+            .await
+            .unwrap();
+        store
+            .revoke_invitation(&first, a.tenant_id, invitation.id)
+            .await
+            .unwrap();
+        assert!(matches!(
+            store.accept(&second, &invitation.code).await,
+            Err(Fault::NotFound)
+        ));
+        let self_session = store
+            .sessions(&second)
+            .await
+            .unwrap()
+            .into_iter()
+            .find(|s| s.current)
+            .unwrap();
+        assert!(matches!(
+            store.revoke_session(&first, Some(self_session.id)).await,
+            Err(Fault::NotFound)
+        ));
+        store.revoke_session(&second, None).await.unwrap();
+        assert!(matches!(
+            store.account(&second).await,
+            Err(Fault::Unauthenticated)
+        ));
+        let session = other
+            .login(
+                "https://identity.example.test",
+                &subject_a,
+                "owner@example.test",
+                "Owner",
+                false,
+            )
+            .await
+            .unwrap();
+        let research = other.complete(&session, input("researcher")).await.unwrap();
+        assert_eq!(research.product, "labs");
+        assert_eq!(other.account(&session).await.unwrap().workspaces.len(), 1);
+        assert!(matches!(
+            store.account(&session).await,
+            Err(Fault::Unauthenticated)
+        ));
+    }
+}

@@ -1,7 +1,13 @@
 import { BrandLockup } from './brand-lockup';
 import { ThemeControl } from './theme-control';
 import { brand } from '@neumae/brand';
-export function FocusedShell({ children }: { children: React.ReactNode }) {
+export function FocusedShell({
+  children,
+  connected = false,
+}: {
+  children: React.ReactNode;
+  connected?: boolean;
+}) {
   return (
     <div className="focused-shell">
       <a className="skip-link" href="#main-content">
@@ -15,7 +21,8 @@ export function FocusedShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <footer className="focused-footer">
-        {brand.name} · Development preview · Synthetic data only
+        {brand.name}
+        {connected ? '' : ' · Development preview · Synthetic data only'}
       </footer>
     </div>
   );

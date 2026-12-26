@@ -17,3 +17,5 @@ export { WorkspaceDirectory } from './features/directory';
 export { WorkspaceDetail } from './features/workspace-detail';
 export { workspaceSections, type WorkspaceSection } from './domain/workspace';
 export { activeExperience, accountHome, productHome } from './domain/experience';
+export { ConnectedAccountProvider } from './composition/connected-provider';
+export { useConnectedAccount } from './features/connected-context';

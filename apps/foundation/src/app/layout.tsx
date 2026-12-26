@@ -3,7 +3,7 @@ import { brand } from '@neumae/brand';
 import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
 import './globals.css';
-import { WorkspacePreviewProvider } from '@neumae/account/tenancy';
+import { ConnectedAccountProvider, WorkspacePreviewProvider } from '@neumae/account/tenancy';
 import {
   ContributorPreviewProvider,
   ProposalPreviewProvider,
@@ -27,15 +27,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
       </head>
       <body>
-        <WorkspacePreviewProvider surface="foundation">
-          <ContributorPreviewProvider>
-            <DatasetPreviewProvider>
-              <ProposalPreviewProvider>
-                <ReleaseCandidatePreviewProvider>{children}</ReleaseCandidatePreviewProvider>
-              </ProposalPreviewProvider>
-            </DatasetPreviewProvider>
-          </ContributorPreviewProvider>
-        </WorkspacePreviewProvider>
+        <ConnectedAccountProvider>
+          <WorkspacePreviewProvider surface="foundation">
+            <ContributorPreviewProvider>
+              <DatasetPreviewProvider>
+                <ProposalPreviewProvider>
+                  <ReleaseCandidatePreviewProvider>{children}</ReleaseCandidatePreviewProvider>
+                </ProposalPreviewProvider>
+              </DatasetPreviewProvider>
+            </ContributorPreviewProvider>
+          </WorkspacePreviewProvider>
+        </ConnectedAccountProvider>
       </body>
     </html>
   );

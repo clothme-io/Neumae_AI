@@ -3,7 +3,7 @@ import { brand } from '@neumae/brand';
 import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
 import './globals.css';
-import { WorkspacePreviewProvider } from '@neumae/account/tenancy';
+import { ConnectedAccountProvider, WorkspacePreviewProvider } from '@neumae/account/tenancy';
 export const metadata: Metadata = {
   title: { default: brand.name + ' ' + brand.products.cloud, template: `%s · ${brand.name}` },
   description: 'Train, serve and improve intelligence with Neumae Cloud.',
@@ -21,7 +21,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
       </head>
       <body>
-        <WorkspacePreviewProvider surface="cloud">{children}</WorkspacePreviewProvider>
+        <ConnectedAccountProvider>
+          <WorkspacePreviewProvider surface="cloud">{children}</WorkspacePreviewProvider>
+        </ConnectedAccountProvider>
       </body>
     </html>
   );

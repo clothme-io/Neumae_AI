@@ -12,6 +12,8 @@ function typeOf(schema) {
   }
   if (schema.enum) return schema.enum.map((value) => "'" + value + "'").join(' | ');
   if (schema.type === 'string') return 'string';
+  if (schema.type === 'boolean') return 'boolean';
+  if (schema.type === 'array') return `ReadonlyArray<${typeOf(schema.items)}>`;
   if (schema.type === 'object' && schema.additionalProperties === false) {
     return (
       'Readonly<{\n' +

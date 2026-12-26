@@ -9,9 +9,9 @@ use std::time::Duration;
 
 pub struct Infrastructure {
     service: Service,
-    database: PgPool,
+    pub(crate) database: PgPool,
     broker: String,
-    cache: redis::Client,
+    pub(crate) cache: redis::Client,
 }
 
 impl Infrastructure {

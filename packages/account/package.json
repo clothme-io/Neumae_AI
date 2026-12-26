@@ -8,7 +8,8 @@
     "./identity": "./src/modules/identity/index.ts",
     "./tenancy": "./src/modules/tenancy/index.ts",
     "./onboarding": "./src/modules/onboarding/index.ts",
-    "./chrome": "./src/chrome/index.ts"
+    "./chrome": "./src/chrome/index.ts",
+    "./server": "./src/account-server.ts"
   },
   "dependencies": {
     "@neumae/brand": "workspace:*",

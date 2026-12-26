@@ -38,3 +38,20 @@ export type {
   Readiness as PlatformReadiness,
   ApiError as PlatformApiError,
 } from './platform-v1';
+
+// Actual BE-02 account contract, separate from synthetic preview DTOs.
+export type {
+  AccountSnapshot,
+  AccountIdentity,
+  AccountTenant,
+  AccountWorkspace,
+  AccountMembership,
+  AccountSession,
+  AccountOnboardingInput,
+  AccountContext,
+  AccountInvitationInput,
+  AccountInvitation,
+  AccountError,
+  AccountRoleInput,
+  AccountCodeInput,
+} from './platform-v1';

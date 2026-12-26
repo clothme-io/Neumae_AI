@@ -36,9 +36,12 @@ function inspectImport(from, specifier) {
   if (specifier.startsWith('@/') && root) resolved = path.join(root, specifier.slice(2));
   else if (specifier.startsWith('@neumae/account/')) {
     const sub = specifier.slice('@neumae/account/'.length);
-    if (!['identity', 'tenancy', 'onboarding', 'chrome'].includes(sub))
+    if (!['identity', 'tenancy', 'onboarding', 'chrome', 'server'].includes(sub))
       errors.push(`${from}: import shared account public entry point`);
-    resolved = path.resolve('packages/account/src', sub === 'chrome' ? 'chrome' : 'modules/' + sub);
+    resolved = path.resolve(
+      'packages/account/src',
+      sub === 'server' ? 'account-server.ts' : sub === 'chrome' ? 'chrome' : 'modules/' + sub,
+    );
   } else if (specifier.startsWith('.')) resolved = path.resolve(path.dirname(from), specifier);
   const target =
     resolved &&

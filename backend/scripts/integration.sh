@@ -8,8 +8,14 @@ source <(bash scripts/local-env.sh)
 set +a
 compose=(docker compose -p neumae-be01-ci -f "$root/infrastructure/backend/compose.yml")
 pids=()
+identity_dir=""
+identity_compose=(docker compose -p neumae-be02-ci -f "$root/infrastructure/backend/compose.identity.yml")
 cleanup() {
   for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
+  if [[ -n "$identity_dir" ]]; then
+    "${identity_compose[@]}" --env-file "$identity_dir/identity.env" down -v --remove-orphans || true
+    rm -rf "$identity_dir"
+  fi
   "${compose[@]}" down -v --remove-orphans
 }
 trap cleanup EXIT
@@ -20,6 +26,10 @@ for service in foundation cloud; do
   "$bin" --migrate
   "$bin" --migrate
 done
+# Test real account RLS, separate sessions, membership permissions and invitations with runtime logins.
+NEUMAE_BE02_TEST_FOUNDATION_URL="$NEUMAE_FOUNDATION_DATABASE_URL" \
+NEUMAE_BE02_TEST_CLOUD_URL="$NEUMAE_CLOUD_DATABASE_URL" \
+cargo test --locked -p neumae-platform real_database_account_and_isolation -- --ignored
 # Different databases with the same migration version must not be interchangeable.
 if NEUMAE_FOUNDATION_MIGRATION_DATABASE_URL="$NEUMAE_CLOUD_MIGRATION_DATABASE_URL" target/debug/neumae-foundation-api --migrate; then
   echo "Cross-surface migration was unexpectedly accepted" >&2
@@ -56,6 +66,16 @@ for port,service in [(18080,'foundation'),(18081,'cloud')]:
 code,body=get(18082,'/health/ready')
 assert code==503 and body['checks']['database']=='unavailable'
 PY
+# Real OIDC login using the disposable provider and verified test account.
+identity_dir="$(mktemp -d)"
+NEUMAE_BE02_SEED_TEST_USER=true python3 scripts/local-auth-env.py "$identity_dir"
+set -a
+source "$identity_dir/identity.env"
+set +a
+"${identity_compose[@]}" --env-file "$identity_dir/identity.env" up -d
+NEUMAE_FOUNDATION_PUBLIC_ORIGIN=http://127.0.0.1:18083 PORT=18083 target/debug/neumae-foundation-api & pids+=("$!")
+NEUMAE_CLOUD_PUBLIC_ORIGIN=http://127.0.0.1:18084 PORT=18084 target/debug/neumae-cloud-api & pids+=("$!")
+python3 scripts/oidc-smoke.py
 # The runtime login must not be able to mutate platform metadata.
 if "${compose[@]}" exec -T -e PGPASSWORD="$FOUNDATION_APP_PASSWORD" foundation-db psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U neumae_app -d foundation -c "UPDATE neumae_platform_meta SET service='foundation'"; then
   echo "Runtime login unexpectedly has write access" >&2

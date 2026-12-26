@@ -4,7 +4,7 @@ Read [Neumae-Frontend-Engineering-Standard.md](./Neumae-Frontend-Engineering-Sta
 
 ## Implementation scope
 
-- The Next.js frontend remains a development preview. BE-01 adds independently deployable Rust operational services under `backend/`; read `backend/AGENTS.md` before backend changes. Every example must be clearly synthetic. Do not imply production model release, private authentication/tenancy, GPU access, real deployment, billing or compensation.
+- The Next.js frontend defaults to a development preview. BE-02 adds opt-in real account and tenant flows backed by independently deployable Rust services under `backend/`; read `backend/AGENTS.md` before backend changes. Keep model, research, GPU, deployment, billing and compensation examples clearly synthetic; connected account mode must not present synthetic records as real.
 - Preserve the previous prototype as a reference only. Do not embed it as production code.
 - Use the supplied Neumae symbol, revised wordmark and canonical brand config in packages/brand; do not hardcode product names in features when a brand config value exists.
 

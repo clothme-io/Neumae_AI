@@ -47,7 +47,10 @@ struct ApiError {
     request_id: String,
 }
 
-pub fn router(state: AppState) -> Router {
+pub fn router_with_accounts(
+    state: AppState,
+    accounts: Option<crate::accounts::Accounts>,
+) -> Router {
     Router::new()
         .route("/health/live", get(live))
         .route("/health/ready", get(ready))
@@ -55,6 +58,7 @@ pub fn router(state: AppState) -> Router {
         .fallback(not_found)
         .method_not_allowed_fallback(method_not_allowed)
         .with_state(state)
+        .merge(crate::accounts::router(accounts))
         .layer(middleware::from_fn(request_context))
 }
 
@@ -172,14 +176,17 @@ mod tests {
         } else {
             Mode::Standalone
         };
-        let app = router(AppState {
-            service: Service::Cloud,
-            mode,
-            readiness: Readiness {
-                probe,
-                timeout: Duration::from_millis(10),
+        let app = router_with_accounts(
+            AppState {
+                service: Service::Cloud,
+                mode,
+                readiness: Readiness {
+                    probe,
+                    timeout: Duration::from_millis(10),
+                },
             },
-        });
+            None,
+        );
         let response = app
             .oneshot(
                 Request::builder()

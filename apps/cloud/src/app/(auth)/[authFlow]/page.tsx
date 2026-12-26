@@ -8,7 +8,12 @@ import {
 } from '@neumae/account/identity';
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return authFlows.filter((flow) => flow !== 'accept-invitation').map((authFlow) => ({ authFlow }));
+  return authFlows
+    .filter(
+      (flow) =>
+        flow !== 'accept-invitation' || process.env.NEXT_PUBLIC_NEUMAE_ACCOUNT_MODE === 'connected',
+    )
+    .map((authFlow) => ({ authFlow }));
 }
 export default async function Page({
   params,
@@ -18,7 +23,12 @@ export default async function Page({
   searchParams: Promise<{ next?: string; track?: string; invited?: string }>;
 }) {
   const { authFlow } = await params;
-  if (!isAuthFlow(authFlow) || authFlow === 'accept-invitation') notFound();
+  if (
+    !isAuthFlow(authFlow) ||
+    (authFlow === 'accept-invitation' &&
+      process.env.NEXT_PUBLIC_NEUMAE_ACCOUNT_MODE !== 'connected')
+  )
+    notFound();
   const { next, track, invited } = await searchParams;
   const continuation =
     authFlow === 'sign-in' ? resolveSignInContinuation(next, track, invited) : undefined;

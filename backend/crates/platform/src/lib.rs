@@ -1,3 +1,4 @@
+mod accounts;
 mod application;
 mod config;
 mod domain;
@@ -40,13 +41,26 @@ async fn start(service: Service) -> Result<(), String> {
         return Err("unsupported command: expected no arguments or --migrate".into());
     }
     let config = Config::from_env(service)?;
+    let oidc = accounts::Oidc::from_env(service)?;
+    let mut account_runtime = None;
     let probe: Option<Arc<dyn Probe>> = config
         .connections
         .map(|connection| {
-            Infrastructure::new(service, connection, config.timeout)
-                .map(|adapter| Arc::new(adapter) as Arc<dyn Probe>)
+            Infrastructure::new(service, connection, config.timeout).map(|adapter| {
+                if let Some(oidc) = oidc.clone() {
+                    account_runtime = Some(accounts::Accounts {
+                        store: accounts::Store::new(adapter.database.clone(), service),
+                        oidc,
+                        cache: adapter.cache.clone(),
+                    });
+                }
+                Arc::new(adapter) as Arc<dyn Probe>
+            })
         })
         .transpose()?;
+    if oidc.is_some() && account_runtime.is_none() {
+        return Err("authentication requires connected infrastructure".into());
+    }
     let state = AppState {
         service,
         mode: config.mode,
@@ -59,7 +73,7 @@ async fn start(service: Service) -> Result<(), String> {
         .await
         .map_err(|_| "listen failed")?;
     tracing::info!(service = service.name(), mode = ?config.mode, address = %config.address, "listening");
-    axum::serve(listener, http::router(state))
+    axum::serve(listener, http::router_with_accounts(state, account_runtime))
         .with_graceful_shutdown(shutdown())
         .await
         .map_err(|_| "HTTP server failed".into())
