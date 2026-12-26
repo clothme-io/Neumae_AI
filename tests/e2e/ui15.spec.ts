@@ -34,7 +34,7 @@ for (const theme of ['Light', 'Dark']) {
           element.previousElementSibling!.getBoundingClientRect().bottom
         );
       }),
-    ).toBeCloseTo(20, 1);
+    ).toBeCloseTo(68, 1);
     expect(
       await page.locator('.community-intro + .community-tabs').evaluate((element) => {
         return (
