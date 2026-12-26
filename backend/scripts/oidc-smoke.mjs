@@ -82,6 +82,14 @@ try {
   stage = 'Foundation login';
   const a = await login(foundation);
   check(a.identity.email === 'local-test@example.test', 'Unexpected test identity');
+  check(
+    a.tenants.length === 1 &&
+      a.tenants[0].kind === 'community' &&
+      a.tenants[0].role === 'owner' &&
+      a.workspaces.length === 0 &&
+      a.completed_paths.length === 0,
+    'Verified Foundation login must provision only a private individual tenant',
+  );
   stage = 'cross-surface and cross-origin rejection';
   await call(cloud, 'me', 'GET', undefined, 401);
   await call(
@@ -103,13 +111,45 @@ try {
   await page.getByRole('heading', { name: 'Local research', exact: true }).waitFor();
   const account = await call(foundation, 'me');
   check(
-    account.workspaces.some((w) => w.name === 'Local research' && w.product === 'labs'),
+    account.workspaces.some(
+      (w) => w.name === 'Local research' && w.product === 'labs' && w.tenant_id === a.tenants[0].id,
+    ),
     'Research workspace was not persisted',
   );
 
   stage = 'Cloud login and surface isolation';
   const b = await login(cloud);
   check(b.identity.id !== a.identity.id && b.workspaces.length === 0, 'Surface isolation failed');
+  check(
+    b.tenants.length === 1 &&
+      b.tenants[0].kind === 'personal' &&
+      b.tenants[0].role === 'owner' &&
+      b.tenants[0].id !== a.tenants[0].id,
+    'Verified Cloud login must provision an independent private personal tenant',
+  );
+  stage = 'Cloud personal and organization onboarding';
+  const personal = await call(cloud, 'onboarding/complete', 'POST', {
+    path: 'personal',
+    workspace_name: 'Local personal',
+  });
+  const organization = await call(cloud, 'onboarding/complete', 'POST', {
+    path: 'team',
+    workspace_name: 'Local organization',
+  });
+  const cloudAccount = await call(cloud, 'me');
+  check(
+    personal.tenant_id === b.tenants[0].id &&
+      organization.tenant_id !== personal.tenant_id &&
+      cloudAccount.tenants.some(
+        (t) => t.id === organization.tenant_id && t.kind === 'organization',
+      ) &&
+      cloudAccount.workspaces.length === 2,
+    'Personal and organization workspaces must have independent tenant ownership',
+  );
+  check(
+    (await call(foundation, 'me')).workspaces.length === 1,
+    'Cloud onboarding must not alter Foundation workspaces',
+  );
 
   stage = 'Cloud session revocation';
   await call(cloud, 'auth/logout', 'POST', undefined, 204);
