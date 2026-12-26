@@ -16,6 +16,7 @@ macro_rules! row {
     }
 }
 mod contributors;
+mod models;
 row!(Identity, id, display_name, email);
 row!(Tenant, id, name, kind, role);
 row!(Workspace, id, tenant_id, name, product);

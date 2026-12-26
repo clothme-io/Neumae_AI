@@ -34,7 +34,13 @@ const allowed = [
 function errorMessage(e: unknown) {
   return e instanceof Error ? e.message : 'The operation could not be completed.';
 }
-export function ConnectedWorkspace({ foundationProgramme }: { foundationProgramme?: ReactNode }) {
+export function ConnectedWorkspace({
+  foundationProgramme,
+  foundationModels,
+}: {
+  foundationProgramme?: ReactNode;
+  foundationModels?: ReactNode;
+}) {
   const connected = useConnectedAccount();
   const router = useRouter();
   const path = usePathname();
@@ -66,11 +72,15 @@ export function ConnectedWorkspace({ foundationProgramme }: { foundationProgramm
   const product = selected?.product;
   const programmeRoute =
     foundationProgramme && /^\/labs\/(contributors|review\/contributors)(\/|$)/.test(path);
-  const title = programmeRoute
-    ? 'Contributor programme'
-    : path.startsWith('/account')
-      ? 'Account settings'
-      : (selected?.name ?? 'Workspaces');
+  const modelRoute =
+    foundationModels && /^\/labs\/(models|releases|review\/releases)(\/|$)/.test(path);
+  const title = modelRoute
+    ? 'Model registry'
+    : programmeRoute
+      ? 'Contributor programme'
+      : path.startsWith('/account')
+        ? 'Account settings'
+        : (selected?.name ?? 'Workspaces');
   return (
     <WorkspaceFrame
       currentLabel={title}
@@ -79,6 +89,9 @@ export function ConnectedWorkspace({ foundationProgramme }: { foundationProgramm
           label: 'Workspace',
           items: [
             { href: '/workspaces', label: 'All workspaces', Icon: Layers },
+            ...(foundationModels
+              ? [{ href: '/labs/models', label: 'Model registry', Icon: Box }]
+              : []),
             ...(foundationProgramme
               ? [{ href: '/labs/contributors', label: 'Contributor programme', Icon: UsersRound }]
               : []),
@@ -108,7 +121,9 @@ export function ConnectedWorkspace({ foundationProgramme }: { foundationProgramm
         },
       ]}
     >
-      {programmeRoute ? (
+      {modelRoute ? (
+        foundationModels
+      ) : programmeRoute ? (
         foundationProgramme
       ) : path.startsWith('/account') ? (
         <AccountSettings key={path} />

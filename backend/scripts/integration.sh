@@ -37,6 +37,9 @@ cargo test --locked -p neumae-platform real_database_account_and_isolation -- --
 NEUMAE_BE04_TEST_FOUNDATION_URL="$NEUMAE_FOUNDATION_DATABASE_URL" \
 NEUMAE_BE04_TEST_FOUNDATION_MIGRATION_URL="$NEUMAE_FOUNDATION_MIGRATION_DATABASE_URL" \
 cargo test --locked -p neumae-platform real_database_contributor_programme -- --ignored
+NEUMAE_BE04_TEST_FOUNDATION_URL="$NEUMAE_FOUNDATION_DATABASE_URL" \
+NEUMAE_BE04_TEST_FOUNDATION_MIGRATION_URL="$NEUMAE_FOUNDATION_MIGRATION_DATABASE_URL" \
+cargo test --locked -p neumae-platform real_database_model_release_registry -- --ignored
 # Different databases with the same migration version must not be interchangeable.
 if NEUMAE_FOUNDATION_MIGRATION_DATABASE_URL="$NEUMAE_CLOUD_MIGRATION_DATABASE_URL" target/debug/neumae-foundation-api --migrate; then
   echo "Cross-surface migration was unexpectedly accepted" >&2

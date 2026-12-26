@@ -133,4 +133,27 @@ describe('same-origin account proxy', () => {
     expect(options.redirect).toBe('manual');
     expect(response.headers.get('cache-control')).toBe('no-store');
   });
+  it('allows exact model registry routes only on Foundation', async () => {
+    connected();
+    const fetch = vi.fn().mockImplementation(async () => new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetch);
+    const id = '00000000-0000-4000-8000-000000000001';
+    for (const [method, path] of [
+      ['GET', 'models/registry'],
+      ['GET', 'models/manage'],
+      ['POST', 'models/projects'],
+      ['POST', 'models/projects/' + id + '/versions'],
+      ['POST', 'models/versions/' + id + '/actions'],
+    ]) {
+      for (const surface of ['foundation', 'cloud'] as const) {
+        const result = await proxyAccount(
+          new Request('http://app.test/api/account/' + path, { method }),
+          path!.split('/'),
+          surface,
+        );
+        expect(result.status).toBe(surface === 'foundation' ? 204 : 404);
+      }
+    }
+    expect(fetch).toHaveBeenCalledTimes(5);
+  });
 });

@@ -205,7 +205,7 @@ mod tests {
             .to_owned();
         assert_ne!(id, "untrusted");
         assert_eq!(response.headers()[CACHE_CONTROL], "no-store");
-        let body = serde_json::from_slice(&to_bytes(response.into_body(), 100_000).await.unwrap())
+        let body = serde_json::from_slice(&to_bytes(response.into_body(), 256_000).await.unwrap())
             .unwrap();
         (status, body, id)
     }
@@ -263,5 +263,8 @@ mod tests {
         assert_eq!(status, StatusCode::OK);
         assert_eq!(body["openapi"], "3.1.0");
         assert!(body["paths"]["/health/ready"]["get"]["responses"]["503"].is_object());
+        assert!(
+            body["paths"]["/api/v1/account/models/registry"]["get"]["responses"]["200"].is_object()
+        );
     }
 }

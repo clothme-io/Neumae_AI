@@ -5,3 +5,7 @@ export { useResearch } from './features/research/context';
 
 export { useReleaseCandidates } from './features/release-candidates/context';
 export { ConnectedContributorProgramme } from './composition/connected-contributors';
+export {
+  ConnectedModelManagement,
+  ConnectedPublicModels,
+} from './composition/connected-model-registry';

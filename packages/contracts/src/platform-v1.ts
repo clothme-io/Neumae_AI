@@ -233,3 +233,85 @@ export type ProgrammeDesignation = Readonly<{
   research_authorized: boolean;
   message: string;
 }>;
+
+export type ModelProjectInput = Readonly<{
+  id: string;
+  name: string;
+  summary: string;
+}>;
+
+export type ModelProjectRecord = Readonly<{
+  id: string;
+  name: string;
+  summary: string;
+  owner_id: string;
+}>;
+
+export type ModelVersionInput = Readonly<{
+  id: string;
+  version: string;
+  card: string;
+  license: string;
+  intended_use: string;
+  limitations: string;
+  evaluation: string;
+  artifact_name: string;
+  artifact_format: 'safetensors' | 'gguf' | 'manifest';
+  artifact_sha256: string;
+  artifact_bytes: string;
+}>;
+
+export type ModelVersionRecord = Readonly<{
+  id: string;
+  version: string;
+  card: string;
+  license: string;
+  intended_use: string;
+  limitations: string;
+  evaluation: string;
+  artifact_name: string;
+  artifact_format: 'safetensors' | 'gguf' | 'manifest';
+  artifact_sha256: string;
+  artifact_bytes: string;
+  model_id: string;
+  status: 'draft' | 'submitted' | 'recommended' | 'approved' | 'rejected' | 'published' | 'withdrawn';
+  reviewer_id?: string;
+  approver_id?: string;
+}>;
+
+export type ModelReleaseEvent = Readonly<{
+  version_id: string;
+  action: string;
+  reason: string;
+  created_at: string;
+}>;
+
+export type ModelRegistryState = Readonly<{
+  roles: ReadonlyArray<'model-author' | 'model-reviewer' | 'model-releaser'>;
+  projects: ReadonlyArray<ModelProjectRecord>;
+  versions: ReadonlyArray<ModelVersionRecord>;
+  events: ReadonlyArray<ModelReleaseEvent>;
+}>;
+
+export type ModelReleaseAction = Readonly<{
+  action: 'submit' | 'recommend' | 'reject' | 'approve' | 'publish' | 'withdraw';
+  reason: string;
+}>;
+
+export type ModelPublicRelease = Readonly<{
+  id: string;
+  version: string;
+  card: string;
+  license: string;
+  intended_use: string;
+  limitations: string;
+  evaluation: string;
+  artifact_name: string;
+  artifact_format: 'safetensors' | 'gguf' | 'manifest';
+  artifact_sha256: string;
+  artifact_bytes: string;
+  model_id: string;
+  name: string;
+  summary: string;
+  published_at: string;
+}>;
