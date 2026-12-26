@@ -12,8 +12,26 @@ for (const theme of ['Light', 'Dark']) {
     await expect(
       page.getByRole('heading', { name: 'Intelligence that belongs to you.' }),
     ).toBeVisible();
-    for (const name of ['Train', 'Serve', 'Improve'])
+    for (const name of ['Auto-train', 'Serve', 'Improve'])
       await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+    await expect(page.locator('.cloud-lead')).toContainText('everyday life and business');
+    await expect(
+      page.getByRole('heading', { name: 'Start simply. Take control when you need it.' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Your data. Your intelligence. Your control.' }),
+    ).toBeVisible();
+    await expect(
+      page.getByText('Auto-training, model serving and compute are not connected yet.', {
+        exact: false,
+      }),
+    ).toBeVisible();
+    await page
+      .getByRole('navigation', { name: 'Cloud navigation' })
+      .getByRole('link', { name: 'Auto-train' })
+      .click();
+    await expect(page).toHaveURL(cloudUrl + '/#train');
+    await expect(page.locator('#train')).toContainText('Stay in control of learning');
     for (const name of [
       'Personal',
       'Small businesses',
@@ -50,6 +68,7 @@ test('both applications have independent account sessions and onboarding choices
     .getByRole('navigation', { name: 'Main navigation' })
     .getByRole('link', { name: 'Add experience' })
     .click();
+  await expect(page.getByRole('radio')).toHaveCount(surfacePaths.foundation.length);
   expect(
     await page
       .getByRole('radio')
@@ -64,6 +83,7 @@ test('both applications have independent account sessions and onboarding choices
     .getByRole('navigation', { name: 'Main navigation' })
     .getByRole('link', { name: 'Add experience' })
     .click();
+  await expect(page.getByRole('radio')).toHaveCount(surfacePaths.cloud.length);
   expect(
     await page
       .getByRole('radio')
