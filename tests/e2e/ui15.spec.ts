@@ -77,6 +77,12 @@ for (const theme of ['Light', 'Dark']) {
       page.getByRole('heading', { name: 'Intelligence evolves through proposals.' }),
     ).toBeVisible();
     await expect(
+      page.getByText(
+        'New ideas are refined through discussion, specification, testing and implementation before becoming part of the standard. Inspired by ECMAScript - the standard behind JavaScript.',
+        { exact: true },
+      ),
+    ).toBeVisible();
+    await expect(
       page.getByRole('heading', { name: 'Neumae Improvement Proposals (NIPs)' }),
     ).toBeVisible();
     await expect(

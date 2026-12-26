@@ -55,9 +55,9 @@ export function HomeOverview() {
         <div className="overview-story-copy">
           <h2 id="overview-proposals">Intelligence evolves through proposals.</h2>
           <p>
-            ECMAScript, the standard behind JavaScript, evolves through the TC39 proposal process.
             New ideas are refined through discussion, specification, testing and implementation
-            before becoming part of the standard.
+            before becoming part of the standard. Inspired by ECMAScript - the standard behind
+            JavaScript.
           </p>
           <a href="https://tc39.es/process-document/" className="overview-text-link">
             Explore the ECMAScript proposal process
