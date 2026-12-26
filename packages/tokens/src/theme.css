@@ -36,6 +36,9 @@
   --text-lg: 17px;
   --text-xl: 24px;
   --text-display: 34px;
+  --marketing-hero-leading: 1.1;
+  --marketing-hero-tracking: calc(-0.065em + 1pt);
+  --marketing-hero-padding-top: clamp(64px, 9vw, 116px);
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;

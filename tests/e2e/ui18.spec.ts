@@ -95,3 +95,47 @@ test('both applications have independent account sessions and onboarding choices
   await cloudPage(page, '/labs');
   await expect(page).toHaveURL(foundationUrl + '/sign-in?next=%2Flabs');
 });
+
+test('public heroes use shared typography and balanced desktop height in both themes', async ({
+  page,
+  context,
+}) => {
+  const cloud = await context.newPage();
+  for (const width of [1440, 390]) {
+    await Promise.all([
+      page.setViewportSize({ width, height: 900 }),
+      cloud.setViewportSize({ width, height: 900 }),
+    ]);
+    await Promise.all([page.goto('/'), cloudPage(cloud)]);
+    for (const theme of ['Light', 'Dark']) {
+      for (const surface of [page, cloud]) {
+        await surface.getByRole('button', { name: theme + ' theme' }).click();
+        await surface.evaluate(() => document.fonts.ready);
+        await expect(surface.locator('html')).toHaveAttribute('data-theme', theme.toLowerCase());
+        const heading = await surface.getByRole('heading', { level: 1 }).evaluate((el) => {
+          const { fontSize, lineHeight } = getComputedStyle(el);
+          return Number.parseFloat(lineHeight) / Number.parseFloat(fontSize);
+        });
+        expect(heading).toBeCloseTo(1.1, 2);
+        expect(
+          await surface.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        ).toBe(true);
+      }
+      if (width === 1440) {
+        const intro = await page.locator('.community-intro').boundingBox();
+        const tabs = await page.locator('.community-tabs').boundingBox();
+        const hero = await cloud.locator('.cloud-hero').boundingBox();
+        expect(intro).not.toBeNull();
+        expect(tabs).not.toBeNull();
+        expect(hero).not.toBeNull();
+        const foundationHeight = tabs!.y + tabs!.height - intro!.y;
+        expect(Math.abs(foundationHeight - hero!.height)).toBeLessThan(80);
+      }
+      await expect(page.locator('.community-intro-actions')).toBeVisible();
+      await expect(
+        page.getByRole('navigation', { name: 'Community project navigation' }),
+      ).toBeVisible();
+    }
+  }
+  await cloud.close();
+});
