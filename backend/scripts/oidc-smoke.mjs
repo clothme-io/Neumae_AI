@@ -126,7 +126,7 @@ try {
   await page.getByLabel('Areas of expertise').fill('Test language expertise');
   await page.getByLabel('Experience and background').fill('Test teaching experience');
   await page.getByLabel('What would you like to contribute?').fill('Corpus validation');
-  await page.getByLabel('Availability', { exact: true }).fill('Occasional');
+  await page.getByRole('textbox', { name: 'Availability', exact: true }).fill('Occasional');
   await page.getByLabel('Preferred collaboration').fill('Independent');
   await page.getByRole('checkbox', { name: /I understand that admission/ }).check();
   await page.getByRole('button', { name: 'Submit application' }).click();
