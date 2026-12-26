@@ -38,6 +38,34 @@ pub struct Membership {
     pub identity_id: Uuid,
     pub role: String,
 }
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CreateOrganization {
+    pub id: Uuid,
+    pub name: String,
+    pub kind: String,
+    pub workspace_id: Uuid,
+    pub workspace_name: String,
+}
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CreateWorkspace {
+    pub id: Uuid,
+    pub name: String,
+    pub product: String,
+}
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Rename {
+    pub name: String,
+}
+#[derive(Clone, Serialize)]
+pub struct InvitationSummary {
+    pub id: Uuid,
+    pub email: String,
+    pub role: String,
+    pub expires_at: String,
+}
 #[derive(Clone, Serialize)]
 pub struct Session {
     pub id: Uuid,
@@ -110,6 +138,30 @@ pub fn target(service: Service, path: &str) -> Result<Target, Fault> {
     };
     Ok(Target { kind, product })
 }
+/// Organization creation selects a server-owned initial product.
+pub fn organization_product(service: Service, kind: &str) -> Result<&'static str, Fault> {
+    match (service, kind) {
+        (Service::Foundation, "organization" | "institution") => Ok("labs"),
+        (Service::Cloud, "organization") => Ok("cloud"),
+        (Service::Cloud, "institution") => Ok("enterprise"),
+        _ => Err(Fault::Invalid),
+    }
+}
+pub fn workspace_allowed(service: Service, kind: &str, product: &str) -> bool {
+    matches!(
+        (service, kind, product),
+        (
+            Service::Foundation,
+            "community" | "organization" | "institution",
+            "labs"
+        ) | (Service::Cloud, "personal", "personal" | "cloud")
+            | (Service::Cloud, "organization", "cloud")
+            | (Service::Cloud, "institution", "cloud" | "enterprise")
+    )
+}
+pub fn shared_tenant(kind: &str) -> bool {
+    matches!(kind, "organization" | "institution")
+}
 pub fn name(value: &str) -> Result<&str, Fault> {
     let v = value.trim();
     if !(2..=64).contains(&v.chars().count()) || v.chars().any(char::is_control) {
@@ -150,6 +202,30 @@ mod tests {
         );
         assert!(target(Service::Cloud, "researcher").is_err());
         assert!(target(Service::Foundation, "enterprise").is_err());
+    }
+    #[test]
+    fn workspace_product_is_tenant_and_surface_scoped() {
+        assert_eq!(
+            organization_product(Service::Foundation, "institution"),
+            Ok("labs")
+        );
+        assert_eq!(
+            organization_product(Service::Cloud, "organization"),
+            Ok("cloud")
+        );
+        assert!(organization_product(Service::Cloud, "personal").is_err());
+        assert!(workspace_allowed(Service::Cloud, "personal", "cloud"));
+        assert!(!workspace_allowed(
+            Service::Cloud,
+            "organization",
+            "personal"
+        ));
+        assert!(!workspace_allowed(
+            Service::Foundation,
+            "institution",
+            "enterprise"
+        ));
+        assert!(!workspace_allowed(Service::Cloud, "institution", "labs"));
     }
     #[test]
     fn unprivileged_roles_do_not_manage() {

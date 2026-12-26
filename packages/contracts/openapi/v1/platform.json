@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Neumae Platform API",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Shared operational contract for independently deployed Foundation and Cloud services."
   },
   "paths": {
@@ -808,6 +808,96 @@
             }
           }
         ]
+      },
+      "get": {
+        "operationId": "listAccountInvitations",
+        "description": "List active invitations; never return an invitation digest or code.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AccountInvitationSummary"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
       }
     },
     "/api/v1/account/tenants/{tenant}/invitations/{id}": {
@@ -994,6 +1084,95 @@
             }
           }
         ]
+      },
+      "delete": {
+        "operationId": "removeAccountMember",
+        "description": "removeAccountMember",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
       }
     },
     "/api/v1/account/tenants/{tenant}/workspaces/{workspace}/members/{identity}": {
@@ -1090,6 +1269,104 @@
             }
           }
         ]
+      },
+      "delete": {
+        "operationId": "revokeAccountWorkspaceAccess",
+        "description": "revokeAccountWorkspaceAccess",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "identity",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
       }
     },
     "/api/v1/account/invitations/accept": {
@@ -1173,6 +1450,482 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AccountCodeInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/tenants": {
+      "post": {
+        "operationId": "createAccountOrganization",
+        "description": "Create an organization or institution with an initial workspace; supplied UUIDs are creation idempotency keys, not permissions.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountContext"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountCreateOrganization"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/tenants/{tenant}": {
+      "patch": {
+        "operationId": "renameAccountTenant",
+        "description": "renameAccountTenant",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountRename"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/tenants/{tenant}/workspaces": {
+      "post": {
+        "operationId": "createAccountWorkspace",
+        "description": "Create an explicitly authorized workspace. Repeating the same UUID and matching inputs returns the same workspace.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountWorkspace"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountCreateWorkspace"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/tenants/{tenant}/workspaces/{workspace}": {
+      "get": {
+        "operationId": "getAccountWorkspace",
+        "description": "Return a workspace only with current tenant and explicit workspace membership.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountWorkspace"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "renameAccountWorkspace",
+        "description": "renameAccountWorkspace",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountRename"
               }
             }
           }
@@ -1491,6 +2244,87 @@
             "type": "string"
           },
           "message": {
+            "type": "string"
+          }
+        }
+      },
+      "AccountCreateOrganization": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "kind", "workspace_id", "workspace_name"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["organization", "institution"]
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workspace_name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          }
+        }
+      },
+      "AccountCreateWorkspace": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "product"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "product": {
+            "type": "string",
+            "enum": ["personal", "labs", "cloud", "enterprise"]
+          }
+        }
+      },
+      "AccountRename": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          }
+        }
+      },
+      "AccountInvitationSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "email", "role", "expires_at"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "expires_at": {
             "type": "string"
           }
         }

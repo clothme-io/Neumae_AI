@@ -5,6 +5,8 @@ import type {
   AccountSession,
   AccountMembership,
   AccountInvitation,
+  AccountWorkspace,
+  AccountInvitationSummary,
 } from '@neumae/contracts';
 async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const response = await fetch('/api/account/' + path, {
@@ -50,6 +52,23 @@ export const connectedRepository: ConnectedRepository = {
       throw e;
     }
   },
+  createOrganization: (input) => request<AccountContext>('tenants', 'POST', input),
+  createWorkspace: (tenant, input) =>
+    request<AccountWorkspace>('tenants/' + enc(tenant) + '/workspaces', 'POST', input),
+  workspace: (tenant, workspace) =>
+    request<AccountWorkspace>('tenants/' + enc(tenant) + '/workspaces/' + enc(workspace)),
+  renameTenant: (tenant, name) => request<void>('tenants/' + enc(tenant), 'PATCH', { name }),
+  renameWorkspace: (tenant, workspace, name) =>
+    request<void>('tenants/' + enc(tenant) + '/workspaces/' + enc(workspace), 'PATCH', { name }),
+  invitations: (tenant) =>
+    request<ReadonlyArray<AccountInvitationSummary>>('tenants/' + enc(tenant) + '/invitations'),
+  removeMember: (tenant, id) =>
+    request<void>('tenants/' + enc(tenant) + '/members/' + enc(id), 'DELETE'),
+  revokeWorkspace: (tenant, workspace, identity) =>
+    request<void>(
+      'tenants/' + enc(tenant) + '/workspaces/' + enc(workspace) + '/members/' + enc(identity),
+      'DELETE',
+    ),
   complete: (input) => request<AccountContext>('onboarding/complete', 'POST', input),
   logout: () => request<void>('auth/logout', 'POST'),
   sessions: () => request<ReadonlyArray<AccountSession>>('sessions'),

@@ -4,6 +4,7 @@ use sha2::{Digest, Sha256};
 use sqlx::{PgPool, Postgres, Row, Transaction, postgres::PgRow};
 use uuid::Uuid;
 type Tx<'a> = Transaction<'a, Postgres>;
+mod management;
 
 macro_rules! row {
     ($type:ty, $($field:ident),+) => {
@@ -19,6 +20,7 @@ row!(Tenant, id, name, kind, role);
 row!(Workspace, id, tenant_id, name, product);
 row!(Membership, id, identity_id, role);
 row!(Session, id, created_at, expires_at, current);
+row!(InvitationSummary, id, email, role, expires_at);
 
 impl From<sqlx::Error> for Fault {
     fn from(error: sqlx::Error) -> Self {
@@ -124,7 +126,15 @@ impl Store {
         kind: &str,
         name: &str,
     ) -> Result<Uuid, Fault> {
-        let new = Uuid::new_v4();
+        Self::insert_owned_tenant(tx, id, Uuid::new_v4(), kind, name).await
+    }
+    async fn insert_owned_tenant(
+        tx: &mut Tx<'_>,
+        id: Uuid,
+        new: Uuid,
+        kind: &str,
+        name: &str,
+    ) -> Result<Uuid, Fault> {
         sqlx::query("INSERT INTO account_tenants(id,name,kind,created_by) VALUES($1,$2,$3,$4)")
             .bind(new)
             .bind(name)
@@ -331,19 +341,16 @@ impl Store {
         let workspace_id = if let Some(w) = existing_workspace {
             w
         } else {
-            let new = Uuid::new_v4();
-            sqlx::query(
-                "INSERT INTO account_workspaces(id,tenant_id,name,product) VALUES($1,$2,$3,$4)",
+            Self::insert_owned_workspace(
+                &mut tx,
+                id,
+                tenant_id,
+                Uuid::new_v4(),
+                name,
+                destination.product,
             )
-            .bind(new)
-            .bind(tenant_id)
-            .bind(name)
-            .bind(destination.product)
-            .execute(&mut *tx)
-            .await?;
-            sqlx::query("INSERT INTO account_workspace_memberships(tenant_id,workspace_id,identity_id) VALUES($1,$2,$3)").bind(tenant_id).bind(new).bind(id).execute(&mut *tx).await?;
-            audit(&mut tx, id, Some(tenant_id), "workspace.created", Some(new)).await?;
-            new
+            .await?
+            .id
         };
         sqlx::query("INSERT INTO account_onboarding(identity_id,path,tenant_id,workspace_id,focus,preference) VALUES($1,$2,$3,$4,$5,$6)").bind(id).bind(&request.path).bind(tenant_id).bind(workspace_id).bind(&request.focus).bind(&request.preference).execute(&mut *tx).await?;
         audit(
@@ -383,13 +390,14 @@ impl Store {
             return Err(Fault::Invalid);
         }
         let (mut tx, actor) = self.authenticated(raw).await?;
+        Self::lock_tenant(&mut tx, tenant).await?;
         Self::require_manager(&mut tx, &actor, tenant).await?;
         let kind: String = sqlx::query_scalar("SELECT kind FROM account_tenants WHERE id=$1")
             .bind(tenant)
             .fetch_one(&mut *tx)
             .await?;
         // Personal/individual research scopes are never shared by invitation.
-        if !matches!(kind.as_str(), "organization" | "institution") {
+        if !shared_tenant(&kind) {
             return Err(Fault::Forbidden);
         }
         let code = token();
@@ -419,6 +427,9 @@ impl Store {
             &actor.identity.email.to_lowercase(),
         )
         .await?;
+        let tenant: Uuid = sqlx::query_scalar("SELECT tenant_id FROM account_invitations WHERE digest=$1 AND email=$2 AND consumed_at IS NULL AND revoked_at IS NULL AND expires_at>now()")
+            .bind(digest(code)).bind(actor.identity.email.to_lowercase()).fetch_optional(&mut *tx).await?.ok_or(Fault::NotFound)?;
+        Self::lock_tenant(&mut tx, tenant).await?;
         let invited:Option<(Uuid,Uuid,String)>=sqlx::query_as("SELECT id,tenant_id,role FROM account_invitations WHERE digest=$1 AND email=$2 AND consumed_at IS NULL AND revoked_at IS NULL AND expires_at>now() FOR UPDATE").bind(digest(code)).bind(actor.identity.email.to_lowercase()).fetch_optional(&mut *tx).await?;
         let (invite, tenant, role) = invited.ok_or(Fault::NotFound)?;
         tenant_setting(&mut tx, tenant).await?;
@@ -440,6 +451,7 @@ impl Store {
     }
     pub async fn revoke_invitation(&self, raw: &str, tenant: Uuid, id: Uuid) -> Result<(), Fault> {
         let (mut tx, actor) = self.authenticated(raw).await?;
+        Self::lock_tenant(&mut tx, tenant).await?;
         Self::require_manager(&mut tx, &actor, tenant).await?;
         let n=sqlx::query("UPDATE account_invitations SET revoked_at=now() WHERE id=$1 AND tenant_id=$2 AND consumed_at IS NULL AND revoked_at IS NULL").bind(id).bind(tenant).execute(&mut *tx).await?.rows_affected();
         if n == 0 {
@@ -467,6 +479,7 @@ impl Store {
             return Err(Fault::Invalid);
         }
         let (mut tx, actor) = self.authenticated(raw).await?;
+        Self::lock_tenant(&mut tx, tenant).await?;
         Self::require_manager(&mut tx, &actor, tenant).await?;
         let n=sqlx::query("UPDATE account_memberships SET role=$1 WHERE id=$2 AND tenant_id=$3 AND role NOT IN ('owner','administrator') AND identity_id<>$4")
           .bind(role).bind(membership).bind(tenant).bind(actor.identity.id).execute(&mut *tx).await?.rows_affected();
@@ -492,6 +505,7 @@ impl Store {
         identity: Uuid,
     ) -> Result<(), Fault> {
         let (mut tx, actor) = self.authenticated(raw).await?;
+        Self::lock_tenant(&mut tx, tenant).await?;
         Self::require_manager(&mut tx, &actor, tenant).await?;
         // Explicit workspace grant only; no content access via membership alone.
         let accessible: bool = sqlx::query_scalar(
@@ -771,6 +785,232 @@ mod integration_tests {
             store.accept(&second, &invitation.code).await,
             Err(Fault::NotFound)
         ));
+        // BE-03: explicit creation independent of the one-time onboarding path.
+        let organization = CreateOrganization {
+            id: Uuid::new_v4(),
+            name: "Second organization".into(),
+            kind: "organization".into(),
+            workspace_id: Uuid::new_v4(),
+            workspace_name: "Initial project workspace".into(),
+        };
+        let created = store
+            .create_organization(&first, organization.clone())
+            .await
+            .unwrap();
+        let retried = store
+            .create_organization(&first, organization.clone())
+            .await
+            .unwrap();
+        assert_eq!(created.tenant_id, retried.tenant_id);
+        assert_eq!(created.workspace_id, retried.workspace_id);
+        assert_ne!(created.tenant_id, a.tenant_id);
+        assert!(matches!(
+            store
+                .create_organization(&second, organization.clone())
+                .await,
+            Err(Fault::Conflict)
+        ));
+        let added = CreateWorkspace {
+            id: Uuid::new_v4(),
+            name: "Additional workspace".into(),
+            product: "cloud".into(),
+        };
+        let new_workspace = store
+            .create_workspace(&first, created.tenant_id, added.clone())
+            .await
+            .unwrap();
+        assert_eq!(
+            store
+                .create_workspace(&first, created.tenant_id, added.clone())
+                .await
+                .unwrap()
+                .id,
+            new_workspace.id
+        );
+        assert!(matches!(
+            store
+                .create_workspace(
+                    &first,
+                    created.tenant_id,
+                    CreateWorkspace {
+                        product: "personal".into(),
+                        ..added.clone()
+                    }
+                )
+                .await,
+            Err(Fault::Invalid)
+        ));
+        assert!(matches!(
+            store
+                .create_workspace(&second, created.tenant_id, added.clone())
+                .await,
+            Err(Fault::NotFound)
+        ));
+        assert!(matches!(
+            store
+                .create_workspace(&second, b.tenant_id, added.clone())
+                .await,
+            Err(Fault::Forbidden)
+        ));
+        let second_personal = store
+            .create_workspace(
+                &second,
+                other_initial.tenants[0].id,
+                CreateWorkspace {
+                    id: Uuid::new_v4(),
+                    name: "Private workspace".into(),
+                    product: "personal".into(),
+                },
+            )
+            .await
+            .unwrap();
+        assert!(matches!(
+            store
+                .workspace(&first, other_initial.tenants[0].id, second_personal.id)
+                .await,
+            Err(Fault::NotFound)
+        ));
+        assert!(matches!(
+            store.workspace(&first, a.tenant_id, new_workspace.id).await,
+            Err(Fault::NotFound)
+        ));
+        store
+            .rename_tenant(
+                &first,
+                created.tenant_id,
+                Rename {
+                    name: "Renamed organization".into(),
+                },
+            )
+            .await
+            .unwrap();
+        store
+            .rename_workspace(
+                &first,
+                created.tenant_id,
+                new_workspace.id,
+                Rename {
+                    name: "Renamed workspace".into(),
+                },
+            )
+            .await
+            .unwrap();
+        assert_eq!(
+            store
+                .workspace(&first, created.tenant_id, new_workspace.id)
+                .await
+                .unwrap()
+                .name,
+            "Renamed workspace"
+        );
+        assert!(
+            store
+                .account(&first)
+                .await
+                .unwrap()
+                .tenants
+                .iter()
+                .any(|t| t.id == created.tenant_id && t.name == "Renamed organization")
+        );
+        assert!(matches!(
+            store
+                .rename_workspace(
+                    &second,
+                    created.tenant_id,
+                    new_workspace.id,
+                    Rename {
+                        name: "Denied".into()
+                    }
+                )
+                .await,
+            Err(Fault::NotFound)
+        ));
+        // Revocation is immediate even while the invited identity retains a session.
+        store
+            .revoke_workspace(&first, a.tenant_id, a.workspace_id, second_identity)
+            .await
+            .unwrap();
+        assert!(matches!(
+            store.workspace(&second, a.tenant_id, a.workspace_id).await,
+            Err(Fault::NotFound)
+        ));
+        assert!(
+            store
+                .account(&second)
+                .await
+                .unwrap()
+                .tenants
+                .iter()
+                .any(|t| t.id == a.tenant_id)
+        );
+        store
+            .grant_workspace(&first, a.tenant_id, a.workspace_id, second_identity)
+            .await
+            .unwrap();
+        let replacement_invite = store
+            .invite(
+                &first,
+                a.tenant_id,
+                Invite {
+                    email: format!("{subject_b}@example.test"),
+                    role: "member".into(),
+                },
+            )
+            .await
+            .unwrap();
+        assert!(
+            store
+                .invitations(&first, a.tenant_id)
+                .await
+                .unwrap()
+                .iter()
+                .any(|i| i.id == replacement_invite.id)
+        );
+        let owner = store
+            .members(&first, a.tenant_id)
+            .await
+            .unwrap()
+            .into_iter()
+            .find(|m| m.role == "owner")
+            .unwrap();
+        assert!(matches!(
+            store.remove_member(&first, a.tenant_id, owner.id).await,
+            Err(Fault::NotFound)
+        ));
+        store
+            .remove_member(&first, a.tenant_id, member.id)
+            .await
+            .unwrap();
+        assert!(matches!(
+            store.workspace(&second, a.tenant_id, a.workspace_id).await,
+            Err(Fault::NotFound)
+        ));
+        assert!(matches!(
+            store.accept(&second, &replacement_invite.code).await,
+            Err(Fault::NotFound)
+        ));
+        assert!(
+            !store
+                .account(&second)
+                .await
+                .unwrap()
+                .tenants
+                .iter()
+                .any(|t| t.id == a.tenant_id)
+        );
+        assert!(
+            store
+                .invitations(&first, a.tenant_id)
+                .await
+                .unwrap()
+                .is_empty()
+        );
+        // The reused pooled connection must still default-deny without actor context.
+        let count: i64 = sqlx::query_scalar("SELECT count(*) FROM account_workspaces")
+            .fetch_one(&cloud)
+            .await
+            .unwrap();
+        assert_eq!(count, 0);
         let self_session = store
             .sessions(&second)
             .await

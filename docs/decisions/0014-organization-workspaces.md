@@ -1,0 +1,15 @@
+# ADR 0014 — Organization and workspace lifecycle (BE-03)
+
+Status: implementation slice; independently gated release.
+
+- Verified account holders can create additional organization or institution tenants with an initial workspace without repeating onboarding. Initial creation does not share data, admit contributors, activate paid infrastructure or assign privileged roles to others.
+- Creation accepts random UUID v4 identifiers for the new resources. An exact retry by the rightful creator reuses the resource; a conflicting use fails. No ID grants access. After editing resource names, an old creation request is no longer an exact retry.
+- The private Foundation community and Cloud personal tenants remain separate. Foundation workspaces are Labs only; Cloud personal tenants can host Personal and Cloud, organization tenants Cloud, and institutional tenants Enterprise and Cloud. The server validates this matrix.
+- Workspace opening requires current tenant membership AND an explicit workspace grant. All reads and mutations carry the tenant and resource ID. The directory is not authorization: the connected UI rechecks workspace access on navigation.
+- Verified individual owners may create and rename their own private workspaces and tenant. Existing shared organizational management, including workspace creation, renaming, invitations, member roles and removals, requires verified strong authentication. Creating a new isolated organization with its first workspace is available to any verified account.
+- Member removal does not delete the identity, its personal tenant or other tenants. It revokes pending invitations matching the removed member's verified email, cascades workspace grants, and removes onboarding references within that membership. Workspace-only revocation preserves tenant membership. No owner/administrator removal, self-removal, or transfer is enabled. Invitation acceptance and shared membership mutations use the same transaction-local tenant advisory lock; PostgreSQL also enforces scoped role checks.
+- New migrations grant only the required workspace name update and scoped membership deletion permissions. Scoped managers may read member identity metadata within a transaction for pending-invitation revocation; no global identity lookup is exposed. Active invitation listings never return codes or hashes.
+- Separate Foundation and Cloud stores, existing migration identity roles, and existing OIDC provider boundaries remain. No new services or runtime dependencies. Browser UI uses the existing connected account experience, no production signup or deployment.
+- Destructive tenant/workspace deletion, ownership transfer, invitations via email, administrative MFA step-up UX, organization SSO and detailed workspace-specific role levels remain separately gated. Member access is removed on the next scoped request; independent security testing remains required before production.
+
+Validation: real PostgreSQL runtime-role tests, unit tests, generated contract, proxy allowlist, and disposable browser authentication integration checks.

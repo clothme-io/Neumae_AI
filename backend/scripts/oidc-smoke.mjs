@@ -1,6 +1,7 @@
 // Disposable integration stack only. A real browser exercises the actual Next.js
 // account proxy, preserving the identity provider's redirects and cookie handling.
 import { chromium } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const foundation = 'http://127.0.0.1:3000';
@@ -151,6 +152,57 @@ try {
     'Cloud onboarding must not alter Foundation workspaces',
   );
 
+  stage = 'BE-03 browser organization creation and verified workspace selection';
+  await page.goto(cloud + '/workspaces');
+  await page.getByText('Create an organization', { exact: true }).click();
+  await page.getByLabel('Organization name').fill('Browser-created organization');
+  await page.getByLabel('First workspace name').fill('Browser-created workspace');
+  await page.getByRole('button', { name: 'Create organization', exact: true }).click();
+  await page
+    .getByRole('heading', { name: 'Browser-created workspace', exact: true })
+    .waitFor({ timeout: 30000 });
+  const afterCreation = await call(cloud, 'me');
+  const createdTenant = afterCreation.tenants.find(
+    (t) => t.name === 'Browser-created organization',
+  );
+  const createdWorkspace = afterCreation.workspaces.find(
+    (w) => w.name === 'Browser-created workspace',
+  );
+  check(
+    createdTenant && createdWorkspace && createdTenant.id === createdWorkspace.tenant_id,
+    'Browser organization ownership was not persisted',
+  );
+  const scopedPath = 'tenants/' + createdTenant.id + '/workspaces/' + createdWorkspace.id;
+  check((await call(cloud, scopedPath)).id === createdWorkspace.id, 'Scoped workspace read failed');
+  await call(
+    cloud,
+    'tenants/' + b.tenants[0].id + '/workspaces/' + createdWorkspace.id,
+    'GET',
+    undefined,
+    404,
+  );
+  await call(foundation, scopedPath, 'GET', undefined, 404);
+  stage = 'BE-03 private workspace creation and rename';
+  const input = { id: randomUUID(), name: 'Additional personal workspace', product: 'personal' };
+  const privateCollection = 'tenants/' + b.tenants[0].id + '/workspaces';
+  await call(cloud, privateCollection, 'POST', input, 403, foundation);
+  const newPrivate = await call(cloud, privateCollection, 'POST', input);
+  const repeatedPrivate = await call(cloud, privateCollection, 'POST', input);
+  check(newPrivate.id === repeatedPrivate.id, 'Duplicate workspace created on retry');
+  await call(
+    cloud,
+    privateCollection + '/' + newPrivate.id,
+    'PATCH',
+    { name: 'Renamed private workspace' },
+    204,
+  );
+  check(
+    (await call(cloud, privateCollection + '/' + newPrivate.id)).name ===
+      'Renamed private workspace',
+    'Workspace rename did not persist',
+  );
+  // The default test authentication has no verified strong ACR. Shared administration fails closed.
+  await call(cloud, 'tenants/' + createdTenant.id, 'PATCH', { name: 'Unauthorized rename' }, 403);
   stage = 'Cloud session revocation';
   await call(cloud, 'auth/logout', 'POST', undefined, 204);
   await call(cloud, 'me', 'GET', undefined, 401);

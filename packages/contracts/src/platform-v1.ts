@@ -108,3 +108,28 @@ export type AccountError = Readonly<{
   code: string;
   message: string;
 }>;
+
+export type AccountCreateOrganization = Readonly<{
+  id: string;
+  name: string;
+  kind: 'organization' | 'institution';
+  workspace_id: string;
+  workspace_name: string;
+}>;
+
+export type AccountCreateWorkspace = Readonly<{
+  id: string;
+  name: string;
+  product: 'personal' | 'labs' | 'cloud' | 'enterprise';
+}>;
+
+export type AccountRename = Readonly<{
+  name: string;
+}>;
+
+export type AccountInvitationSummary = Readonly<{
+  id: string;
+  email: string;
+  role: string;
+  expires_at: string;
+}>;

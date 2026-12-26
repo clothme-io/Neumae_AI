@@ -54,4 +54,8 @@ export type {
   AccountError,
   AccountRoleInput,
   AccountCodeInput,
+  AccountCreateOrganization,
+  AccountCreateWorkspace,
+  AccountRename,
+  AccountInvitationSummary,
 } from './platform-v1';
