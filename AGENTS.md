@@ -10,7 +10,7 @@ Read [Neumae-Frontend-Engineering-Standard.md](./Neumae-Frontend-Engineering-Sta
 
 ## Mandatory architecture
 
-- DDD bounded contexts in apps/web/src/modules. Modular monolith, vertical feature slices, dependency inversion. No premature abstractions, micro-frontends or heavy DI framework.
+- DDD bounded contexts in apps/foundation/src/modules and apps/cloud/src/modules; shared account modules in packages/account/src/modules. Modular monolith, vertical feature slices, dependency inversion. No premature abstractions, micro-frontends or heavy DI framework.
 - Clean Architecture: feature/views -> application use cases -> domain and repository ports; infrastructure adapters implement ports. Wire at composition only. Domain is pure TypeScript and framework-independent; app routing composes public module APIs.
 - Enforce SOLID, DRY, KISS, YAGNI, composition over inheritance, separation of concerns, single source of truth, repository/adapter patterns and explicit workflow state transitions. Avoid any, hidden dependency cycles and duplicated knowledge.
 - Keep public contracts in packages/contracts (currently mock-only, future OpenAPI/Rust). Do not invent live endpoints or bypass Rust authorization.

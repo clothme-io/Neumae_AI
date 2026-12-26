@@ -1,5 +1,7 @@
 /** UI-only contract, v0.1. No production endpoints or authorization implied. */
 export const onboardingPaths = [
+  'community-member',
+  'evaluation-contributor',
   'personal',
   'family',
   'researcher',

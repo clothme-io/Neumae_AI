@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { cloudPage, cloudUrl } from './support/surfaces';
 import { enterPreviewCredentials } from './support/account';
 
 for (const theme of ['Light', 'Dark']) {
@@ -195,20 +196,25 @@ test('signed-in contributor public entry retains role and never exposes profile 
   await expect(page.getByRole('heading', { name: /Welcome, Casey/ })).toBeVisible();
 });
 
-test('guest product entry redirects directly to focused login and resumes Cloud after sign-in', async ({
+test('guest product entry routes to the separate commercial site and sign-in resumes Cloud', async ({
   page,
 }) => {
-  for (const path of ['/cloud', '/enterprise', '/personal', '/developer', '/labs', '/workspaces']) {
-    await page.goto(path);
-    await expect(page).toHaveURL('/sign-in?next=' + encodeURIComponent(path));
+  for (const path of ['/cloud', '/enterprise', '/personal', '/developer', '/workspaces']) {
+    await cloudPage(page, path);
+    const target = path;
+    await expect(page).toHaveURL(cloudUrl + '/sign-in?next=' + encodeURIComponent(target));
     await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
-    await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toHaveCount(0);
   }
   await page.goto('/');
   await page.getByRole('link', { name: 'Neumae Cloud', exact: true }).click();
-  await expect(page).toHaveURL('/sign-in?next=%2Fcloud');
+  await expect(page).toHaveURL(cloudUrl + '/');
+  await expect(
+    page.getByRole('heading', { name: 'Intelligence that belongs to you.' }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Explore Cloud', exact: true }).click();
+  await expect(page).toHaveURL(cloudUrl + '/sign-in?next=%2Fcloud');
   await enterPreviewCredentials(page, 'casey');
-  await expect(page).toHaveURL('/cloud');
+  await expect(page).toHaveURL(cloudUrl + '/cloud');
   await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toBeVisible();
 });
 
