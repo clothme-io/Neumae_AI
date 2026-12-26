@@ -11,11 +11,30 @@ for (const theme of ['Light', 'Dark']) {
     await page.goto('/');
     await page.getByRole('button', { name: theme + ' theme' }).click();
     const headline = page.getByRole('heading', {
-      name: 'Free, open-source, open-development, open-weight frontier AI.',
+      name: 'Open-source, open-development, open-weight frontier AI.',
       exact: true,
       level: 1,
     });
     await expect(headline).toBeVisible();
+    const opening = headline.locator('.community-headline-opening');
+    await expect(opening).toHaveText('Open-source, open-development,');
+    if (theme === 'Light') {
+      expect(
+        await opening.evaluate((element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          return range.getClientRects().length;
+        }),
+      ).toBe(1);
+    }
+    expect(
+      await page.locator('.community-intro + .community-tabs').evaluate((element) => {
+        return (
+          element.getBoundingClientRect().top -
+          element.previousElementSibling!.getBoundingClientRect().bottom
+        );
+      }),
+    ).toBeCloseTo(20, 1);
     await expect(
       page.locator('.community-intro').getByRole('heading', {
         name: 'Developed with contribution from all of us.',

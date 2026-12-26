@@ -93,6 +93,10 @@
   max-width: 930px;
   margin: 0 0 14px;
 }
+.community-headline-opening {
+  display: inline-block;
+  max-width: 100%;
+}
 .community-intro h2 {
   font-size: 19px;
   font-weight: 570;
@@ -133,6 +137,9 @@
   gap: 4px 26px;
   border-bottom: 1px solid var(--line);
   margin-bottom: 24px;
+}
+.community-intro + .community-tabs {
+  margin-top: 20px;
 }
 .community-tabs a {
   display: flex;
