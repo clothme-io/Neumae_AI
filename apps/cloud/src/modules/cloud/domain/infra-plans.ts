@@ -382,10 +382,16 @@ export function infraSummary(plan: InfraPlan): readonly { label: string; value: 
     ...common,
   ];
 }
-export function infraHref(kind?: InfraKind, projectId?: string, environment?: string) {
+export function infraHref(
+  kind?: InfraKind,
+  projectId?: string,
+  environment?: string,
+  marketplaceToken?: string,
+) {
   const query = new URLSearchParams();
   if (projectId) query.set('project', projectId);
   if (environment) query.set('environment', environment);
+  if (marketplaceToken) query.set('draft', marketplaceToken);
   return (
     '/cloud/infrastructure' + (kind ? '/' + kind : '') + (query.size ? '?' + query.toString() : '')
   );

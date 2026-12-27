@@ -27,6 +27,7 @@ export type Service = {
   aiPlan?: AIPlan;
   infraPlan?: InfraPlan;
   exampleCents?: number;
+  templateOrigin?: { id: string; version: string; instanceId: string };
   dependencies: readonly string[];
 };
 export const budgetThresholds = ['50', '80', '100'] as const;
