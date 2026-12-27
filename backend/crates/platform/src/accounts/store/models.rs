@@ -36,10 +36,14 @@ row!(
     artifact_format,
     artifact_sha256,
     artifact_bytes,
-    published_at
+    published_at,
+    artifact_available
 );
 impl Store {
-    async fn model_actor(&self, raw: &str) -> Result<(Tx<'_>, Actor, Vec<String>), Fault> {
+    pub(super) async fn model_actor(
+        &self,
+        raw: &str,
+    ) -> Result<(Tx<'_>, Actor, Vec<String>), Fault> {
         if self.service != Service::Foundation {
             return Err(Fault::NotFound);
         }
@@ -150,6 +154,15 @@ impl Store {
             },
             &input,
         )?;
+        if matches!(next, "submitted" | "published") {
+            if self.artifacts.is_none() {
+                return Err(Fault::Unavailable);
+            }
+            let verified: bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM model_artifacts WHERE version_id=$1 AND state='verified')").bind(id).fetch_one(&mut *tx).await?;
+            if !verified {
+                return Err(Fault::Conflict);
+            }
+        }
         let reviewer = if next == "recommended" {
             Some(a.identity.id)
         } else {
@@ -178,7 +191,7 @@ impl Store {
             return Err(Fault::NotFound);
         }
         let mut tx = self.begin().await?;
-        let items=sqlx::query_as("SELECT id,model_id,name,summary,version,card,license,intended_use,limitations,evaluation,artifact_name,artifact_format,artifact_sha256,artifact_bytes,published_at::text FROM model_public_releases ORDER BY published_at DESC LIMIT 100").fetch_all(&mut *tx).await?;
+        let items=sqlx::query_as("SELECT id,model_id,name,summary,version,card,license,intended_use,limitations,evaluation,artifact_name,artifact_format,artifact_sha256,artifact_bytes,published_at::text, $1 AND EXISTS(SELECT 1 FROM model_artifacts a WHERE a.version_id=model_public_releases.id AND a.state='verified') AS artifact_available FROM model_public_releases ORDER BY published_at DESC LIMIT 100").bind(self.artifacts.is_some()).fetch_all(&mut *tx).await?;
         tx.commit().await?;
         Ok(items)
     }
@@ -219,7 +232,7 @@ mod tests {
             evaluation: "Documented evaluation fixture".into(),
             artifact_name: "weights.safetensors".into(),
             artifact_format: "safetensors".into(),
-            artifact_sha256: "a".repeat(64),
+            artifact_sha256: crate::accounts::artifacts::checksum(&[42; 1000]),
             artifact_bytes: "1000".into(),
         }
     }
@@ -245,6 +258,38 @@ mod tests {
         };
         assert!(m::transition(&state, &action("recommend")).is_err());
     }
+    async fn wait_verification(store: &Store, author: &str, id: Uuid, expected: &str) {
+        for _ in 0..100 {
+            let status = store.artifact_status(author, id).await.unwrap();
+            if status.state == expected {
+                return;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+        }
+        panic!("verification did not reach {expected}");
+    }
+    async fn verify_fixture(store: &Store, author: &str, id: Uuid) {
+        let data = axum::body::Bytes::from_static(&[42; 1000]);
+        assert!(
+            store
+                .artifact_upload(author, id, 1, data.clone())
+                .await
+                .is_err()
+        );
+        store
+            .artifact_upload(author, id, 0, data.clone())
+            .await
+            .unwrap();
+        store.artifact_upload(author, id, 0, data).await.unwrap();
+        assert!(matches!(
+            store
+                .artifact_upload(author, id, 0, axum::body::Bytes::from_static(&[41; 1000]))
+                .await,
+            Err(Fault::Conflict)
+        ));
+        store.artifact_verify(author, id).await.unwrap();
+        wait_verification(store, author, id, "verified").await;
+    }
     #[tokio::test]
     #[ignore = "requires disposable Foundation PostgreSQL and migration owner"]
     async fn real_database_model_release_registry() {
@@ -255,7 +300,9 @@ mod tests {
             PgPool::connect(&std::env::var("NEUMAE_BE04_TEST_FOUNDATION_MIGRATION_URL").unwrap())
                 .await
                 .unwrap();
-        let store = Store::new(pool.clone(), Service::Foundation);
+        let storage = std::sync::Arc::new(crate::accounts::artifacts::tests::Memory::default());
+        let store =
+            Store::new(pool.clone(), Service::Foundation).with_artifacts(Some(storage.clone()));
         let (author, author_id) = actor(&store, true).await;
         let (reviewer, reviewer_id) = actor(&store, true).await;
         let (releaser, releaser_id) = actor(&store, true).await;
@@ -340,6 +387,39 @@ mod tests {
                 .await
                 .is_err()
         );
+        assert!(matches!(
+            store.model_action(&author, id, action("submit")).await,
+            Err(Fault::Conflict)
+        ));
+        assert!(
+            store
+                .artifact_upload(
+                    &outsider,
+                    id,
+                    0,
+                    axum::body::Bytes::from_static(&[42; 1000])
+                )
+                .await
+                .is_err()
+        );
+        assert!(
+            store
+                .artifact_upload(&weak, id, 0, axum::body::Bytes::from_static(&[42; 1000]))
+                .await
+                .is_err()
+        );
+        assert!(store.artifact_download(None, id, 0).await.is_err());
+        verify_fixture(&store, &author, id).await;
+        assert!(store.artifact_download(None, id, 0).await.is_err());
+        assert_eq!(
+            store
+                .artifact_download(Some(&author), id, 0)
+                .await
+                .unwrap()
+                .0
+                .as_ref(),
+            &[42; 1000]
+        );
         store
             .model_action(&author, id, action("submit"))
             .await
@@ -378,7 +458,20 @@ mod tests {
             .unwrap();
         let releases = store.model_registry().await.unwrap();
         let release = releases.iter().find(|v| v.id == id).unwrap();
-        assert_eq!(release.artifact_sha256, "a".repeat(64));
+        assert_eq!(
+            release.artifact_sha256,
+            crate::accounts::artifacts::checksum(&[42; 1000])
+        );
+        assert!(release.artifact_available);
+        assert_eq!(
+            store
+                .artifact_download(None, id, 0)
+                .await
+                .unwrap()
+                .0
+                .as_ref(),
+            &[42; 1000]
+        );
         let public = serde_json::to_string(release).unwrap();
         assert!(
             !public.contains(&author_id.to_string())
@@ -395,6 +488,7 @@ mod tests {
             .model_action(&releaser, id, action("withdraw"))
             .await
             .unwrap();
+        assert!(store.artifact_download(None, id, 0).await.is_err());
         assert!(
             store
                 .model_registry()
@@ -424,6 +518,7 @@ mod tests {
         rejected.version = "0.2.0".into();
         let rejected_id = rejected.id;
         store.model_version(&author, model, rejected).await.unwrap();
+        verify_fixture(&store, &author, rejected_id).await;
         store
             .model_action(&author, rejected_id, action("submit"))
             .await
@@ -445,6 +540,90 @@ mod tests {
                 .unwrap()
                 .iter()
                 .all(|v| v.id != rejected_id)
+        );
+        let mut wrong = version();
+        wrong.version = "0.3.0".into();
+        let wrong_id = wrong.id;
+        store.model_version(&author, model, wrong).await.unwrap();
+        store
+            .artifact_upload(
+                &author,
+                wrong_id,
+                0,
+                axum::body::Bytes::from_static(&[99; 1000]),
+            )
+            .await
+            .unwrap();
+        store.artifact_verify(&author, wrong_id).await.unwrap();
+        wait_verification(&store, &author, wrong_id, "failed").await;
+        assert!(
+            store
+                .model_action(&author, wrong_id, action("submit"))
+                .await
+                .is_err()
+        );
+        assert!(
+            store
+                .artifact_download(Some(&author), wrong_id, 0)
+                .await
+                .is_err()
+        );
+        let mut multi = version();
+        multi.version = "0.4.0".into();
+        let first = axum::body::Bytes::from(vec![7; crate::accounts::artifacts::CHUNK_SIZE]);
+        let last = axum::body::Bytes::from_static(b"tail");
+        let mut digest = Sha256::new();
+        digest.update(&first);
+        digest.update(&last);
+        multi.artifact_sha256 = format!("{:x}", digest.finalize());
+        multi.artifact_bytes = (first.len() + last.len()).to_string();
+        let multi_id = multi.id;
+        store.model_version(&author, model, multi).await.unwrap();
+        assert!(
+            store
+                .artifact_upload(&author, multi_id, 1, last.clone())
+                .await
+                .is_err()
+        );
+        assert!(
+            store
+                .artifact_upload(&author, multi_id, 0, last.clone())
+                .await
+                .is_err()
+        );
+        store
+            .artifact_upload(&author, multi_id, 0, first.clone())
+            .await
+            .unwrap();
+        let partial = store.artifact_status(&author, multi_id).await.unwrap();
+        assert_eq!(partial.next_chunk, "1");
+        assert_eq!(partial.uploaded_bytes, first.len().to_string());
+        assert!(store.artifact_verify(&author, multi_id).await.is_err());
+        store
+            .artifact_upload(&author, multi_id, 1, last.clone())
+            .await
+            .unwrap();
+        store.artifact_verify(&author, multi_id).await.unwrap();
+        wait_verification(&store, &author, multi_id, "verified").await;
+        assert_eq!(
+            store
+                .artifact_download(Some(&author), multi_id, 1)
+                .await
+                .unwrap()
+                .0,
+            last
+        );
+        assert!(
+            store
+                .artifact_download(Some(&outsider), multi_id, 0)
+                .await
+                .is_err()
+        );
+        assert!(
+            Store::new(pool.clone(), Service::Cloud)
+                .artifact_download(None, multi_id, 0)
+                .await
+                .is_err()
         );
         let count: i64 = sqlx::query_scalar("SELECT count(*) FROM model_versions")
             .fetch_one(&pool)

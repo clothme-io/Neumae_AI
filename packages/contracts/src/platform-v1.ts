@@ -314,4 +314,13 @@ export type ModelPublicRelease = Readonly<{
   name: string;
   summary: string;
   published_at: string;
+  artifact_available: boolean;
+}>;
+
+export type ModelArtifactProgress = Readonly<{
+  state: 'not-uploaded' | 'uploading' | 'verifying' | 'verified' | 'failed';
+  next_chunk: string;
+  uploaded_bytes: string;
+  chunk_bytes: string;
+  available: boolean;
 }>;

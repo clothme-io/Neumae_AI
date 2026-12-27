@@ -83,4 +83,5 @@ export type {
   ModelRegistryState,
   ModelReleaseAction,
   ModelPublicRelease,
+  ModelArtifactProgress,
 } from './platform-v1';

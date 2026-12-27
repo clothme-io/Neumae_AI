@@ -22,3 +22,8 @@ Read [Neumae-Frontend-Engineering-Standard.md](./Neumae-Frontend-Engineering-Sta
 - Server Components by default; interactive islands use Client Components. Keep secrets and server composition out of browser code.
 - All changes must pass pnpm check:architecture, lint, typecheck, unit tests, formatting and production build; run browser tests for UI changes. Record any actual blocker or unverified test.
 - Material technical choices and exceptions require an ADR in docs/decisions. Add dependencies only when needed.
+
+## Concurrent agent collaboration
+
+- Before every implementation, review remote main, recent commits and all open pull requests. Compare their changed files against the intended scope; update the working baseline and reconcile overlaps before editing.
+- Recheck the latest main and open pull requests immediately before committing or merging. Use a focused branch and explicit file list; preserve all unrelated changes and never force-push, reset, or overwrite another agent's work. If an overlap cannot be reconciled safely, ask the founder before proceeding.

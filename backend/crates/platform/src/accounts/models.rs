@@ -165,4 +165,5 @@ pub struct PublicRelease {
     pub artifact_sha256: String,
     pub artifact_bytes: String,
     pub published_at: String,
+    pub artifact_available: bool,
 }

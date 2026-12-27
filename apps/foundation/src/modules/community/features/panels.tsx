@@ -205,7 +205,7 @@ export function StatusPanel() {
     return (
       <SidePanel title="Project status" Icon={Brain}>
         <ConnectedPublicModels summary />
-        <p className="community-note">Weight storage and live inference are not connected.</p>
+        <p className="community-note">Live inference is not connected.</p>
       </SidePanel>
     );
   return (
