@@ -17,6 +17,12 @@ async function enterAI(page: Page) {
     .getByRole('link', { name: 'AI workspace', exact: true })
     .click();
   await expect(page.getByRole('heading', { name: 'Artificial intelligence' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Research workspace', exact: true })).toHaveCount(
+    0,
+  );
+  await expect(page.getByRole('heading', { name: 'Continuous learning', exact: true })).toHaveCount(
+    0,
+  );
 }
 async function createProject(page: Page) {
   await page
@@ -24,6 +30,9 @@ async function createProject(page: Page) {
     .getByRole('link', { name: 'Projects', exact: true })
     .click();
   await page.getByRole('button', { name: 'Create a project', exact: true }).click();
+  await expect(
+    page.getByRole('option', { name: 'AI research environment', exact: true }),
+  ).toHaveCount(0);
   await page.getByLabel('Project name').fill('AI support');
   await page.getByRole('button', { name: 'Create project draft' }).click();
   await expect(page.getByRole('heading', { name: 'AI support' })).toBeVisible();
