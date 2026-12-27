@@ -1,0 +1,3 @@
+# NC-0002 — Cloud preview adapter and deployment state boundary
+
+Accepted for NC-UX-F.01/F.02. The Cloud preview state is owned by a scope-keyed composition root with an injected synchronous repository port. Commands and results are frontend-only; no speculative HTTP endpoints or mappings to unapproved backend status enums are introduced. The connected-account boundary is unchanged. The deployment lifecycle simulator is opt-in, local and independent from saved service plans. An authorized asynchronous backend adapter requires an approved OpenAPI operation and separate integration review. This avoids misrepresenting previews as live infrastructure, while establishing a typed seam to migrate existing plan workflows.

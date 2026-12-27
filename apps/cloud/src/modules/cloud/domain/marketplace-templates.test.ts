@@ -87,7 +87,7 @@ describe('template planning', () => {
     expect(updated.services[0]).toMatchObject({
       state: 'planned',
       environment: 'Development',
-      dependencies: ['instance:db', 'instance:cache'],
+      dependencies: ['instance--db', 'instance--cache'],
       templateOrigin: { id: 'web-stack', instanceId: 'instance' },
     });
     expect(updated.services.every((s) => s.environment === 'Development')).toBe(true);

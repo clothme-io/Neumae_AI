@@ -166,7 +166,7 @@ export function applyTemplate(
   if (!template || !instanceId || project.example || !isEnvironment(environment)) return project;
   const plans = buildTemplatePlans(template, prefs);
   if (!plans) return project;
-  const ids = Object.fromEntries(plans.map(({ node }) => [node.key, instanceId + ':' + node.key]));
+  const ids = Object.fromEntries(plans.map(({ node }) => [node.key, instanceId + '--' + node.key]));
   if (project.services.some((s) => Object.values(ids).includes(s.id))) return project;
   let updated = project;
   for (const { node, plan } of plans) {

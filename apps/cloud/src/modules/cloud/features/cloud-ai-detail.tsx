@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, BrainCircuit, Radio } from 'lucide-react';
 import { Alert, Button, Card, Progress } from '@neumae/ui';
 import { resolveScope, usePreview, WorkspaceDirectory } from '@neumae/account/tenancy';
+import { operationsHref } from '../domain/observability';
 import { aiHref } from '../domain/ai-plans';
 import { projectHref, type Service } from '../domain/projects';
 import { useCloudProjects } from './project-preview';
@@ -45,6 +46,12 @@ function AIPlanDetail({ service, projectId }: { service: Service; projectId: str
             {service.state === 'example' ? 'Illustrative service' : 'Plan saved · not deployed'}
           </p>
         </div>
+        <Link
+          className="cloud-back-link"
+          href={operationsHref('deployments', projectId, service.environment, service.id)}
+        >
+          Deployment activity
+        </Link>
         <Link className="cloud-back-link" href={projectHref(projectId, service.environment)}>
           View project
         </Link>

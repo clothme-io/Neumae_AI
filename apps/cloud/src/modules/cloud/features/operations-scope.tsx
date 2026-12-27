@@ -26,7 +26,7 @@ export function OperationsScope({
   children,
 }: {
   context: OperationsContext;
-  name: 'observability' | 'pricing' | 'billing' | 'marketplace' | 'templates';
+  name: 'observability' | 'pricing' | 'billing' | 'marketplace' | 'templates' | 'deployments';
   children: (selection: OperationsSelection) => ReactNode;
 }) {
   const { state } = usePreview();
@@ -75,7 +75,7 @@ function Selection({
   name,
   ...initial
 }: OperationsSelection & {
-  name: 'observability' | 'pricing' | 'billing' | 'marketplace' | 'templates';
+  name: 'observability' | 'pricing' | 'billing' | 'marketplace' | 'templates' | 'deployments';
   children: (selection: OperationsSelection) => ReactNode;
 }) {
   const [projectId, setProject] = useState(initial.projectId);
@@ -100,6 +100,7 @@ function Selection({
                 pricing: 'Pricing & cost explorer',
                 marketplace: 'Provider marketplace',
                 templates: 'Deployment templates',
+                deployments: 'Deployments',
               }[name]
             }
           </h1>
@@ -111,6 +112,7 @@ function Selection({
                 pricing: 'Start with what you need and what you can spend.',
                 marketplace: 'Find infrastructure that fits your workload and budget.',
                 templates: 'Start with a ready-made configuration for your project.',
+                deployments: 'Follow service configuration, deployment progress and activity.',
               }[name]
             }
           </p>

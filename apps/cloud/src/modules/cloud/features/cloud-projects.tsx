@@ -327,6 +327,12 @@ function ProjectWorkspace({
           >
             Templates
           </Link>
+          <Link
+            className={buttonClass('secondary')}
+            href={operationsHref('deployments', project.id, environment)}
+          >
+            Deployments
+          </Link>
           <Button aria-expanded={adding} onClick={() => setAdding(!adding)}>
             <Plus size={16} aria-hidden="true" /> Add service
           </Button>

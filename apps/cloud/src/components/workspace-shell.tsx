@@ -18,6 +18,7 @@ import {
   Calculator,
   Receipt,
   Store,
+  ListChecks,
 } from 'lucide-react';
 import { productName } from '@neumae/brand';
 import { WorkspaceFrame, type NavigationItem } from '@neumae/account/chrome';
@@ -62,6 +63,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
             { href: '/cloud/projects', label: 'Projects', Icon: FolderKanban },
             { href: '/cloud/infrastructure', label: 'Infrastructure', Icon: Server },
             { href: '/cloud/ai', label: 'AI workspace', Icon: Brain },
+            { href: '/cloud/deployments', label: 'Deployments', Icon: ListChecks },
             { href: '/cloud/observability', label: 'Observability', Icon: Activity },
             { href: '/cloud/pricing', label: 'Pricing', Icon: Calculator },
             { href: '/cloud/billing', label: 'Usage & billing', Icon: Receipt },
