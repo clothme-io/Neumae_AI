@@ -6,6 +6,7 @@ import type { InfraPlan } from '../domain/infra-plans';
 import type { AIPlan } from '../domain/ai-plans';
 import type { Draft, GoalId } from '../domain/goals';
 import type { MarketplaceDraft, MarketplaceRequirements } from '../domain/marketplace';
+import type { StackPreferences } from '../domain/stack-builder';
 import type { TemplatePreferences } from '../domain/templates';
 import {
   cloudScopeKey,
@@ -22,6 +23,7 @@ type ProjectPreview = {
     environment: Environment,
     input: MarketplaceRequirements,
   ) => string | undefined;
+  saveStack: (projectId: string, environment: Environment, prefs: StackPreferences) => boolean;
   saveTemplate: (
     projectId: string,
     environment: Environment,
@@ -110,6 +112,10 @@ function ScopedPreview({
     });
     return result.ok ? result.id : undefined;
   }
+  function saveStack(projectId: string, environment: Environment, prefs: StackPreferences) {
+    return execute({ kind: 'save-stack', id: crypto.randomUUID(), projectId, environment, prefs })
+      .ok;
+  }
   function saveTemplate(
     projectId: string,
     environment: Environment,
@@ -165,6 +171,7 @@ function ScopedPreview({
         marketplaceDraft: snapshot.marketplaceDraft,
         prepareMarketplacePlan,
         saveTemplate,
+        saveStack,
         createProject,
         openExample,
         savePlan,

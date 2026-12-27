@@ -17,6 +17,7 @@ import {
 } from '@neumae/ui';
 import { resolveScope, usePreview, WorkspaceDirectory } from '@neumae/account/tenancy';
 import { useCloudProjects } from './project-preview';
+import { StackTopology } from './stack-topology';
 import {
   environments,
   exampleUsage,
@@ -261,6 +262,7 @@ function ProjectWorkspace({
   const [selectedId, setSelectedId] = useState<string>();
   const [adding, setAdding] = useState(false);
   const services = servicesIn(project, environment);
+  const stacks = project.stackDrafts?.filter((s) => s.environment === environment) ?? [];
   const selected = services.find((service) => service.id === selectedId);
   function changeEnvironment(value: string) {
     if (!isEnvironment(value)) return;
@@ -413,6 +415,44 @@ function ProjectWorkspace({
           </Button>
         ))}
       </div>
+      {view !== 'Activity' && stacks.length > 0 && (
+        <section className="page-stack" aria-label="Stack blueprints">
+          <h2>Stack blueprints</h2>
+          {stacks.map((stack) => (
+            <Card key={stack.id} className="cloud-service-detail">
+              <h3>{stack.preferences.name}</h3>
+              <p>
+                {stack.nodes.length} components · {stack.preferences.provider} ·{' '}
+                {stack.preferences.region}
+              </p>
+              <p className="muted-copy">Blueprint only · not deployed · {stack.recipeVersion}</p>
+              <dl className="cloud-plan-summary">
+                <div>
+                  <dt>Budget preference</dt>
+                  <dd>{stack.preferences.monthlyBudget} USD/month</dd>
+                </div>
+                <div>
+                  <dt>Selected markup</dt>
+                  <dd>{stack.preferences.markupPreference}%</dd>
+                </div>
+                <div>
+                  <dt>Template default markup</dt>
+                  <dd>{stack.defaultMarkup}%</dd>
+                </div>
+                <div>
+                  <dt>Reliability preference</dt>
+                  <dd>{stack.preferences.reliability}</dd>
+                </div>
+              </dl>
+              <details className="cloud-service-detail">
+                <summary>View blueprint topology and update coverage</summary>
+                <p>{stack.maintenanceScope}</p>
+                <StackTopology nodes={stack.nodes} />
+              </details>
+            </Card>
+          ))}
+        </section>
+      )}
       {view === 'Activity' ? (
         <section aria-label="Project activity" className="cloud-project-activity">
           {project.events

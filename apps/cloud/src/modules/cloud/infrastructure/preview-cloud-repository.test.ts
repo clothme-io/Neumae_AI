@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { previewCloudRepository as repo } from './preview-cloud-repository';
 import { type CloudResult, type CloudScope } from '../application/cloud-repository';
 import { initialInfraPlan } from '../domain/infra-plans';
+import { initialStackPreferences } from '../domain/stack-builder';
 const scope = { identityId: 'user-a', tenantId: 'tenant-a', workspaceId: 'cloud-a' };
 function accepted(result: CloudResult) {
   if (!result.ok) throw new Error(result.reason);
@@ -57,6 +58,33 @@ describe('Cloud preview repository boundary', () => {
     });
     expect(
       repo.execute(scope, snapshot, { ...command, plan: { ...command.plan, budget: '-1' } }),
+    ).toEqual({ ok: false, reason: 'invalid-input' });
+  });
+  it('saves stack blueprints only in the selected scope and environment, with no service mutations', () => {
+    const snapshot = accepted(repo.execute(scope, repo.initial(scope), projectCommand));
+    const command = {
+      kind: 'save-stack' as const,
+      id: 'stack',
+      projectId: 'project',
+      environment: 'Staging' as const,
+      prefs: { ...initialStackPreferences('kubernetes-backend', '100'), name: 'Backend' },
+    };
+    expect(repo.execute({ ...scope, tenantId: 'other' }, snapshot, command)).toEqual({
+      ok: false,
+      reason: 'scope-unavailable',
+    });
+    const updated = accepted(repo.execute(scope, snapshot, command));
+    expect(updated.projects[0].services).toEqual([]);
+    expect(updated.projects[0].stackDrafts?.[0]).toMatchObject({
+      environment: 'Staging',
+      defaultMarkup: '25',
+    });
+    expect(repo.execute(scope, updated, command)).toEqual({ ok: false, reason: 'invalid-input' });
+    expect(
+      repo.execute(scope, snapshot, {
+        ...command,
+        prefs: { ...command.prefs, markupPreference: '5' },
+      }),
     ).toEqual({ ok: false, reason: 'invalid-input' });
   });
   it('preserves marketplace and template scoping and treats an unchanged budget as success', () => {

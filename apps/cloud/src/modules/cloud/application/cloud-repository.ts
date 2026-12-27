@@ -4,6 +4,7 @@ import type { InfraPlan } from '../domain/infra-plans';
 import type { Draft, GoalId } from '../domain/goals';
 import type { MarketplaceDraft, MarketplaceRequirements } from '../domain/marketplace';
 import type { BudgetThreshold, Environment, Project, ProjectType } from '../domain/projects';
+import type { StackPreferences } from '../domain/stack-builder';
 import type { TemplatePreferences } from '../domain/templates';
 
 export type CloudScope = Readonly<{ identityId: string; tenantId: string; workspaceId: string }>;
@@ -20,6 +21,7 @@ export type CloudCommand =
   | { kind: 'create-project'; id: string; name: string; type: ProjectType; budget: string }
   | { kind: 'open-example' }
   | ({ kind: 'prepare-marketplace'; id: string; input: MarketplaceRequirements } & Target)
+  | ({ kind: 'save-stack'; id: string; prefs: StackPreferences } & Target)
   | ({ kind: 'save-template'; id: string; templateId: string; prefs: TemplatePreferences } & Target)
   | { kind: 'save-budget'; projectId: string; budget: string; threshold: BudgetThreshold }
   | ({ kind: 'save-infrastructure'; id: string; plan: InfraPlan } & Target)
