@@ -53,7 +53,7 @@ export function scopedServices(
     );
 }
 export function operationsHref(
-  path: 'observability' | 'pricing',
+  path: 'observability' | 'pricing' | 'billing',
   project?: string,
   environment?: Environment,
   service?: string,

@@ -76,6 +76,12 @@ function InfraDetail({ projectId, service }: { projectId: string; service: Servi
           </p>
         </div>
         <div className="cloud-ai-project-actions">
+          <Link
+            className="cloud-back-link"
+            href={operationsHref('billing', projectId, service.environment, service.id)}
+          >
+            Usage & billing
+          </Link>
           <Link className="cloud-back-link" href={projectHref(projectId, service.environment)}>
             View project
           </Link>

@@ -287,6 +287,12 @@ function ProjectWorkspace({
         <div className="cloud-ai-project-actions">
           <Link
             className={buttonClass('secondary')}
+            href={operationsHref('billing', project.id, environment)}
+          >
+            Usage & billing
+          </Link>
+          <Link
+            className={buttonClass('secondary')}
             href={operationsHref('observability', project.id, environment)}
           >
             Observability

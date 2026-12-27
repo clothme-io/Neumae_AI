@@ -11,15 +11,18 @@ import {
   type Environment,
   type Project,
   type ProjectType,
+  type BudgetThreshold,
 } from '../domain/projects';
 import { validInfraPlan, type InfraPlan } from '../domain/infra-plans';
 import { validAIPlan, type AIPlan } from '../domain/ai-plans';
-import { findGoal, validDraft, type Draft, type GoalId } from '../domain/goals';
+import { findGoal, validDraft, validBudget, type Draft, type GoalId } from '../domain/goals';
+import { isBudgetThreshold, updateBudgetPreference } from '../domain/billing-preview';
 
 type ProjectPreview = {
   projects: readonly Project[];
   createProject: (name: string, type: ProjectType, budget: string) => string | undefined;
   openExample: () => string;
+  saveBudgetPreference: (projectId: string, budget: string, threshold: BudgetThreshold) => boolean;
   saveInfraPlan: (
     projectId: string,
     environment: Environment,
@@ -58,6 +61,21 @@ function ScopedPreview({ children, enabled }: { children: ReactNode; enabled: bo
         current.some((project) => project.id === example.id) ? current : [...current, example],
       );
     return example.id;
+  }
+  function saveBudgetPreference(projectId: string, budget: string, threshold: BudgetThreshold) {
+    if (
+      !enabled ||
+      !validBudget(budget) ||
+      !isBudgetThreshold(threshold) ||
+      !projects.some((project) => project.id === projectId && !project.example)
+    )
+      return false;
+    setProjects((current) =>
+      current.map((project) =>
+        project.id === projectId ? updateBudgetPreference(project, budget, threshold) : project,
+      ),
+    );
+    return true;
   }
   function savePlan(projectId: string, goal: GoalId, environment: Environment, draft: Draft) {
     const definition = findGoal(goal);
@@ -110,7 +128,15 @@ function ScopedPreview({ children, enabled }: { children: ReactNode; enabled: bo
   }
   return (
     <Context.Provider
-      value={{ projects, createProject, openExample, savePlan, saveAIPlan, saveInfraPlan }}
+      value={{
+        projects,
+        createProject,
+        openExample,
+        savePlan,
+        saveAIPlan,
+        saveInfraPlan,
+        saveBudgetPreference,
+      }}
     >
       {children}
     </Context.Provider>

@@ -26,7 +26,7 @@ export function OperationsScope({
   children,
 }: {
   context: OperationsContext;
-  name: 'observability' | 'pricing';
+  name: 'observability' | 'pricing' | 'billing';
   children: (selection: OperationsSelection) => ReactNode;
 }) {
   const { state } = usePreview();
@@ -75,7 +75,7 @@ function Selection({
   name,
   ...initial
 }: OperationsSelection & {
-  name: 'observability' | 'pricing';
+  name: 'observability' | 'pricing' | 'billing';
   children: (selection: OperationsSelection) => ReactNode;
 }) {
   const [projectId, setProject] = useState(initial.projectId);
@@ -92,11 +92,19 @@ function Selection({
       )}
       <div className="page-heading">
         <div>
-          <h1>{name === 'observability' ? 'Observability' : 'Pricing & cost explorer'}</h1>
+          <h1>
+            {name === 'observability'
+              ? 'Observability'
+              : name === 'billing'
+                ? 'Usage & billing'
+                : 'Pricing & cost explorer'}
+          </h1>
           <p className="lead">
             {name === 'observability'
               ? 'Understand how your services are running.'
-              : 'Start with what you need and what you can spend.'}
+              : name === 'billing'
+                ? 'Understand usage, budget preferences and billing.'
+                : 'Start with what you need and what you can spend.'}
           </p>
         </div>
       </div>
