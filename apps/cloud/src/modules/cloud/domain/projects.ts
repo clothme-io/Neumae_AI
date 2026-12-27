@@ -1,4 +1,10 @@
-import { infraGoal, validInfraPlan, type InfraPlan } from './infra-plans';
+import {
+  infraGoal,
+  isResourcePlan,
+  validInfraPlan,
+  type InfraPlan,
+  type ServiceGoal,
+} from './infra-plans';
 import { validAIPlan, type AIPlan } from './ai-plans';
 import { findGoal, validBudget, type Draft, type GoalId } from './goals';
 
@@ -14,7 +20,7 @@ export type ProjectType = (typeof projectTypes)[number];
 export type Service = {
   id: string;
   name: string;
-  goal: GoalId;
+  goal: ServiceGoal;
   environment: Environment;
   state: 'planned' | 'example';
   draft?: Draft;
@@ -143,7 +149,9 @@ export function addInfraPlan(
         goal: infraGoal(plan.kind),
         environment,
         state: 'planned',
-        infraPlan: { ...plan, name },
+        infraPlan: isResourcePlan(plan)
+          ? { ...plan, name, settings: { ...plan.settings } }
+          : { ...plan, name },
         dependencies: [],
       },
     ],

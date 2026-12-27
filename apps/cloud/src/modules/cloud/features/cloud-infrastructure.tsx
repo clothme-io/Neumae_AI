@@ -46,6 +46,7 @@ const catalogIcons = {
   application: Rocket,
   database: Database,
   storage: FolderOpen,
+  volume: HardDrive,
   cache: Zap,
   messaging: MessagesSquare,
   network: Network,
@@ -191,34 +192,21 @@ function Infrastructure({
           <div className="cloud-goal-grid">
             {items.map((item) => {
               const Icon = catalogIcons[item.id as keyof typeof catalogIcons] ?? Box;
-              const href = item.kind
-                ? infraHref(item.kind, projectId, env)
-                : item.legacyGoal
-                  ? '/cloud/create/' +
-                    item.legacyGoal +
-                    (projectId
-                      ? '?project=' + encodeURIComponent(projectId) + '&environment=' + env
-                      : '')
-                  : undefined;
+              const href = infraHref(item.kind, projectId, env);
               const content = (
                 <>
                   <div className="cloud-goal-icon">
                     <Icon size={26} strokeWidth={1.6} aria-hidden="true" />
-                    {href && <ArrowUpRight size={16} aria-hidden="true" />}
+                    <ArrowUpRight size={16} aria-hidden="true" />
                   </div>
                   <h3>{item.title}</h3>
                   <p>{item.description}</p>
-                  {!href && <p className="muted-copy">Planned</p>}
                 </>
               );
-              return href ? (
+              return (
                 <Link className="cloud-goal-card" key={item.id} href={href}>
                   {content}
                 </Link>
-              ) : (
-                <div className="cloud-infra-planned" key={item.id}>
-                  {content}
-                </div>
               );
             })}
           </div>
