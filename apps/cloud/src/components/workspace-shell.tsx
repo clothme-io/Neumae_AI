@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   Activity,
   Calculator,
+  Receipt,
 } from 'lucide-react';
 import { productName } from '@neumae/brand';
 import { WorkspaceFrame, type NavigationItem } from '@neumae/account/chrome';
@@ -62,6 +63,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
             { href: '/cloud/ai', label: 'AI workspace', Icon: Brain },
             { href: '/cloud/observability', label: 'Observability', Icon: Activity },
             { href: '/cloud/pricing', label: 'Pricing', Icon: Calculator },
+            { href: '/cloud/billing', label: 'Usage & billing', Icon: Receipt },
             { href: '/templates', label: 'Templates', Icon: LayoutTemplate },
             ...(workspacePath && selected?.tenant.kind === 'organization'
               ? [{ href: workspacePath + '/members', label: 'Team', Icon: UsersRound }]

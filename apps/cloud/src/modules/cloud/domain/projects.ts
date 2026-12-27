@@ -29,11 +29,14 @@ export type Service = {
   exampleCents?: number;
   dependencies: readonly string[];
 };
+export const budgetThresholds = ['50', '80', '100'] as const;
+export type BudgetThreshold = (typeof budgetThresholds)[number];
 export type Project = {
   id: string;
   name: string;
   type: ProjectType;
   budget: string;
+  budgetAlertThreshold?: BudgetThreshold;
   services: readonly Service[];
   events: readonly { description: string; environment?: Environment }[];
   example: boolean;
