@@ -82,3 +82,13 @@ The normal account entry has no identity selector or unfinished authentication c
 ## Independent applications and deployment
 
 See [ADR 0010](docs/decisions/0010-foundation-cloud-boundaries.md) for local review, public URL configuration, Railway service build/start commands, and pending identity and deployment decisions.
+
+### Independent Neumae AI frontend (NAI-UI-17A/B)
+
+The dedicated contributor application is in `apps/ai` (port 3002). Run
+`pnpm dev:ai` or `pnpm build:ai` independently. This is a development-only
+frontend preview of the Open Frontier landing, contributor workspace and
+Shared Success Programme; it does not enable authentication, training,
+financial transactions or model publication. Existing Foundation Labs is
+preserved. See [AI integration handoff](docs/ai/NAI-UI-17A-B-frontend-handoff.md)
+and [NAI-0001](docs/decisions/NAI-0001-independent-ai-frontend.md).

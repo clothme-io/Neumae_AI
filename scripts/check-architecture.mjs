@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 
-const appRoots = ['foundation', 'cloud'].map((app) => path.resolve('apps', app, 'src'));
+const appRoots = ['foundation', 'cloud', 'ai'].map((app) => path.resolve('apps', app, 'src'));
 const accountModules = path.resolve('packages/account/src/modules');
 const moduleRoots = [...appRoots.map((root) => path.join(root, 'modules')), accountModules];
 const moduleRoot = (file) => moduleRoots.find((root) => file.startsWith(root + path.sep));

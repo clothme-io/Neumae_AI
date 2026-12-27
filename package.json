@@ -7,7 +7,7 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "dev": "turbo dev --filter=@neumae/foundation --filter=@neumae/cloud",
+    "dev": "turbo dev --filter=@neumae/foundation --filter=@neumae/cloud --filter=@neumae/ai",
     "build": "turbo build",
     "start": "pnpm --filter @neumae/foundation start",
     "lint": "turbo lint && node apps/foundation/node_modules/eslint/bin/eslint.js --config apps/foundation/eslint.config.mjs packages/account/src",
@@ -22,7 +22,10 @@
     "dev:cloud": "pnpm --filter @neumae/cloud dev",
     "build:foundation": "pnpm --filter @neumae/foundation build",
     "build:cloud": "pnpm --filter @neumae/cloud build",
-    "start:cloud": "pnpm --filter @neumae/cloud start"
+    "start:cloud": "pnpm --filter @neumae/cloud start",
+    "dev:ai": "pnpm --filter @neumae/ai dev",
+    "build:ai": "pnpm --filter @neumae/ai build",
+    "start:ai": "pnpm --filter @neumae/ai start"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
