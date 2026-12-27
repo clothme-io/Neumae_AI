@@ -1,28 +1,18 @@
 'use client';
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
 import { resolveScope, usePreview } from '@neumae/account/tenancy';
+import type { Environment, Project, ProjectType, BudgetThreshold } from '../domain/projects';
+import type { InfraPlan } from '../domain/infra-plans';
+import type { AIPlan } from '../domain/ai-plans';
+import type { Draft, GoalId } from '../domain/goals';
+import type { MarketplaceDraft, MarketplaceRequirements } from '../domain/marketplace';
+import type { TemplatePreferences } from '../domain/templates';
 import {
-  addPlan,
-  addAIPlan,
-  addInfraPlan,
-  isEnvironment,
-  exampleProject,
-  newProject,
-  type Environment,
-  type Project,
-  type ProjectType,
-  type BudgetThreshold,
-} from '../domain/projects';
-import { validInfraPlan, type InfraPlan } from '../domain/infra-plans';
-import { validAIPlan, type AIPlan } from '../domain/ai-plans';
-import { findGoal, validDraft, validBudget, type Draft, type GoalId } from '../domain/goals';
-import {
-  validMarketplaceRequirements,
-  type MarketplaceDraft,
-  type MarketplaceRequirements,
-} from '../domain/marketplace';
-import { applyTemplate, type TemplatePreferences } from '../domain/templates';
-import { isBudgetThreshold, updateBudgetPreference } from '../domain/billing-preview';
+  cloudScopeKey,
+  type CloudCommand,
+  type CloudScope,
+  type CloudPreviewRepository,
+} from '../application/cloud-repository';
 
 type ProjectPreview = {
   projects: readonly Project[];
@@ -50,37 +40,75 @@ type ProjectPreview = {
   savePlan: (projectId: string, goal: GoalId, environment: Environment, draft: Draft) => boolean;
 };
 const Context = createContext<ProjectPreview | null>(null);
-export function CloudProjectPreview({ children }: { children: ReactNode }) {
+export function CloudProjectProvider({
+  children,
+  repository,
+}: {
+  children: ReactNode;
+  repository: CloudPreviewRepository;
+}) {
   const { state } = usePreview();
   const selected = resolveScope(state, state.active);
-  const key =
+  const scope =
     state.identityId && selected?.workspace.product === 'cloud'
-      ? [state.identityId, selected.tenant.id, selected.workspace.id].join(':')
-      : 'no-cloud-scope';
+      ? {
+          identityId: state.identityId,
+          tenantId: selected.tenant.id,
+          workspaceId: selected.workspace.id,
+        }
+      : null;
   return (
-    <ScopedPreview key={key} enabled={key !== 'no-cloud-scope'}>
+    <ScopedPreview
+      key={scope ? cloudScopeKey(scope) : 'no-cloud-scope'}
+      scope={scope}
+      repository={repository}
+    >
       {children}
     </ScopedPreview>
   );
 }
-function ScopedPreview({ children, enabled }: { children: ReactNode; enabled: boolean }) {
-  const [projects, setProjects] = useState<readonly Project[]>([]);
-  const [marketplaceDraft, setMarketplaceDraft] = useState<MarketplaceDraft>();
+function ScopedPreview({
+  children,
+  scope,
+  repository,
+}: {
+  children: ReactNode;
+  scope: CloudScope | null;
+  repository: CloudPreviewRepository;
+}) {
+  const [snapshot, setSnapshot] = useState(() => repository.initial(scope));
+  const current = useRef(snapshot);
+  // Event-only synchronous preview dispatch. The ref prevents two batched events
+  // from overwriting each other's accepted operations before React renders.
+  function execute(command: CloudCommand) {
+    const result = repository.execute(scope, current.current, command);
+    if (result.ok) {
+      current.current = result.snapshot;
+      setSnapshot(result.snapshot);
+    }
+    return result;
+  }
+  function createProject(name: string, type: ProjectType, budget: string) {
+    const result = execute({ kind: 'create-project', id: crypto.randomUUID(), name, type, budget });
+    return result.ok ? result.id : undefined;
+  }
+  function openExample() {
+    const result = execute({ kind: 'open-example' });
+    return result.ok ? (result.id ?? '') : '';
+  }
   function prepareMarketplacePlan(
     projectId: string,
     environment: Environment,
     input: MarketplaceRequirements,
   ) {
-    if (
-      !enabled ||
-      !isEnvironment(environment) ||
-      !validMarketplaceRequirements(input) ||
-      !projects.some((project) => project.id === projectId && !project.example)
-    )
-      return;
-    const id = crypto.randomUUID();
-    setMarketplaceDraft({ ...input, id, projectId, environment });
-    return id;
+    const result = execute({
+      kind: 'prepare-marketplace',
+      id: crypto.randomUUID(),
+      projectId,
+      environment,
+      input,
+    });
+    return result.ok ? result.id : undefined;
   }
   function saveTemplate(
     projectId: string,
@@ -88,102 +116,53 @@ function ScopedPreview({ children, enabled }: { children: ReactNode; enabled: bo
     templateId: string,
     prefs: TemplatePreferences,
   ) {
-    const project = projects.find((p) => p.id === projectId);
-    if (!enabled || !project) return false;
-    const instanceId = crypto.randomUUID();
-    if (applyTemplate(project, templateId, instanceId, environment, prefs) === project)
-      return false;
-    setProjects((current) =>
-      current.map((p) =>
-        p.id === projectId ? applyTemplate(p, templateId, instanceId, environment, prefs) : p,
-      ),
-    );
-    return true;
-  }
-  function createProject(name: string, type: ProjectType, budget: string) {
-    if (!enabled) return;
-    const project = newProject(crypto.randomUUID(), name, type, budget);
-    if (!project) return;
-    setProjects((current) => [...current, project]);
-    return project.id;
-  }
-  function openExample() {
-    const example = exampleProject();
-    if (enabled)
-      setProjects((current) =>
-        current.some((project) => project.id === example.id) ? current : [...current, example],
-      );
-    return example.id;
+    return execute({
+      kind: 'save-template',
+      id: crypto.randomUUID(),
+      projectId,
+      environment,
+      templateId,
+      prefs,
+    }).ok;
   }
   function saveBudgetPreference(projectId: string, budget: string, threshold: BudgetThreshold) {
-    if (
-      !enabled ||
-      !validBudget(budget) ||
-      !isBudgetThreshold(threshold) ||
-      !projects.some((project) => project.id === projectId && !project.example)
-    )
-      return false;
-    setProjects((current) =>
-      current.map((project) =>
-        project.id === projectId ? updateBudgetPreference(project, budget, threshold) : project,
-      ),
-    );
-    return true;
+    return execute({ kind: 'save-budget', projectId, budget, threshold }).ok;
   }
   function savePlan(projectId: string, goal: GoalId, environment: Environment, draft: Draft) {
-    const definition = findGoal(goal);
-    if (
-      !enabled ||
-      !definition ||
-      !validDraft(definition, draft) ||
-      !projects.some((project) => project.id === projectId)
-    )
-      return false;
-    const id = crypto.randomUUID();
-    setProjects((current) =>
-      current.map((project) =>
-        project.id === projectId ? addPlan(project, id, goal, environment, draft) : project,
-      ),
-    );
-    return true;
+    return execute({
+      kind: 'save-plan',
+      id: crypto.randomUUID(),
+      projectId,
+      goal,
+      environment,
+      draft,
+    }).ok;
   }
   function saveAIPlan(projectId: string, environment: Environment, plan: AIPlan) {
-    if (
-      !enabled ||
-      !isEnvironment(environment) ||
-      !validAIPlan(plan) ||
-      !projects.some((project) => project.id === projectId)
-    )
-      return;
-    const id = crypto.randomUUID();
-    setProjects((current) =>
-      current.map((project) =>
-        project.id === projectId ? addAIPlan(project, id, environment, plan) : project,
-      ),
-    );
-    return id;
+    const result = execute({
+      kind: 'save-ai',
+      id: crypto.randomUUID(),
+      projectId,
+      environment,
+      plan,
+    });
+    return result.ok ? result.id : undefined;
   }
   function saveInfraPlan(projectId: string, environment: Environment, plan: InfraPlan) {
-    if (
-      !enabled ||
-      !isEnvironment(environment) ||
-      !validInfraPlan(plan) ||
-      !projects.some((project) => project.id === projectId)
-    )
-      return;
-    const id = crypto.randomUUID();
-    setProjects((current) =>
-      current.map((project) =>
-        project.id === projectId ? addInfraPlan(project, id, environment, plan) : project,
-      ),
-    );
-    return id;
+    const result = execute({
+      kind: 'save-infrastructure',
+      id: crypto.randomUUID(),
+      projectId,
+      environment,
+      plan,
+    });
+    return result.ok ? result.id : undefined;
   }
   return (
     <Context.Provider
       value={{
-        projects,
-        marketplaceDraft,
+        projects: snapshot.projects,
+        marketplaceDraft: snapshot.marketplaceDraft,
         prepareMarketplacePlan,
         saveTemplate,
         createProject,

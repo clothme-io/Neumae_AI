@@ -29,7 +29,14 @@ test('provider preference comparison transfers scoped requirements without quoti
 }) => {
   await openProject(page);
   await page.getByRole('link', { name: 'Marketplace', exact: true }).last().click();
-  await page.getByLabel('Environment', { exact: true }).selectOption('Development');
+  await expect(async () => {
+    await page.getByLabel('Environment', { exact: true }).selectOption('Development');
+    await expect(page.getByRole('link', { name: 'Back to project', exact: true })).toHaveAttribute(
+      'href',
+      /environment=Development$/,
+      { timeout: 1000 },
+    );
+  }).toPass({ timeout: 10000 });
   await page.getByRole('button', { name: 'Advanced', exact: true }).click();
   await page.getByRole('button', { name: 'Compare Hetzner', exact: true }).click();
   await page.getByRole('button', { name: 'Compare Hostinger', exact: true }).click();
@@ -56,7 +63,14 @@ test('template saves linked plans in only the selected environment and works on 
 }) => {
   await openProject(page);
   await page.getByRole('link', { name: 'Templates', exact: true }).last().click();
-  await page.getByLabel('Environment', { exact: true }).selectOption('Development');
+  await expect(async () => {
+    await page.getByLabel('Environment', { exact: true }).selectOption('Development');
+    await expect(page.getByRole('link', { name: 'Back to project', exact: true })).toHaveAttribute(
+      'href',
+      /environment=Development$/,
+      { timeout: 1000 },
+    );
+  }).toPass({ timeout: 10000 });
   await page.getByRole('button', { name: 'Configure Web application stack' }).click();
   await page.getByLabel('Template instance name').fill('My site');
   await page.getByLabel('Monthly budget preference (USD)').fill('10.01');

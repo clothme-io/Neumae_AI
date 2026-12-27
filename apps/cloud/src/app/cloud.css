@@ -1196,3 +1196,23 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* NC-UX-F.02: readable local history and fictional lifecycle steps. */
+.cloud-deployment-activity {
+  display: grid;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-5);
+  margin: 0;
+}
+.cloud-deployment-activity li {
+  padding: var(--space-2) 0;
+  overflow-wrap: anywhere;
+}
+.cloud-deployment-activity li span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.cloud-deployment-activity li[aria-current='step'] {
+  font-weight: 600;
+}

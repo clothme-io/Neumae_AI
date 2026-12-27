@@ -1,5 +1,5 @@
 'use client';
-import { useState, type ReactNode } from 'react';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { Field, Select } from '@neumae/ui';
@@ -26,7 +26,7 @@ export function OperationsScope({
   children,
 }: {
   context: OperationsContext;
-  name: 'observability' | 'pricing' | 'billing' | 'marketplace' | 'templates';
+  name: 'observability' | 'pricing' | 'billing' | 'marketplace' | 'templates' | 'deployments';
   children: (selection: OperationsSelection) => ReactNode;
 }) {
   const { state } = usePreview();
@@ -70,14 +70,19 @@ export function OperationsScope({
     </Selection>
   );
 }
+// Prevent interaction with the server-rendered selectors before hydration.
+const subscribeReady = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
 function Selection({
   children,
   name,
   ...initial
 }: OperationsSelection & {
-  name: 'observability' | 'pricing' | 'billing' | 'marketplace' | 'templates';
+  name: 'observability' | 'pricing' | 'billing' | 'marketplace' | 'templates' | 'deployments';
   children: (selection: OperationsSelection) => ReactNode;
 }) {
+  const ready = useSyncExternalStore(subscribeReady, clientReady, serverReady);
   const [projectId, setProject] = useState(initial.projectId);
   const [environment, setEnvironment] = useState(initial.environment);
   const project = initial.projects.find((p) => p.id === projectId);
@@ -100,6 +105,7 @@ function Selection({
                 pricing: 'Pricing & cost explorer',
                 marketplace: 'Provider marketplace',
                 templates: 'Deployment templates',
+                deployments: 'Deployments',
               }[name]
             }
           </h1>
@@ -111,6 +117,7 @@ function Selection({
                 pricing: 'Start with what you need and what you can spend.',
                 marketplace: 'Find infrastructure that fits your workload and budget.',
                 templates: 'Start with a ready-made configuration for your project.',
+                deployments: 'Follow service configuration, deployment progress and activity.',
               }[name]
             }
           </p>
@@ -120,6 +127,7 @@ function Selection({
         <Field id="ops-project" label="Project">
           <Select
             id="ops-project"
+            disabled={!ready}
             value={projectId}
             onChange={(e) => {
               setProject(e.target.value);
@@ -139,6 +147,7 @@ function Selection({
         <Field id="ops-environment" label="Environment">
           <Select
             id="ops-environment"
+            disabled={!ready}
             value={environment}
             onChange={(e) => {
               if (isEnvironment(e.target.value)) {
@@ -154,7 +163,12 @@ function Selection({
         </Field>
         {project && name !== 'marketplace' && name !== 'templates' && (
           <Field id="ops-service" label="Service">
-            <Select id="ops-service" value={serviceId} onChange={(e) => setService(e.target.value)}>
+            <Select
+              id="ops-service"
+              disabled={!ready}
+              value={serviceId}
+              onChange={(e) => setService(e.target.value)}
+            >
               <option value="">All services</option>
               {services.map((s) => (
                 <option value={s.id} key={s.id}>
