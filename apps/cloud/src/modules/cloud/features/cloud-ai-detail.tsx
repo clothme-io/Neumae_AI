@@ -10,6 +10,7 @@ import { aiHref } from '../domain/ai-plans';
 import { projectHref, type Service } from '../domain/projects';
 import { useCloudProjects } from './project-preview';
 import { UnavailableAI } from './cloud-ai';
+import { ServiceManagement } from './service-management';
 
 export function CloudAIDetail({ projectId, serviceId }: { projectId?: string; serviceId: string }) {
   const { state } = usePreview();
@@ -29,7 +30,7 @@ function AIPlanDetail({ service, projectId }: { service: Service; projectId: str
   const training = service.goal === 'train';
   const tabs = training
     ? ['Overview', 'Evaluation', 'Checkpoints', 'Logs']
-    : ['Overview', 'Endpoint', 'Usage', 'Logs'];
+    : ['Overview', 'Endpoint', 'Usage', 'Logs', 'Management'];
   const [tab, setTab] = useState('Overview');
   const Icon = training ? BrainCircuit : Radio;
   return (
@@ -138,6 +139,8 @@ function AIPlanDetail({ service, projectId }: { service: Service; projectId: str
             </dl>
           </Card>
         </>
+      ) : tab === 'Management' ? (
+        <ServiceManagement />
       ) : (
         <Card className="cloud-service-detail">
           <h2>{tab} unavailable</h2>

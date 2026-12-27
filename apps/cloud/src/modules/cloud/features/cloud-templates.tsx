@@ -21,6 +21,7 @@ import {
 } from '../domain/templates';
 import { regions } from '../domain/goals';
 import { projectHref } from '../domain/projects';
+import { TemplateSubmission } from './template-submission';
 
 export function CloudTemplates(context: OperationsContext) {
   return (
@@ -32,6 +33,7 @@ export function CloudTemplates(context: OperationsContext) {
   );
 }
 function Templates({ selection }: { selection: OperationsSelection }) {
+  const [contribute, setContribute] = useState(false);
   const [category, setCategory] = useState<TemplateCategory>('All');
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState('');
@@ -42,45 +44,67 @@ function Templates({ selection }: { selection: OperationsSelection }) {
         Save all component plans in one action. Nothing is deployed or charged. Contributor
         publishing is not connected.
       </Alert>
-      <div className="cloud-ai-filters">
-        <Field id="template-category" label="Category">
-          <Select
-            id="template-category"
-            value={category}
-            onChange={(e) => setCategory(e.target.value as TemplateCategory)}
-          >
-            {templateCategories.map((c) => (
-              <option key={c}>{c}</option>
+      <div className="cloud-project-tabs" role="group" aria-label="Template workspace">
+        <Button
+          variant={!contribute ? 'secondary' : 'ghost'}
+          aria-pressed={!contribute}
+          onClick={() => setContribute(false)}
+        >
+          Browse templates
+        </Button>
+        <Button
+          variant={contribute ? 'secondary' : 'ghost'}
+          aria-pressed={contribute}
+          onClick={() => setContribute(true)}
+        >
+          Contribute a template
+        </Button>
+      </div>
+      {contribute ? (
+        <TemplateSubmission />
+      ) : (
+        <>
+          <div className="cloud-ai-filters">
+            <Field id="template-category" label="Category">
+              <Select
+                id="template-category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value as TemplateCategory)}
+              >
+                {templateCategories.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </Select>
+            </Field>
+            <TextField
+              id="template-search"
+              label="Search templates"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Find a template"
+            />
+          </div>
+          <div className="cloud-project-grid">
+            {filterTemplates(category, search).map((t) => (
+              <Card className="cloud-service-detail" key={t.id}>
+                <Badge>{t.category}</Badge>
+                <h2>{t.title}</h2>
+                <p>{t.description}</p>
+                <p className="muted-copy">{t.nodes.map((n) => n.name).join(' · ')}</p>
+                <Button
+                  variant="secondary"
+                  aria-pressed={selected === t.id}
+                  onClick={() => setSelected(t.id)}
+                >
+                  Configure {t.title}
+                </Button>
+              </Card>
             ))}
-          </Select>
-        </Field>
-        <TextField
-          id="template-search"
-          label="Search templates"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Find a template"
-        />
-      </div>
-      <div className="cloud-project-grid">
-        {filterTemplates(category, search).map((t) => (
-          <Card className="cloud-service-detail" key={t.id}>
-            <Badge>{t.category}</Badge>
-            <h2>{t.title}</h2>
-            <p>{t.description}</p>
-            <p className="muted-copy">{t.nodes.map((n) => n.name).join(' · ')}</p>
-            <Button
-              variant="secondary"
-              aria-pressed={selected === t.id}
-              onClick={() => setSelected(t.id)}
-            >
-              Configure {t.title}
-            </Button>
-          </Card>
-        ))}
-      </div>
-      {!filterTemplates(category, search).length && <p>No matching templates.</p>}
-      {template && <TemplateForm key={template.id} template={template} selection={selection} />}
+          </div>
+          {!filterTemplates(category, search).length && <p>No matching templates.</p>}
+          {template && <TemplateForm key={template.id} template={template} selection={selection} />}
+        </>
+      )}
     </div>
   );
 }
