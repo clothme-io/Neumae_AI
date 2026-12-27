@@ -1,5 +1,6 @@
 use super::{domain::*, oidc::Oidc, store::Store};
 mod contributors;
+mod executions;
 mod models;
 mod proposals;
 use axum::{
@@ -170,7 +171,8 @@ pub fn router(accounts: Option<Accounts>) -> Router {
             "/api/v1/account/tenants/{tenant}/workspaces/{workspace}/members/{identity}",
             post(grant).delete(revoke_workspace),
         )
-        .route("/api/v1/account/invitations/accept", post(accept));
+        .route("/api/v1/account/invitations/accept", post(accept))
+        .merge(executions::routes());
     let routes = if accounts.oidc.service == crate::Service::Foundation {
         routes
             .merge(contributors::routes())

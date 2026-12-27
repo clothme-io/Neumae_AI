@@ -1,6 +1,7 @@
 pub(crate) mod artifacts;
 mod contributors;
 mod domain;
+mod executions;
 mod http;
 mod models;
 mod oidc;

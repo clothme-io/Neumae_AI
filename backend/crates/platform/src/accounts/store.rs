@@ -16,6 +16,7 @@ macro_rules! row {
     }
 }
 mod contributors;
+mod executions;
 mod model_artifacts;
 mod models;
 mod proposals;

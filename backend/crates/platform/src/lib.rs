@@ -5,6 +5,7 @@ mod domain;
 mod http;
 mod infrastructure;
 mod runtime;
+mod runtime_dispatch;
 
 use application::{Probe, Readiness};
 use config::Config;
@@ -38,8 +39,11 @@ async fn start(service: Service) -> Result<(), String> {
         tracing::info!(service = service.name(), "migrations completed");
         return Ok(());
     }
+    if args == ["--dispatch-runtime-once"] {
+        return runtime_dispatch::once(service).await;
+    }
     if !args.is_empty() {
-        return Err("unsupported command: expected no arguments or --migrate".into());
+        return Err("unsupported command: expected no arguments, --migrate or --dispatch-runtime-once".into());
     }
     let config = Config::from_env(service)?;
     let oidc = accounts::Oidc::from_env(service)?;
