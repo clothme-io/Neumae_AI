@@ -11,3 +11,5 @@ export { CloudInfrastructure } from './features/cloud-infrastructure';
 export { CloudInfraCreate } from './features/cloud-infra-create';
 export { CloudInfraDetail } from './features/cloud-infra-detail';
 export { isInfraKind } from './domain/infra-plans';
+export { CloudObservability } from './features/cloud-observability';
+export { CloudPricing } from './features/cloud-pricing';

@@ -33,6 +33,7 @@ import { findGoal, goals } from '../domain/goals';
 import { validBudget } from '../domain/goals';
 import { projectIcons } from './project-icons';
 import { aiHref, aiDetailHref, isAIKind } from '../domain/ai-plans';
+import { operationsHref } from '../domain/observability';
 import { infraHref, infraDetailHref, infraTitle } from '../domain/infra-plans';
 
 export function CloudProjects() {
@@ -284,6 +285,18 @@ function ProjectWorkspace({
           <p className="lead">{project.type}</p>
         </div>
         <div className="cloud-ai-project-actions">
+          <Link
+            className={buttonClass('secondary')}
+            href={operationsHref('observability', project.id, environment)}
+          >
+            Observability
+          </Link>
+          <Link
+            className={buttonClass('secondary')}
+            href={operationsHref('pricing', project.id, environment)}
+          >
+            Pricing
+          </Link>
           <Link
             className={buttonClass('secondary')}
             href={infraHref(undefined, project.id, environment)}

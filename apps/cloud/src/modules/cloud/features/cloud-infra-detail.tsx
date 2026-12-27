@@ -6,6 +6,7 @@ import { Alert, Button, Card } from '@neumae/ui';
 import { resolveScope, usePreview, WorkspaceDirectory } from '@neumae/account/tenancy';
 import { useCloudProjects } from './project-preview';
 import { InfrastructureUnavailable } from './cloud-infrastructure';
+import { operationsHref } from '../domain/observability';
 import { infraHref, infraSummary, infraTitle } from '../domain/infra-plans';
 import { projectHref, type Service } from '../domain/projects';
 import { projectIcons } from './project-icons';
@@ -74,9 +75,23 @@ function InfraDetail({ projectId, service }: { projectId: string; service: Servi
             · {service.environment}
           </p>
         </div>
-        <Link className="cloud-back-link" href={projectHref(projectId, service.environment)}>
-          View project
-        </Link>
+        <div className="cloud-ai-project-actions">
+          <Link className="cloud-back-link" href={projectHref(projectId, service.environment)}>
+            View project
+          </Link>
+          <Link
+            className="cloud-back-link"
+            href={operationsHref('observability', projectId, service.environment, service.id)}
+          >
+            Observability
+          </Link>
+          <Link
+            className="cloud-back-link"
+            href={operationsHref('pricing', projectId, service.environment, service.id)}
+          >
+            Explore pricing
+          </Link>
+        </div>
       </div>
       <Alert title="No live service connected">
         {service.state === 'example'
