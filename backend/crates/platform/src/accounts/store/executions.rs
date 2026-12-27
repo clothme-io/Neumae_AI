@@ -60,13 +60,12 @@ impl Store {
         let (mut tx, actor) = self.authenticated(raw).await?;
         Self::lock_tenant(&mut tx, tenant).await?;
         Self::scope(&mut tx, &actor, tenant).await?;
-        let body: String =
-            sqlx::query_scalar("SELECT public.neumae_execution_list($1,$2)::text")
-                .bind(tenant)
-                .bind(workspace)
-                .fetch_one(&mut *tx)
-                .await
-                .map_err(execution_fault)?;
+        let body: String = sqlx::query_scalar("SELECT public.neumae_execution_list($1,$2)::text")
+            .bind(tenant)
+            .bind(workspace)
+            .fetch_one(&mut *tx)
+            .await
+            .map_err(execution_fault)?;
         let result = decode(&body)?;
         tx.commit().await?;
         Ok(result)
@@ -104,13 +103,14 @@ impl Store {
         let (mut tx, actor) = self.authenticated(raw).await?;
         Self::lock_tenant(&mut tx, tenant).await?;
         Self::scope(&mut tx, &actor, tenant).await?;
-        let body: String = sqlx::query_scalar("SELECT public.neumae_execution_cancel($1,$2,$3)::text")
-            .bind(tenant)
-            .bind(workspace)
-            .bind(id)
-            .fetch_one(&mut *tx)
-            .await
-            .map_err(execution_fault)?;
+        let body: String =
+            sqlx::query_scalar("SELECT public.neumae_execution_cancel($1,$2,$3)::text")
+                .bind(tenant)
+                .bind(workspace)
+                .bind(id)
+                .fetch_one(&mut *tx)
+                .await
+                .map_err(execution_fault)?;
         let result = decode(&body)?;
         tx.commit().await?;
         Ok(result)
@@ -215,8 +215,7 @@ mod tests {
         ));
         let dispatcher = std::env::var("NEUMAE_RT02_TEST_CLOUD_DISPATCH_URL")
             .expect("disposable dispatcher login");
-        let broker = std::env::var("NEUMAE_RT02_TEST_CLOUD_AMQP_URL")
-            .expect("disposable broker");
+        let broker = std::env::var("NEUMAE_RT02_TEST_CLOUD_AMQP_URL").expect("disposable broker");
         assert!(
             crate::runtime_dispatch::dispatch(Service::Foundation, &dispatcher, &broker)
                 .await
@@ -233,9 +232,10 @@ mod tests {
         .await
         .unwrap();
         assert!(published);
-        let connection = lapin::Connection::connect(&broker, lapin::ConnectionProperties::default())
-            .await
-            .unwrap();
+        let connection =
+            lapin::Connection::connect(&broker, lapin::ConnectionProperties::default())
+                .await
+                .unwrap();
         let channel = connection.create_channel().await.unwrap();
         let message = channel
             .basic_get(

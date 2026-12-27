@@ -43,7 +43,10 @@ async fn start(service: Service) -> Result<(), String> {
         return runtime_dispatch::once(service).await;
     }
     if !args.is_empty() {
-        return Err("unsupported command: expected no arguments, --migrate or --dispatch-runtime-once".into());
+        return Err(
+            "unsupported command: expected no arguments, --migrate or --dispatch-runtime-once"
+                .into(),
+        );
     }
     let config = Config::from_env(service)?;
     let oidc = accounts::Oidc::from_env(service)?;

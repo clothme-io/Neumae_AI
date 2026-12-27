@@ -12,13 +12,22 @@ use std::time::Duration;
 use uuid::Uuid;
 
 pub async fn once(service: Service) -> Result<(), String> {
-    let database = std::env::var(format!("{}EXECUTION_DISPATCH_DATABASE_URL", service.env_prefix()))
-        .map_err(|_| "dispatcher database not configured")?;
-    let broker = std::env::var(format!("{}EXECUTION_DISPATCH_AMQP_URL", service.env_prefix()))
-        .map_err(|_| "dispatcher broker not configured")?;
-    tokio::time::timeout(Duration::from_secs(45), dispatch(service, &database, &broker))
-        .await
-        .map_err(|_| "dispatcher timed out".to_string())?
+    let database = std::env::var(format!(
+        "{}EXECUTION_DISPATCH_DATABASE_URL",
+        service.env_prefix()
+    ))
+    .map_err(|_| "dispatcher database not configured")?;
+    let broker = std::env::var(format!(
+        "{}EXECUTION_DISPATCH_AMQP_URL",
+        service.env_prefix()
+    ))
+    .map_err(|_| "dispatcher broker not configured")?;
+    tokio::time::timeout(
+        Duration::from_secs(45),
+        dispatch(service, &database, &broker),
+    )
+    .await
+    .map_err(|_| "dispatcher timed out".to_string())?
 }
 
 pub(crate) async fn dispatch(service: Service, database: &str, broker: &str) -> Result<(), String> {
@@ -27,10 +36,11 @@ pub(crate) async fn dispatch(service: Service, database: &str, broker: &str) -> 
         .connect(database)
         .await
         .map_err(|_| "dispatcher database unavailable")?;
-    let actual: String = sqlx::query_scalar("SELECT service FROM public.neumae_platform_meta WHERE singleton")
-        .fetch_one(&pool)
-        .await
-        .map_err(|_| "dispatcher database identity unavailable")?;
+    let actual: String =
+        sqlx::query_scalar("SELECT service FROM public.neumae_platform_meta WHERE singleton")
+            .fetch_one(&pool)
+            .await
+            .map_err(|_| "dispatcher database identity unavailable")?;
     if actual != service.name() {
         return Err("dispatcher surface mismatch".into());
     }
@@ -96,13 +106,12 @@ pub(crate) async fn dispatch(service: Service, database: &str, broker: &str) -> 
     if !matches!(confirmation, Confirmation::Ack(None)) {
         return Err("dispatcher message not confirmed".into());
     }
-    let acknowledged: bool =
-        sqlx::query_scalar("SELECT public.neumae_execution_outbox_ack($1,$2)")
-            .bind(event_id)
-            .bind(fence)
-            .fetch_one(&pool)
-            .await
-            .map_err(|_| "dispatcher acknowledgement failed")?;
+    let acknowledged: bool = sqlx::query_scalar("SELECT public.neumae_execution_outbox_ack($1,$2)")
+        .bind(event_id)
+        .bind(fence)
+        .fetch_one(&pool)
+        .await
+        .map_err(|_| "dispatcher acknowledgement failed")?;
     if !acknowledged {
         return Err("dispatcher acknowledgement fence expired".into());
     }
