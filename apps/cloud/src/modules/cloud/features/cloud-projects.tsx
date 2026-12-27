@@ -33,6 +33,7 @@ import { findGoal, goals } from '../domain/goals';
 import { validBudget } from '../domain/goals';
 import { projectIcons } from './project-icons';
 import { aiHref, aiDetailHref, isAIKind } from '../domain/ai-plans';
+import { infraHref, infraDetailHref } from '../domain/infra-plans';
 
 export function CloudProjects() {
   const { state } = usePreview();
@@ -285,6 +286,12 @@ function ProjectWorkspace({
         <div className="cloud-ai-project-actions">
           <Link
             className={buttonClass('secondary')}
+            href={infraHref(undefined, project.id, environment)}
+          >
+            Infrastructure
+          </Link>
+          <Link
+            className={buttonClass('secondary')}
             href={aiHref(undefined, project.id, environment)}
           >
             AI workspace
@@ -404,9 +411,16 @@ function ProjectWorkspace({
       {selected && view !== 'Activity' && (
         <>
           <ServiceDetail key={selected.id} service={selected} services={services} />
-          {isAIKind(selected.goal) && (
+          {isAIKind(selected.goal) ? (
             <Link className={buttonClass('secondary')} href={aiDetailHref(project.id, selected.id)}>
               Open AI plan
+            </Link>
+          ) : (
+            <Link
+              className={buttonClass('secondary')}
+              href={infraDetailHref(project.id, selected.id)}
+            >
+              Open infrastructure plan
             </Link>
           )}
         </>
@@ -590,20 +604,27 @@ function ServiceDetail({ service, services }: { service: Service; services: read
           </div>
           <div>
             <dt>Provider preference</dt>
-            <dd>{service.draft?.provider ?? 'Not selected'}</dd>
+            <dd>{service.infraPlan?.provider ?? service.draft?.provider ?? 'Not selected'}</dd>
           </div>
           <div>
             <dt>Region preference</dt>
-            <dd>{service.aiPlan?.region ?? service.draft?.region ?? 'Not selected'}</dd>
+            <dd>
+              {service.infraPlan?.region ??
+                service.aiPlan?.region ??
+                service.draft?.region ??
+                'Not selected'}
+            </dd>
           </div>
           <div>
             <dt>Budget preference</dt>
             <dd>
-              {service.aiPlan
-                ? '$' + service.aiPlan.budget + ' USD'
-                : service.draft
-                  ? '$' + service.draft.budget + ' USD'
-                  : 'Not configured'}
+              {service.infraPlan
+                ? '$' + service.infraPlan.budget + ' USD'
+                : service.aiPlan
+                  ? '$' + service.aiPlan.budget + ' USD'
+                  : service.draft
+                    ? '$' + service.draft.budget + ' USD'
+                    : 'Not configured'}
             </dd>
           </div>
         </dl>

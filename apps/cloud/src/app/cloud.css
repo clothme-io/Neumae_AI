@@ -1135,3 +1135,28 @@
 .cloud-ai-chart summary {
   cursor: pointer;
 }
+
+/* NC-UX-D private infrastructure planning; provider capabilities remain unconnected. */
+.cloud-infra-page {
+  gap: var(--layout-section-gap);
+}
+.cloud-infra-page h1 {
+  letter-spacing: -0.035em;
+}
+.cloud-infra-planned {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--layout-panel-padding);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  min-height: 164px;
+  color: var(--muted);
+}
+.cloud-infra-planned h3 {
+  font-size: var(--text-lg);
+  color: var(--ink);
+}
+.cloud-infra-planned p {
+  font-size: var(--text-sm);
+}

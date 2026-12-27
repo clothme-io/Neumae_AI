@@ -4,6 +4,7 @@ import { resolveScope, usePreview } from '@neumae/account/tenancy';
 import {
   addPlan,
   addAIPlan,
+  addInfraPlan,
   isEnvironment,
   exampleProject,
   newProject,
@@ -11,6 +12,7 @@ import {
   type Project,
   type ProjectType,
 } from '../domain/projects';
+import { validInfraPlan, type InfraPlan } from '../domain/infra-plans';
 import { validAIPlan, type AIPlan } from '../domain/ai-plans';
 import { findGoal, validDraft, type Draft, type GoalId } from '../domain/goals';
 
@@ -18,6 +20,11 @@ type ProjectPreview = {
   projects: readonly Project[];
   createProject: (name: string, type: ProjectType, budget: string) => string | undefined;
   openExample: () => string;
+  saveInfraPlan: (
+    projectId: string,
+    environment: Environment,
+    plan: InfraPlan,
+  ) => string | undefined;
   saveAIPlan: (projectId: string, environment: Environment, plan: AIPlan) => string | undefined;
   savePlan: (projectId: string, goal: GoalId, environment: Environment, draft: Draft) => boolean;
 };
@@ -85,8 +92,26 @@ function ScopedPreview({ children, enabled }: { children: ReactNode; enabled: bo
     );
     return id;
   }
+  function saveInfraPlan(projectId: string, environment: Environment, plan: InfraPlan) {
+    if (
+      !enabled ||
+      !isEnvironment(environment) ||
+      !validInfraPlan(plan) ||
+      !projects.some((project) => project.id === projectId)
+    )
+      return;
+    const id = crypto.randomUUID();
+    setProjects((current) =>
+      current.map((project) =>
+        project.id === projectId ? addInfraPlan(project, id, environment, plan) : project,
+      ),
+    );
+    return id;
+  }
   return (
-    <Context.Provider value={{ projects, createProject, openExample, savePlan, saveAIPlan }}>
+    <Context.Provider
+      value={{ projects, createProject, openExample, savePlan, saveAIPlan, saveInfraPlan }}
+    >
       {children}
     </Context.Provider>
   );
