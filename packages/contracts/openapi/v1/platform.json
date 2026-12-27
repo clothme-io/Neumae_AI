@@ -3491,6 +3491,640 @@
           }
         }
       }
+    },
+    "/api/v1/account/proposals": {
+      "get": {
+        "operationId": "listImprovementProposals",
+        "description": "Foundation only. List own and authorized community proposals; maximum 100.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImprovementProposalSummary"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createImprovementProposal",
+        "description": "Foundation only. Create a standalone draft in an admitted contributor’s owned community Labs workspace.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImprovementProposalDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImprovementProposalInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/proposals/review": {
+      "get": {
+        "operationId": "listImprovementReviewQueue",
+        "description": "Foundation only. Strongly authenticated independently granted reviewers; opaque queue metadata only until assigned.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImprovementProposalQueueItem"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/proposals/{id}": {
+      "get": {
+        "operationId": "getImprovementProposal",
+        "description": "Foundation only. Get authorized proposal content. Only authors and assigned reviewers see private revision and decision history.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImprovementProposalDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/account/proposals/{id}/revisions": {
+      "post": {
+        "operationId": "reviseImprovementProposal",
+        "description": "Foundation only. Append immutable revision; author only.",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImprovementProposalRevise"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/proposals/{id}/actions": {
+      "post": {
+        "operationId": "transitionImprovementProposal",
+        "description": "Foundation only. Authorized stage transition, reviewer claim or recusal; empirical recommendation remains gated.",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImprovementProposalAction"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/proposals/{id}/comments": {
+      "post": {
+        "operationId": "commentOnImprovementProposal",
+        "description": "Foundation only. Discuss current revision only during discussion; confidential access restricted.",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImprovementProposalCommentInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runtime/profiles": {
+      "get": {
+        "operationId": "listAiRuntimeProfiles",
+        "description": "Foundation and Cloud. Public immutable recipe catalog, not available capacity; no execution is enabled.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AiRuntimeProfile"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4624,6 +5258,457 @@
             "type": "string"
           },
           "available": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ImprovementProposalDocument": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "problem",
+          "solution",
+          "rationale",
+          "benefits",
+          "alternatives",
+          "compatibility",
+          "safety",
+          "resources",
+          "methodology",
+          "rights",
+          "limitations"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "problem": {
+            "type": "string"
+          },
+          "solution": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "benefits": {
+            "type": "string"
+          },
+          "alternatives": {
+            "type": "string"
+          },
+          "compatibility": {
+            "type": "string"
+          },
+          "safety": {
+            "type": "string"
+          },
+          "resources": {
+            "type": "string"
+          },
+          "methodology": {
+            "type": "string"
+          },
+          "rights": {
+            "type": "string"
+          },
+          "limitations": {
+            "type": "string"
+          }
+        }
+      },
+      "ImprovementProposalInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tenant_id", "workspace_id", "category", "visibility", "document"],
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "standards",
+              "research",
+              "implementation",
+              "security",
+              "governance",
+              "informational"
+            ]
+          },
+          "visibility": {
+            "type": "string",
+            "enum": ["community", "confidential"]
+          },
+          "document": {
+            "$ref": "#/components/schemas/ImprovementProposalDocument"
+          },
+          "baseline_version_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ImprovementProposalRevise": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["expected_revision", "expected_stage", "document"],
+        "properties": {
+          "expected_revision": {
+            "type": "string"
+          },
+          "expected_stage": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "technical-triage",
+              "community-discussion",
+              "accepted-for-exploration",
+              "implementation-or-experimentation",
+              "independent-validation",
+              "technical-recommendation",
+              "changes-requested",
+              "deferred",
+              "rejected",
+              "withdrawn"
+            ]
+          },
+          "document": {
+            "$ref": "#/components/schemas/ImprovementProposalDocument"
+          },
+          "baseline_version_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ImprovementProposalAction": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["expected_revision", "expected_stage", "action", "reason", "checks"],
+        "properties": {
+          "expected_revision": {
+            "type": "string"
+          },
+          "expected_stage": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "technical-triage",
+              "community-discussion",
+              "accepted-for-exploration",
+              "implementation-or-experimentation",
+              "independent-validation",
+              "technical-recommendation",
+              "changes-requested",
+              "deferred",
+              "rejected",
+              "withdrawn"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "submit",
+              "claim",
+              "recuse",
+              "discussion",
+              "exploration",
+              "implement",
+              "validate",
+              "recommend",
+              "request-changes",
+              "defer",
+              "reject",
+              "withdraw"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "methodology-and-comparison",
+                "reproducibility-and-limitations",
+                "compatibility-and-regression-risks",
+                "rights-privacy-and-safety"
+              ]
+            }
+          }
+        }
+      },
+      "ImprovementProposalCommentInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["expected_revision", "body"],
+        "properties": {
+          "expected_revision": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          }
+        }
+      },
+      "ImprovementProposalQueueItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "category", "visibility", "stage", "revision"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "standards",
+              "research",
+              "implementation",
+              "security",
+              "governance",
+              "informational"
+            ]
+          },
+          "visibility": {
+            "type": "string",
+            "enum": ["community", "confidential"]
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "technical-triage",
+              "community-discussion",
+              "accepted-for-exploration",
+              "implementation-or-experimentation",
+              "independent-validation",
+              "technical-recommendation",
+              "changes-requested",
+              "deferred",
+              "rejected",
+              "withdrawn"
+            ]
+          },
+          "revision": {
+            "type": "string"
+          }
+        }
+      },
+      "ImprovementProposalSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "category", "visibility", "stage", "revision", "created_at"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "standards",
+              "research",
+              "implementation",
+              "security",
+              "governance",
+              "informational"
+            ]
+          },
+          "visibility": {
+            "type": "string",
+            "enum": ["community", "confidential"]
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "technical-triage",
+              "community-discussion",
+              "accepted-for-exploration",
+              "implementation-or-experimentation",
+              "independent-validation",
+              "technical-recommendation",
+              "changes-requested",
+              "deferred",
+              "rejected",
+              "withdrawn"
+            ]
+          },
+          "revision": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          }
+        }
+      },
+      "ImprovementProposalRevision": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["revision", "document", "created_at"],
+        "properties": {
+          "revision": {
+            "type": "string"
+          },
+          "document": {
+            "$ref": "#/components/schemas/ImprovementProposalDocument"
+          },
+          "baseline_version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string"
+          }
+        }
+      },
+      "ImprovementProposalEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["revision", "action", "stage", "reason", "checks", "created_at"],
+        "properties": {
+          "revision": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "technical-triage",
+              "community-discussion",
+              "accepted-for-exploration",
+              "implementation-or-experimentation",
+              "independent-validation",
+              "technical-recommendation",
+              "changes-requested",
+              "deferred",
+              "rejected",
+              "withdrawn"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "methodology-and-comparison",
+                "reproducibility-and-limitations",
+                "compatibility-and-regression-risks",
+                "rights-privacy-and-safety"
+              ]
+            }
+          },
+          "created_at": {
+            "type": "string"
+          }
+        }
+      },
+      "ImprovementProposalComment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "revision", "body", "created_at", "own"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "own": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ImprovementProposalDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["summary", "revisions", "events", "comments", "is_author", "is_reviewer"],
+        "properties": {
+          "summary": {
+            "$ref": "#/components/schemas/ImprovementProposalSummary"
+          },
+          "revisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImprovementProposalRevision"
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImprovementProposalEvent"
+            }
+          },
+          "comments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImprovementProposalComment"
+            }
+          },
+          "is_author": {
+            "type": "boolean"
+          },
+          "is_reviewer": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AiRuntimeProfile": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "device", "python", "libraries", "status", "execution_enabled"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": ["python-base", "pytorch-cpu", "pytorch-cuda", "keras-tensorflow", "jax-cpu"]
+          },
+          "name": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string",
+            "enum": ["cpu", "nvidia-gpu"]
+          },
+          "python": {
+            "type": "string"
+          },
+          "libraries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": ["definition-only"]
+          },
+          "execution_enabled": {
             "type": "boolean"
           }
         }

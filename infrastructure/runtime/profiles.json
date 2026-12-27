@@ -1,0 +1,75 @@
+[
+  {
+    "id": "python-base",
+    "name": "Python research",
+    "device": "cpu",
+    "python": "3.11",
+    "libraries": [
+      "NumPy",
+      "SciPy",
+      "pandas",
+      "PyArrow",
+      "scikit-learn",
+      "Matplotlib",
+      "IPython",
+      "Jupyter kernel"
+    ],
+    "status": "definition-only",
+    "execution_enabled": false
+  },
+  {
+    "id": "pytorch-cpu",
+    "name": "PyTorch CPU",
+    "device": "cpu",
+    "python": "3.11",
+    "libraries": [
+      "Python research libraries",
+      "PyTorch",
+      "Transformers",
+      "Datasets",
+      "Accelerate",
+      "PEFT",
+      "TRL",
+      "Safetensors"
+    ],
+    "status": "definition-only",
+    "execution_enabled": false
+  },
+  {
+    "id": "pytorch-cuda",
+    "name": "PyTorch CUDA",
+    "device": "nvidia-gpu",
+    "python": "3.11",
+    "libraries": [
+      "Python research libraries",
+      "PyTorch",
+      "CUDA 12.6 user-space runtime",
+      "Transformers",
+      "Datasets",
+      "Accelerate",
+      "PEFT",
+      "TRL",
+      "Safetensors"
+    ],
+    "status": "definition-only",
+    "execution_enabled": false
+  },
+  {
+    "id": "keras-tensorflow",
+    "name": "Keras and TensorFlow",
+    "device": "cpu",
+    "python": "3.11",
+    "libraries": ["Python research libraries", "Keras", "TensorFlow"],
+    "status": "definition-only",
+    "execution_enabled": false
+  },
+  {
+    "id": "jax-cpu",
+    "name": "JAX CPU",
+    "device": "cpu",
+    "python": "3.11",
+    "libraries": ["Python research libraries", "JAX"],
+    "status": "definition-only",
+    "execution_enabled": false
+  }
+]
