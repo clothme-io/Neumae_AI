@@ -1,3 +1,4 @@
+import { infraGoal, validInfraPlan, type InfraPlan } from './infra-plans';
 import { validAIPlan, type AIPlan } from './ai-plans';
 import { findGoal, validBudget, type Draft, type GoalId } from './goals';
 
@@ -18,6 +19,7 @@ export type Service = {
   state: 'planned' | 'example';
   draft?: Draft;
   aiPlan?: AIPlan;
+  infraPlan?: InfraPlan;
   exampleCents?: number;
   dependencies: readonly string[];
 };
@@ -116,6 +118,36 @@ export function addAIPlan(
       },
       ...project.events,
     ],
+  };
+}
+export function addInfraPlan(
+  project: Project,
+  id: string,
+  environment: Environment,
+  plan: InfraPlan,
+): Project {
+  if (
+    !validInfraPlan(plan) ||
+    !isEnvironment(environment) ||
+    project.services.some((service) => service.id === id)
+  )
+    return project;
+  const name = plan.name.trim();
+  return {
+    ...project,
+    services: [
+      ...project.services,
+      {
+        id,
+        name,
+        goal: infraGoal(plan.kind),
+        environment,
+        state: 'planned',
+        infraPlan: { ...plan, name },
+        dependencies: [],
+      },
+    ],
+    events: [{ description: name + ' infrastructure plan saved', environment }, ...project.events],
   };
 }
 export function servicesIn(project: Project, environment: Environment) {

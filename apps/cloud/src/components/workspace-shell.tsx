@@ -3,6 +3,7 @@ import { usePathname } from 'next/navigation';
 import {
   Box,
   Cloud,
+  Server,
   FolderKanban,
   MessageCircle,
   Brain,
@@ -55,6 +56,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
         : [
             { href: '/cloud', label: 'Home', Icon: Cloud },
             { href: '/cloud/projects', label: 'Projects', Icon: FolderKanban },
+            { href: '/cloud/infrastructure', label: 'Infrastructure', Icon: Server },
             { href: '/cloud/ai', label: 'AI workspace', Icon: Brain },
             { href: '/templates', label: 'Templates', Icon: LayoutTemplate },
             ...(workspacePath && selected?.tenant.kind === 'organization'
