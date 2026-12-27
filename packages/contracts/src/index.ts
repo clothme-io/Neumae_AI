@@ -85,3 +85,18 @@ export type {
   ModelPublicRelease,
   ModelArtifactProgress,
 } from './platform-v1';
+
+export type {
+  ImprovementProposalDocument,
+  ImprovementProposalInput,
+  ImprovementProposalRevise,
+  ImprovementProposalAction,
+  ImprovementProposalCommentInput,
+  ImprovementProposalQueueItem,
+  ImprovementProposalSummary,
+  ImprovementProposalRevision,
+  ImprovementProposalEvent,
+  ImprovementProposalComment,
+  ImprovementProposalDetail,
+  AiRuntimeProfile,
+} from './platform-v1';

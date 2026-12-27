@@ -6,6 +6,7 @@ ARG SERVICE
 WORKDIR /source
 COPY backend ./backend
 COPY packages/contracts/openapi ./packages/contracts/openapi
+COPY infrastructure/runtime/profiles.json ./infrastructure/runtime/profiles.json
 RUN case "$SERVICE" in foundation|cloud) ;; *) exit 1 ;; esac && \
     cd backend && unset RUSTUP_TOOLCHAIN && rustup show && cargo build --locked --release --bin "neumae-${SERVICE}-api" && \
     cp "target/release/neumae-${SERVICE}-api" /neumae-api

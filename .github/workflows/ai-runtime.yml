@@ -1,0 +1,33 @@
+name: AI runtime foundation checks
+on: [push, pull_request]
+jobs:
+  isolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 infrastructure/runtime/isolation_smoke.py
+      - run: docker build --target python-base -t neumae-python-base:ci infrastructure/runtime
+      - run: docker run --rm --network none --read-only --tmpfs /workspace:rw,uid=10001,gid=10001 neumae-python-base:ci python -c 'import numpy, scipy, pandas, pyarrow, sklearn, matplotlib, ipykernel, jupyter_client; print(numpy.arange(5))'
+      - run: python3 infrastructure/runtime/isolation_smoke.py --docker
+  cpu-libraries:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [pytorch-cpu, keras-tensorflow, jax-cpu]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --target "${{ matrix.profile }}" -t neumae-runtime:ci infrastructure/runtime
+      - name: Import and calculate with the preinstalled libraries
+        env:
+          PROFILE: '${{ matrix.profile }}'
+        run: |
+          case "$PROFILE" in
+            pytorch-cpu) code='import torch, transformers, datasets, accelerate, peft, trl, safetensors; assert torch.tensor([1,2]).sum().item()==3';;
+            keras-tensorflow) code='import keras, tensorflow as tf; assert tf.reduce_sum(tf.constant([1,2])).numpy()==3';;
+            jax-cpu) code='import jax.numpy as jnp; assert int(jnp.sum(jnp.array([1,2])))==3';;
+            *) exit 1;;
+          esac
+          docker run --rm --network none --read-only --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,uid=10001,gid=10001 neumae-runtime:ci python -c "$code"

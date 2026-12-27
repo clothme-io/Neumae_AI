@@ -1,6 +1,7 @@
 use super::{domain::*, oidc::Oidc, store::Store};
 mod contributors;
 mod models;
+mod proposals;
 use axum::{
     Json, Router,
     extract::{DefaultBodyLimit, Path, Query, State},
@@ -171,7 +172,10 @@ pub fn router(accounts: Option<Accounts>) -> Router {
         )
         .route("/api/v1/account/invitations/accept", post(accept));
     let routes = if accounts.oidc.service == crate::Service::Foundation {
-        routes.merge(contributors::routes()).merge(models::routes())
+        routes
+            .merge(contributors::routes())
+            .merge(models::routes())
+            .merge(proposals::routes())
     } else {
         routes
     };
