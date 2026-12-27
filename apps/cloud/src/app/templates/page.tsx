@@ -14,9 +14,13 @@ export default function Templates() {
       </Link>
       <h1>Deployment templates</h1>
       <p className="lead">
-        Start from a reusable infrastructure recipe. These are proposed template categories;
-        one-click deployment and contributor publishing are not connected.
+        Start from a reusable infrastructure recipe. Explore reusable recipes in your Cloud
+        workspace. Plans can be saved for review; live deployment and contributor publishing are not
+        connected.
       </p>
+      <Link href="/cloud/templates" className={buttonClass('primary')}>
+        Browse Cloud templates
+      </Link>
       <div className="cloud-audience-grid">
         {[
           { name: 'Web application', copy: 'An application and database.', Icon: Boxes },

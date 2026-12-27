@@ -7,8 +7,14 @@ import {
   Rocket,
   Server,
   Zap,
+  HardDrive,
+  MessagesSquare,
+  Network,
+  Globe,
+  GitMerge,
+  ShieldCheck,
 } from 'lucide-react';
-import type { GoalId } from '../domain/goals';
+import type { ServiceGoal } from '../domain/infra-plans';
 
 export const projectIcons = {
   train: BrainCircuit,
@@ -19,4 +25,10 @@ export const projectIcons = {
   cache: Zap,
   monitor: Activity,
   server: Server,
-} satisfies Record<GoalId, typeof Server>;
+  volume: HardDrive,
+  messaging: MessagesSquare,
+  network: Network,
+  dns: Globe,
+  'load-balancer': GitMerge,
+  backups: ShieldCheck,
+} satisfies Record<ServiceGoal, typeof Server>;

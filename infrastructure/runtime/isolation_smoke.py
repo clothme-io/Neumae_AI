@@ -48,7 +48,7 @@ def command(surface: str, tenant: UUID, workspace: UUID, execution: UUID, fixtur
         "--cap-drop", "ALL", "--security-opt", "no-new-privileges=true",
         "--memory", MEMORY, "--memory-swap", MEMORY, "--cpus", "0.5", "--pids-limit", "64",
         "--ulimit", "nofile=1024:1024", "--init", "--log-driver", "local", "--log-opt", "max-size=1m",
-        "--log-opt", "max-file=1", "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777",
+        "--log-opt", "max-file=1", "--log-opt", "compress=false", "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777",
         "--tmpfs", "/workspace:rw,noexec,nosuid,nodev,size=64m,uid=10001,gid=10001,mode=0700",
         "--env", f"EXECUTION_ID={execution}", IMAGE, "python", "-c", FIXTURES[fixture],
     ]

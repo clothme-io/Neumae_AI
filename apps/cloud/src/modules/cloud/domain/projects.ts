@@ -1,3 +1,10 @@
+import {
+  infraGoal,
+  isResourcePlan,
+  validInfraPlan,
+  type InfraPlan,
+  type ServiceGoal,
+} from './infra-plans';
 import { validAIPlan, type AIPlan } from './ai-plans';
 import { findGoal, validBudget, type Draft, type GoalId } from './goals';
 
@@ -7,26 +14,30 @@ export const projectTypes = [
   'Empty project',
   'AI application',
   'Website or web application',
-  'AI research environment',
   'Private Living Model',
 ] as const;
 export type ProjectType = (typeof projectTypes)[number];
 export type Service = {
   id: string;
   name: string;
-  goal: GoalId;
+  goal: ServiceGoal;
   environment: Environment;
   state: 'planned' | 'example';
   draft?: Draft;
   aiPlan?: AIPlan;
+  infraPlan?: InfraPlan;
   exampleCents?: number;
+  templateOrigin?: { id: string; version: string; instanceId: string };
   dependencies: readonly string[];
 };
+export const budgetThresholds = ['50', '80', '100'] as const;
+export type BudgetThreshold = (typeof budgetThresholds)[number];
 export type Project = {
   id: string;
   name: string;
   type: ProjectType;
   budget: string;
+  budgetAlertThreshold?: BudgetThreshold;
   services: readonly Service[];
   events: readonly { description: string; environment?: Environment }[];
   example: boolean;
@@ -117,6 +128,38 @@ export function addAIPlan(
       },
       ...project.events,
     ],
+  };
+}
+export function addInfraPlan(
+  project: Project,
+  id: string,
+  environment: Environment,
+  plan: InfraPlan,
+): Project {
+  if (
+    !validInfraPlan(plan) ||
+    !isEnvironment(environment) ||
+    project.services.some((service) => service.id === id)
+  )
+    return project;
+  const name = plan.name.trim();
+  return {
+    ...project,
+    services: [
+      ...project.services,
+      {
+        id,
+        name,
+        goal: infraGoal(plan.kind),
+        environment,
+        state: 'planned',
+        infraPlan: isResourcePlan(plan)
+          ? { ...plan, name, settings: { ...plan.settings } }
+          : { ...plan, name },
+        dependencies: [],
+      },
+    ],
+    events: [{ description: name + ' infrastructure plan saved', environment }, ...project.events],
   };
 }
 export function servicesIn(project: Project, environment: Environment) {

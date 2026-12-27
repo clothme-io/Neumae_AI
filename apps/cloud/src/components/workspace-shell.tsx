@@ -3,6 +3,7 @@ import { usePathname } from 'next/navigation';
 import {
   Box,
   Cloud,
+  Server,
   FolderKanban,
   MessageCircle,
   Brain,
@@ -13,6 +14,10 @@ import {
   UserRound,
   LayoutTemplate,
   ShieldCheck,
+  Activity,
+  Calculator,
+  Receipt,
+  Store,
 } from 'lucide-react';
 import { productName } from '@neumae/brand';
 import { WorkspaceFrame, type NavigationItem } from '@neumae/account/chrome';
@@ -55,8 +60,13 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
         : [
             { href: '/cloud', label: 'Home', Icon: Cloud },
             { href: '/cloud/projects', label: 'Projects', Icon: FolderKanban },
+            { href: '/cloud/infrastructure', label: 'Infrastructure', Icon: Server },
             { href: '/cloud/ai', label: 'AI workspace', Icon: Brain },
-            { href: '/templates', label: 'Templates', Icon: LayoutTemplate },
+            { href: '/cloud/observability', label: 'Observability', Icon: Activity },
+            { href: '/cloud/pricing', label: 'Pricing', Icon: Calculator },
+            { href: '/cloud/billing', label: 'Usage & billing', Icon: Receipt },
+            { href: '/cloud/marketplace', label: 'Marketplace', Icon: Store },
+            { href: '/cloud/templates', label: 'Templates', Icon: LayoutTemplate },
             ...(workspacePath && selected?.tenant.kind === 'organization'
               ? [{ href: workspacePath + '/members', label: 'Team', Icon: UsersRound }]
               : []),

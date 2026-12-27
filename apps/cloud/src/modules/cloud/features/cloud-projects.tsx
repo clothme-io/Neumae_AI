@@ -33,6 +33,8 @@ import { findGoal, goals } from '../domain/goals';
 import { validBudget } from '../domain/goals';
 import { projectIcons } from './project-icons';
 import { aiHref, aiDetailHref, isAIKind } from '../domain/ai-plans';
+import { operationsHref } from '../domain/observability';
+import { infraHref, infraDetailHref, infraTitle } from '../domain/infra-plans';
 
 export function CloudProjects() {
   const { state } = usePreview();
@@ -285,9 +287,45 @@ function ProjectWorkspace({
         <div className="cloud-ai-project-actions">
           <Link
             className={buttonClass('secondary')}
+            href={operationsHref('billing', project.id, environment)}
+          >
+            Usage & billing
+          </Link>
+          <Link
+            className={buttonClass('secondary')}
+            href={operationsHref('observability', project.id, environment)}
+          >
+            Observability
+          </Link>
+          <Link
+            className={buttonClass('secondary')}
+            href={operationsHref('pricing', project.id, environment)}
+          >
+            Pricing
+          </Link>
+          <Link
+            className={buttonClass('secondary')}
+            href={infraHref(undefined, project.id, environment)}
+          >
+            Infrastructure
+          </Link>
+          <Link
+            className={buttonClass('secondary')}
             href={aiHref(undefined, project.id, environment)}
           >
             AI workspace
+          </Link>
+          <Link
+            className={buttonClass('secondary')}
+            href={operationsHref('marketplace', project.id, environment)}
+          >
+            Marketplace
+          </Link>
+          <Link
+            className={buttonClass('secondary')}
+            href={operationsHref('templates', project.id, environment)}
+          >
+            Templates
           </Link>
           <Button aria-expanded={adding} onClick={() => setAdding(!adding)}>
             <Plus size={16} aria-hidden="true" /> Add service
@@ -404,9 +442,16 @@ function ProjectWorkspace({
       {selected && view !== 'Activity' && (
         <>
           <ServiceDetail key={selected.id} service={selected} services={services} />
-          {isAIKind(selected.goal) && (
+          {isAIKind(selected.goal) ? (
             <Link className={buttonClass('secondary')} href={aiDetailHref(project.id, selected.id)}>
               Open AI plan
+            </Link>
+          ) : (
+            <Link
+              className={buttonClass('secondary')}
+              href={infraDetailHref(project.id, selected.id)}
+            >
+              Open infrastructure plan
             </Link>
           )}
         </>
@@ -516,7 +561,7 @@ function ServiceDetail({ service, services }: { service: Service; services: read
   const tabs = [
     'Overview',
     'Usage',
-    ...(service.goal === 'database' || service.goal === 'storage' ? ['Backups'] : []),
+    ...(['database', 'storage', 'volume', 'backups'].includes(service.goal) ? ['Backups'] : []),
     'Settings',
   ];
   const goal = findGoal(service.goal);
@@ -546,7 +591,7 @@ function ServiceDetail({ service, services }: { service: Service; services: read
           <dl className="cloud-plan-summary">
             <div>
               <dt>Service type</dt>
-              <dd>{goal?.title}</dd>
+              <dd>{service.infraPlan ? infraTitle(service.infraPlan.kind) : goal?.title}</dd>
             </div>
             <div>
               <dt>Status</dt>
@@ -561,6 +606,14 @@ function ServiceDetail({ service, services }: { service: Service; services: read
                   .join(', ') || 'None configured'}
               </dd>
             </div>
+            {service.templateOrigin && (
+              <div>
+                <dt>Template recipe</dt>
+                <dd>
+                  {service.templateOrigin.id} · {service.templateOrigin.version}
+                </dd>
+              </div>
+            )}
           </dl>
           <p className="muted-copy">
             Connections and credentials become available only after verified provisioning.
@@ -590,20 +643,27 @@ function ServiceDetail({ service, services }: { service: Service; services: read
           </div>
           <div>
             <dt>Provider preference</dt>
-            <dd>{service.draft?.provider ?? 'Not selected'}</dd>
+            <dd>{service.infraPlan?.provider ?? service.draft?.provider ?? 'Not selected'}</dd>
           </div>
           <div>
             <dt>Region preference</dt>
-            <dd>{service.aiPlan?.region ?? service.draft?.region ?? 'Not selected'}</dd>
+            <dd>
+              {service.infraPlan?.region ??
+                service.aiPlan?.region ??
+                service.draft?.region ??
+                'Not selected'}
+            </dd>
           </div>
           <div>
             <dt>Budget preference</dt>
             <dd>
-              {service.aiPlan
-                ? '$' + service.aiPlan.budget + ' USD'
-                : service.draft
-                  ? '$' + service.draft.budget + ' USD'
-                  : 'Not configured'}
+              {service.infraPlan
+                ? '$' + service.infraPlan.budget + ' USD'
+                : service.aiPlan
+                  ? '$' + service.aiPlan.budget + ' USD'
+                  : service.draft
+                    ? '$' + service.draft.budget + ' USD'
+                    : 'Not configured'}
             </dd>
           </div>
         </dl>

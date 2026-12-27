@@ -1100,23 +1100,6 @@
   gap: var(--layout-grid-gap);
   max-width: 600px;
 }
-.cloud-ai-planned {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--layout-panel-padding);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  min-height: 164px;
-  color: var(--muted);
-}
-.cloud-ai-planned h2 {
-  font-size: var(--text-lg);
-  color: var(--ink);
-}
-.cloud-ai-planned p {
-  font-size: var(--text-sm);
-}
 .cloud-ai-legend {
   font-weight: 600;
   line-height: 1.5;
@@ -1151,4 +1134,65 @@
 }
 .cloud-ai-chart summary {
   cursor: pointer;
+}
+
+/* NC-UX-D private infrastructure planning; provider capabilities remain unconnected. */
+.cloud-infra-page {
+  gap: var(--layout-section-gap);
+}
+.cloud-infra-page h1 {
+  letter-spacing: -0.035em;
+}
+.cloud-infra-planned {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--layout-panel-padding);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  min-height: 164px;
+  color: var(--muted);
+}
+.cloud-infra-planned h3 {
+  font-size: var(--text-lg);
+  color: var(--ink);
+}
+.cloud-infra-planned p {
+  font-size: var(--text-sm);
+}
+
+.cloud-telemetry-metrics {
+  display: grid;
+  gap: var(--space-4);
+}
+.cloud-telemetry-row {
+  display: grid;
+  grid-template-columns: minmax(3rem, 1fr) minmax(0, 5fr);
+  gap: var(--space-3);
+  align-items: center;
+}
+.cloud-telemetry-row > div {
+  display: grid;
+  gap: var(--space-2);
+}
+.cloud-ops-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.cloud-ops-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--line);
+  padding: var(--space-2) 0;
+  overflow-wrap: anywhere;
+  font-size: var(--text-sm);
+}
+@media (max-width: 520px) {
+  .cloud-ops-list li {
+    grid-template-columns: 1fr;
+  }
 }
