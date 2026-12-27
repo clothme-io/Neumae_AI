@@ -42,6 +42,7 @@ async fn start(service: Service) -> Result<(), String> {
     }
     let config = Config::from_env(service)?;
     let oidc = accounts::Oidc::from_env(service)?;
+    let artifacts = accounts::artifacts::configured(service)?;
     let mut account_runtime = None;
     let probe: Option<Arc<dyn Probe>> = config
         .connections
@@ -49,7 +50,8 @@ async fn start(service: Service) -> Result<(), String> {
             Infrastructure::new(service, connection, config.timeout).map(|adapter| {
                 if let Some(oidc) = oidc.clone() {
                     account_runtime = Some(accounts::Accounts {
-                        store: accounts::Store::new(adapter.database.clone(), service),
+                        store: accounts::Store::new(adapter.database.clone(), service)
+                            .with_artifacts(artifacts),
                         oidc,
                         cache: adapter.cache.clone(),
                     });

@@ -133,6 +133,32 @@ describe('same-origin account proxy', () => {
     expect(options.redirect).toBe('manual');
     expect(response.headers.get('cache-control')).toBe('no-store');
   });
+  it('forwards binary bytes only for Foundation artifact routes and bounds their size', async () => {
+    connected();
+    const fetch = vi.fn().mockImplementation(async () => new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetch);
+    const path = 'models/versions/00000000-0000-4000-8000-000000000001/artifact/chunks/0';
+    const request = (data: Uint8Array<ArrayBuffer>) =>
+      new Request('http://app.test/api/account/' + path, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/octet-stream' },
+        body: data,
+      });
+    const bytes = new Uint8Array([0, 255, 128, 42]);
+    expect((await proxyAccount(request(bytes), path.split('/'), 'foundation')).status).toBe(204);
+    expect(fetch.mock.calls[0]![1].body).toEqual(bytes);
+    expect((await proxyAccount(request(bytes), path.split('/'), 'cloud')).status).toBe(404);
+    expect(
+      (
+        await proxyAccount(
+          request(new Uint8Array(4 * 1024 * 1024 + 1)),
+          path.split('/'),
+          'foundation',
+        )
+      ).status,
+    ).toBe(413);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
   it('allows exact model registry routes only on Foundation', async () => {
     connected();
     const fetch = vi.fn().mockImplementation(async () => new Response(null, { status: 204 }));

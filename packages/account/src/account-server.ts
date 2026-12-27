@@ -25,8 +25,15 @@ const contributorRoutes: ReadonlyArray<[string, RegExp]> = [
   ['PATCH', /^contributors\/profile$/],
   ['PATCH', new RegExp('^contributors/members/' + uuid + '/designation$')],
 ];
+const artifactChunk = new RegExp(
+  '^models/versions/' + uuid + '/artifact/chunks/(0|[1-9][0-9]{0,3})$',
+);
 const modelRoutes: ReadonlyArray<[string, RegExp]> = [
   ['GET', /^models\/(manage|registry)$/],
+  ['GET', new RegExp('^models/versions/' + uuid + '/artifact$')],
+  ['POST', new RegExp('^models/versions/' + uuid + '/artifact/verify$')],
+  ['GET', artifactChunk],
+  ['PUT', artifactChunk],
   ['POST', /^models\/projects$/],
   ['POST', new RegExp('^models/projects/' + uuid + '/versions$')],
   ['POST', new RegExp('^models/versions/' + uuid + '/actions$')],
@@ -79,7 +86,10 @@ export async function proxyAccount(
     if (cookies) headers.set('cookie', cookies);
     const origin = request.headers.get('origin');
     if (origin) headers.set('origin', origin);
-    let body: string | undefined;
+    const binary = surface === 'foundation' && request.method === 'PUT' && artifactChunk.test(path);
+    if (binary && request.headers.get('content-type') !== 'application/octet-stream')
+      return error(400, 'An artifact chunk must be binary.');
+    let body: string | Uint8Array<ArrayBuffer> | undefined;
     if (request.body) {
       const reader = request.body.getReader();
       const chunks: Uint8Array[] = [];
@@ -88,13 +98,15 @@ export async function proxyAccount(
         const { done, value } = await reader.read();
         if (done) break;
         size += value.byteLength;
-        if (size > 16384) {
+        if (size > (binary ? 4 * 1024 * 1024 : 16384)) {
           await reader.cancel();
           return error(413, 'Request is too large.');
         }
         chunks.push(value);
       }
-      body = Buffer.concat(chunks).toString('utf8');
+      body = binary
+        ? new Uint8Array(Buffer.concat(chunks))
+        : Buffer.concat(chunks).toString('utf8');
       headers.set('content-type', request.headers.get('content-type') ?? 'application/json');
     }
     const upstream = await fetch(destination, {
@@ -109,7 +121,13 @@ export async function proxyAccount(
       'cache-control': 'no-store',
       'referrer-policy': 'no-referrer',
     });
-    for (const key of ['content-type', 'location', 'x-request-id']) {
+    for (const key of [
+      'content-type',
+      'location',
+      'x-request-id',
+      'content-disposition',
+      'x-artifact-sha256',
+    ]) {
       const value = upstream.headers.get(key);
       if (value) resultHeaders.set(key, value);
     }

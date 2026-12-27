@@ -16,6 +16,7 @@ macro_rules! row {
     }
 }
 mod contributors;
+mod model_artifacts;
 mod models;
 row!(Identity, id, display_name, email);
 row!(Tenant, id, name, kind, role);
@@ -47,6 +48,7 @@ pub fn valid_token(value: &str) -> bool {
 pub struct Store {
     pool: PgPool,
     service: Service,
+    artifacts: Option<std::sync::Arc<dyn super::artifacts::ArtifactStorage>>,
 }
 pub struct Actor {
     pub identity: Identity,
@@ -88,7 +90,18 @@ async fn audit(
 }
 impl Store {
     pub fn new(pool: PgPool, service: Service) -> Self {
-        Self { pool, service }
+        Self {
+            pool,
+            service,
+            artifacts: None,
+        }
+    }
+    pub(crate) fn with_artifacts(
+        mut self,
+        artifacts: Option<std::sync::Arc<dyn super::artifacts::ArtifactStorage>>,
+    ) -> Self {
+        self.artifacts = artifacts;
+        self
     }
     async fn begin(&self) -> Result<Tx<'_>, Fault> {
         let mut tx = self.pool.begin().await?;

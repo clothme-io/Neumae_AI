@@ -98,6 +98,7 @@ for spec in foundation:3000:18083 cloud:3001:18084; do
   ) & pids+=("$!")
 done
 node scripts/oidc-smoke.mjs
+node scripts/artifact-browser-smoke.mjs
 # The runtime login must not be able to mutate platform metadata.
 if "${compose[@]}" exec -T -e PGPASSWORD="$FOUNDATION_APP_PASSWORD" foundation-db psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U neumae_app -d foundation -c "UPDATE neumae_platform_meta SET service='foundation'"; then
   echo "Runtime login unexpectedly has write access" >&2
