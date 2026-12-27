@@ -1,3 +1,4 @@
+import { validAIPlan, type AIPlan } from './ai-plans';
 import { findGoal, validBudget, type Draft, type GoalId } from './goals';
 
 export const environments = ['Production', 'Development', 'Staging'] as const;
@@ -17,6 +18,7 @@ export type Service = {
   environment: Environment;
   state: 'planned' | 'example';
   draft?: Draft;
+  aiPlan?: AIPlan;
   exampleCents?: number;
   dependencies: readonly string[];
 };
@@ -78,6 +80,43 @@ export function addPlan(
     ...project,
     services: [...project.services, service],
     events: [{ description: definition.title + ' plan saved', environment }, ...project.events],
+  };
+}
+export function addAIPlan(
+  project: Project,
+  id: string,
+  environment: Environment,
+  plan: AIPlan,
+): Project {
+  if (
+    !validAIPlan(plan) ||
+    !isEnvironment(environment) ||
+    project.services.some((service) => service.id === id)
+  )
+    return project;
+  const name = plan.name.trim();
+  return {
+    ...project,
+    services: [
+      ...project.services,
+      {
+        id,
+        name,
+        goal: plan.kind,
+        environment,
+        state: 'planned',
+        aiPlan: { ...plan, name },
+        dependencies: [],
+      },
+    ],
+    events: [
+      {
+        description:
+          name + (plan.kind === 'train' ? ' training plan saved' : ' serving plan saved'),
+        environment,
+      },
+      ...project.events,
+    ],
   };
 }
 export function servicesIn(project: Project, environment: Environment) {

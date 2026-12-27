@@ -32,6 +32,7 @@ import {
 import { findGoal, goals } from '../domain/goals';
 import { validBudget } from '../domain/goals';
 import { projectIcons } from './project-icons';
+import { aiHref, aiDetailHref, isAIKind } from '../domain/ai-plans';
 
 export function CloudProjects() {
   const { state } = usePreview();
@@ -281,9 +282,17 @@ function ProjectWorkspace({
           <h1>{project.name}</h1>
           <p className="lead">{project.type}</p>
         </div>
-        <Button aria-expanded={adding} onClick={() => setAdding(!adding)}>
-          <Plus size={16} aria-hidden="true" /> Add service
-        </Button>
+        <div className="cloud-ai-project-actions">
+          <Link
+            className={buttonClass('secondary')}
+            href={aiHref(undefined, project.id, environment)}
+          >
+            AI workspace
+          </Link>
+          <Button aria-expanded={adding} onClick={() => setAdding(!adding)}>
+            <Plus size={16} aria-hidden="true" /> Add service
+          </Button>
+        </div>
       </div>
       <Alert title="Project preview">
         {project.example
@@ -329,12 +338,14 @@ function ProjectWorkspace({
                   className="cloud-goal-card"
                   key={goal.id}
                   href={
-                    '/cloud/create/' +
-                    goal.id +
-                    '?project=' +
-                    encodeURIComponent(project.id) +
-                    '&environment=' +
-                    environment
+                    isAIKind(goal.id)
+                      ? aiHref(goal.id, project.id, environment)
+                      : '/cloud/create/' +
+                        goal.id +
+                        '?project=' +
+                        encodeURIComponent(project.id) +
+                        '&environment=' +
+                        environment
                   }
                 >
                   <Icon size={23} aria-hidden="true" />
@@ -391,7 +402,14 @@ function ProjectWorkspace({
         </section>
       )}
       {selected && view !== 'Activity' && (
-        <ServiceDetail key={selected.id} service={selected} services={services} />
+        <>
+          <ServiceDetail key={selected.id} service={selected} services={services} />
+          {isAIKind(selected.goal) && (
+            <Link className={buttonClass('secondary')} href={aiDetailHref(project.id, selected.id)}>
+              Open AI plan
+            </Link>
+          )}
+        </>
       )}
     </div>
   );
@@ -576,11 +594,17 @@ function ServiceDetail({ service, services }: { service: Service; services: read
           </div>
           <div>
             <dt>Region preference</dt>
-            <dd>{service.draft?.region ?? 'Not selected'}</dd>
+            <dd>{service.aiPlan?.region ?? service.draft?.region ?? 'Not selected'}</dd>
           </div>
           <div>
             <dt>Budget preference</dt>
-            <dd>{service.draft ? '$' + service.draft.budget + ' USD' : 'Not configured'}</dd>
+            <dd>
+              {service.aiPlan
+                ? '$' + service.aiPlan.budget + ' USD'
+                : service.draft
+                  ? '$' + service.draft.budget + ' USD'
+                  : 'Not configured'}
+            </dd>
           </div>
         </dl>
       )}

@@ -3,18 +3,22 @@ import { createContext, useContext, useState, type ReactNode } from 'react';
 import { resolveScope, usePreview } from '@neumae/account/tenancy';
 import {
   addPlan,
+  addAIPlan,
+  isEnvironment,
   exampleProject,
   newProject,
   type Environment,
   type Project,
   type ProjectType,
 } from '../domain/projects';
+import { validAIPlan, type AIPlan } from '../domain/ai-plans';
 import { findGoal, validDraft, type Draft, type GoalId } from '../domain/goals';
 
 type ProjectPreview = {
   projects: readonly Project[];
   createProject: (name: string, type: ProjectType, budget: string) => string | undefined;
   openExample: () => string;
+  saveAIPlan: (projectId: string, environment: Environment, plan: AIPlan) => string | undefined;
   savePlan: (projectId: string, goal: GoalId, environment: Environment, draft: Draft) => boolean;
 };
 const Context = createContext<ProjectPreview | null>(null);
@@ -65,8 +69,24 @@ function ScopedPreview({ children, enabled }: { children: ReactNode; enabled: bo
     );
     return true;
   }
+  function saveAIPlan(projectId: string, environment: Environment, plan: AIPlan) {
+    if (
+      !enabled ||
+      !isEnvironment(environment) ||
+      !validAIPlan(plan) ||
+      !projects.some((project) => project.id === projectId)
+    )
+      return;
+    const id = crypto.randomUUID();
+    setProjects((current) =>
+      current.map((project) =>
+        project.id === projectId ? addAIPlan(project, id, environment, plan) : project,
+      ),
+    );
+    return id;
+  }
   return (
-    <Context.Provider value={{ projects, createProject, openExample, savePlan }}>
+    <Context.Provider value={{ projects, createProject, openExample, savePlan, saveAIPlan }}>
       {children}
     </Context.Provider>
   );
