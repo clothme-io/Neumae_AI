@@ -26,7 +26,14 @@ test('saved plans appear as not deployed and scope to project, environment and s
 }) => {
   await enterProject(page);
   await page.getByRole('link', { name: 'Templates', exact: true }).last().click();
-  await page.getByLabel('Environment', { exact: true }).selectOption('Development');
+  await expect(async () => {
+    await page.getByLabel('Environment', { exact: true }).selectOption('Development');
+    await expect(page.getByRole('link', { name: 'Back to project', exact: true })).toHaveAttribute(
+      'href',
+      /environment=Development$/,
+      { timeout: 1000 },
+    );
+  }).toPass({ timeout: 10000 });
   await page.getByRole('button', { name: 'Configure Web application stack' }).click();
   await page.getByLabel('Template instance name').fill('Example site');
   await page.getByLabel('Monthly budget preference (USD)').fill('30');
@@ -42,10 +49,24 @@ test('saved plans appear as not deployed and scope to project, environment and s
     .selectOption({ label: 'Example site / Application' });
   await expect(page.getByText('Not deployed', { exact: true })).toHaveCount(1);
   await expect(page.getByRole('heading', { name: 'Local project activity' })).toHaveCount(0);
-  await page.getByLabel('Environment', { exact: true }).selectOption('Production');
+  await expect(async () => {
+    await page.getByLabel('Environment', { exact: true }).selectOption('Production');
+    await expect(page.getByRole('link', { name: 'Back to project', exact: true })).toHaveAttribute(
+      'href',
+      /environment=Production$/,
+      { timeout: 1000 },
+    );
+  }).toPass({ timeout: 10000 });
   await expect(page.getByText('No saved plans in this selection')).toBeVisible();
   await expect(page.getByText('Not deployed', { exact: true })).toHaveCount(0);
-  await page.getByLabel('Environment', { exact: true }).selectOption('Development');
+  await expect(async () => {
+    await page.getByLabel('Environment', { exact: true }).selectOption('Development');
+    await expect(page.getByRole('link', { name: 'Back to project', exact: true })).toHaveAttribute(
+      'href',
+      /environment=Development$/,
+      { timeout: 1000 },
+    );
+  }).toPass({ timeout: 10000 });
   await page.getByRole('link', { name: 'Example site / Application', exact: true }).click();
   await page.getByRole('link', { name: 'Deployment activity', exact: true }).click();
   await expect(page.getByText('Not deployed', { exact: true })).toHaveCount(1);
@@ -81,7 +102,14 @@ test('example lifecycle is opt-in, reaches terminal states and resets on selecti
   expect(result.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) }))).toEqual(
     [],
   );
-  await page.getByLabel('Environment', { exact: true }).selectOption('Development');
+  await expect(async () => {
+    await page.getByLabel('Environment', { exact: true }).selectOption('Development');
+    await expect(page.getByRole('link', { name: 'Back to project', exact: true })).toHaveAttribute(
+      'href',
+      /environment=Development$/,
+      { timeout: 1000 },
+    );
+  }).toPass({ timeout: 10000 });
   await expect(page.getByText('Fictional deployment example', { exact: true })).toHaveCount(0);
   await expect(page.getByText('No saved plans in this selection')).toBeVisible();
 });
