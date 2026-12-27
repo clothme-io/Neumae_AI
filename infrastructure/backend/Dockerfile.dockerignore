@@ -7,3 +7,6 @@ backend/.env*
 !packages/contracts/
 !packages/contracts/openapi/
 !packages/contracts/openapi/**
+!infrastructure/
+!infrastructure/runtime/
+!infrastructure/runtime/profiles.json

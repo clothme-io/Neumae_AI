@@ -4,6 +4,7 @@ mod config;
 mod domain;
 mod http;
 mod infrastructure;
+mod runtime;
 
 use application::{Probe, Readiness};
 use config::Config;

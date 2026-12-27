@@ -55,6 +55,7 @@ pub fn router_with_accounts(
         .route("/health/live", get(live))
         .route("/health/ready", get(ready))
         .route("/api/v1/openapi.json", get(openapi))
+        .route("/api/v1/runtime/profiles", get(runtime_profiles))
         .fallback(not_found)
         .method_not_allowed_fallback(method_not_allowed)
         .with_state(state)
@@ -102,6 +103,10 @@ async fn ready(State(state): State<AppState>) -> (StatusCode, Json<ReadyResponse
             checks,
         }),
     )
+}
+
+async fn runtime_profiles() -> Json<Vec<crate::runtime::Profile>> {
+    Json(crate::runtime::profiles())
 }
 
 async fn openapi() -> impl IntoResponse {
@@ -249,6 +254,19 @@ mod tests {
         assert_eq!(body["checks"]["database"], "unavailable");
         assert_eq!(body["checks"]["cache"], "unavailable");
         assert_eq!(body["checks"]["broker"], "ready");
+    }
+
+    #[tokio::test]
+    async fn runtime_catalog_is_read_only_and_never_advertises_execution() {
+        let (status, body, _) = request(None, "GET", "/api/v1/runtime/profiles").await;
+        assert_eq!(status, StatusCode::OK);
+        let profiles = body.as_array().unwrap();
+        assert_eq!(profiles.len(), 5);
+        assert!(profiles.iter().all(|p| p["execution_enabled"] == false));
+        let (status, _, _) = request(None, "POST", "/api/v1/runtime/profiles").await;
+        assert_eq!(status, StatusCode::METHOD_NOT_ALLOWED);
+        let (status, _, _) = request(None, "POST", "/api/v1/runtime/executions").await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
     }
 
     #[tokio::test]

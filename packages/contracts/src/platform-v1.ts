@@ -324,3 +324,108 @@ export type ModelArtifactProgress = Readonly<{
   chunk_bytes: string;
   available: boolean;
 }>;
+
+export type ImprovementProposalDocument = Readonly<{
+  title: string;
+  problem: string;
+  solution: string;
+  rationale: string;
+  benefits: string;
+  alternatives: string;
+  compatibility: string;
+  safety: string;
+  resources: string;
+  methodology: string;
+  rights: string;
+  limitations: string;
+}>;
+
+export type ImprovementProposalInput = Readonly<{
+  tenant_id: string;
+  workspace_id: string;
+  category: 'standards' | 'research' | 'implementation' | 'security' | 'governance' | 'informational';
+  visibility: 'community' | 'confidential';
+  document: ImprovementProposalDocument;
+  baseline_version_id?: string;
+}>;
+
+export type ImprovementProposalRevise = Readonly<{
+  expected_revision: string;
+  expected_stage: 'draft' | 'technical-triage' | 'community-discussion' | 'accepted-for-exploration' | 'implementation-or-experimentation' | 'independent-validation' | 'technical-recommendation' | 'changes-requested' | 'deferred' | 'rejected' | 'withdrawn';
+  document: ImprovementProposalDocument;
+  baseline_version_id?: string;
+}>;
+
+export type ImprovementProposalAction = Readonly<{
+  expected_revision: string;
+  expected_stage: 'draft' | 'technical-triage' | 'community-discussion' | 'accepted-for-exploration' | 'implementation-or-experimentation' | 'independent-validation' | 'technical-recommendation' | 'changes-requested' | 'deferred' | 'rejected' | 'withdrawn';
+  action: 'submit' | 'claim' | 'recuse' | 'discussion' | 'exploration' | 'implement' | 'validate' | 'recommend' | 'request-changes' | 'defer' | 'reject' | 'withdraw';
+  reason: string;
+  checks: ReadonlyArray<'methodology-and-comparison' | 'reproducibility-and-limitations' | 'compatibility-and-regression-risks' | 'rights-privacy-and-safety'>;
+}>;
+
+export type ImprovementProposalCommentInput = Readonly<{
+  expected_revision: string;
+  body: string;
+}>;
+
+export type ImprovementProposalQueueItem = Readonly<{
+  id: string;
+  category: 'standards' | 'research' | 'implementation' | 'security' | 'governance' | 'informational';
+  visibility: 'community' | 'confidential';
+  stage: 'draft' | 'technical-triage' | 'community-discussion' | 'accepted-for-exploration' | 'implementation-or-experimentation' | 'independent-validation' | 'technical-recommendation' | 'changes-requested' | 'deferred' | 'rejected' | 'withdrawn';
+  revision: string;
+}>;
+
+export type ImprovementProposalSummary = Readonly<{
+  id: string;
+  title: string;
+  category: 'standards' | 'research' | 'implementation' | 'security' | 'governance' | 'informational';
+  visibility: 'community' | 'confidential';
+  stage: 'draft' | 'technical-triage' | 'community-discussion' | 'accepted-for-exploration' | 'implementation-or-experimentation' | 'independent-validation' | 'technical-recommendation' | 'changes-requested' | 'deferred' | 'rejected' | 'withdrawn';
+  revision: string;
+  created_at: string;
+}>;
+
+export type ImprovementProposalRevision = Readonly<{
+  revision: string;
+  document: ImprovementProposalDocument;
+  baseline_version_id?: string;
+  created_at: string;
+}>;
+
+export type ImprovementProposalEvent = Readonly<{
+  revision: string;
+  action: string;
+  stage: 'draft' | 'technical-triage' | 'community-discussion' | 'accepted-for-exploration' | 'implementation-or-experimentation' | 'independent-validation' | 'technical-recommendation' | 'changes-requested' | 'deferred' | 'rejected' | 'withdrawn';
+  reason: string;
+  checks: ReadonlyArray<'methodology-and-comparison' | 'reproducibility-and-limitations' | 'compatibility-and-regression-risks' | 'rights-privacy-and-safety'>;
+  created_at: string;
+}>;
+
+export type ImprovementProposalComment = Readonly<{
+  id: string;
+  revision: string;
+  body: string;
+  created_at: string;
+  own: boolean;
+}>;
+
+export type ImprovementProposalDetail = Readonly<{
+  summary: ImprovementProposalSummary;
+  revisions: ReadonlyArray<ImprovementProposalRevision>;
+  events: ReadonlyArray<ImprovementProposalEvent>;
+  comments: ReadonlyArray<ImprovementProposalComment>;
+  is_author: boolean;
+  is_reviewer: boolean;
+}>;
+
+export type AiRuntimeProfile = Readonly<{
+  id: 'python-base' | 'pytorch-cpu' | 'pytorch-cuda' | 'keras-tensorflow' | 'jax-cpu';
+  name: string;
+  device: 'cpu' | 'nvidia-gpu';
+  python: string;
+  libraries: ReadonlyArray<string>;
+  status: 'definition-only';
+  execution_enabled: boolean;
+}>;

@@ -80,7 +80,13 @@ test('contributor submission is local only and never publishes', async ({ page }
   await expect(page.getByRole('button', { name: 'Save submission draft' })).toBeDisabled();
   await page.getByLabel('Template title').fill('My backend recipe');
   await page.getByLabel('What does this template do?').fill('A reusable web stack');
+  await page.getByLabel('Proposed default markup (%)').fill('25');
+  await expect(page.getByRole('button', { name: 'Save submission draft' })).toBeDisabled();
+  await page
+    .getByLabel('Update and maintenance coverage')
+    .fill('Security and compatibility updates');
   await page.getByRole('button', { name: 'Save submission draft' }).click();
+  await expect(page.getByText('Proposed default markup: 25% · customer minimum 10%')).toBeVisible();
   await expect(
     page.getByText('Local submission draft saved. It has not been submitted or published.'),
   ).toBeVisible();

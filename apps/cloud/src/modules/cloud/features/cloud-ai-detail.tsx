@@ -11,6 +11,7 @@ import { projectHref, type Service } from '../domain/projects';
 import { useCloudProjects } from './project-preview';
 import { UnavailableAI } from './cloud-ai';
 import { ServiceManagement } from './service-management';
+import { minimumMarkupPercent } from '../domain/transparent-pricing';
 
 export function CloudAIDetail({ projectId, serviceId }: { projectId?: string; serviceId: string }) {
   const { state } = usePreview();
@@ -132,6 +133,12 @@ function AIPlanDetail({ service, projectId }: { service: Service; projectId: str
                     : 'Not set'}
                 </dd>
               </div>
+              {service.aiPlan && (
+                <div>
+                  <dt>Neumae markup preference</dt>
+                  <dd>{service.aiPlan.markupPreference ?? minimumMarkupPercent}%</dd>
+                </div>
+              )}
               <div>
                 <dt>Estimated cost</dt>
                 <dd>Quote unavailable</dd>

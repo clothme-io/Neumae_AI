@@ -22,6 +22,8 @@ import {
 import { regions } from '../domain/goals';
 import { projectHref } from '../domain/projects';
 import { TemplateSubmission } from './template-submission';
+import { MarkupControl } from './markup-control';
+import { transparentPrice } from '../domain/transparent-pricing';
 
 export function CloudTemplates(context: OperationsContext) {
   return (
@@ -91,6 +93,7 @@ function Templates({ selection }: { selection: OperationsSelection }) {
                 <h2>{t.title}</h2>
                 <p>{t.description}</p>
                 <p className="muted-copy">{t.nodes.map((n) => n.name).join(' · ')}</p>
+                <p>Default markup: {t.defaultMarkup}% · minimum 10%</p>
                 <Button
                   variant="secondary"
                   aria-pressed={selected === t.id}
@@ -123,10 +126,12 @@ function TemplateForm({
     region: regions[0],
     monthlyBudget: project?.budget ?? '',
     trainingBudget: '',
+    markupPreference: template.defaultMarkup,
   });
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState(false);
   const plans = buildTemplatePlans(template, prefs);
+  const priceExample = transparentPrice(10000, prefs.markupPreference ?? template.defaultMarkup);
   function change<K extends keyof TemplatePreferences>(key: K, value: TemplatePreferences[K]) {
     setPrefs((current) => ({ ...current, [key]: value }));
     setError(false);
@@ -178,6 +183,34 @@ function TemplateForm({
             onChange={(e) => change('trainingBudget', e.target.value)}
           />
         )}
+        <MarkupControl
+          id="template-markup"
+          value={prefs.markupPreference ?? template.defaultMarkup}
+          onChange={(value) => change('markupPreference', value)}
+          hint={`Template default: ${template.defaultMarkup}%. You may lower it to 10% or increase it. No quote or maintenance service is active.`}
+        />
+        <p>Update coverage: {template.maintenanceScope}</p>
+        {priceExample && (
+          <div>
+            <p className="muted-copy">
+              Illustration only · hypothetical monthly provider cost (USD)
+            </p>
+            <dl className="cloud-plan-summary">
+              <div>
+                <dt>Provider cost</dt>
+                <dd>$100.00</dd>
+              </div>
+              <div>
+                <dt>Neumae fee</dt>
+                <dd>${(priceExample.feeCents / 100).toFixed(2)}</dd>
+              </div>
+              <div>
+                <dt>Subtotal before other charges</dt>
+                <dd>${(priceExample.totalCents / 100).toFixed(2)}</dd>
+              </div>
+            </dl>
+          </div>
+        )}
         <p className="muted-copy">
           The monthly preference is split evenly across monthly components, to the cent. Training
           job budgets remain separate. These are not prices.
@@ -186,6 +219,12 @@ function TemplateForm({
       <Card className="cloud-service-detail">
         <h2>Review component plans</h2>
         <p>Quote unavailable · {selection.environment}</p>
+        {plans && (
+          <p>
+            Selected Neumae markup: {prefs.markupPreference ?? template.defaultMarkup}% on provider
+            costs. Budget preferences are not quotes.
+          </p>
+        )}
         {template.nodes.map((n) => (
           <div key={n.key}>
             <h3>{n.name}</h3>

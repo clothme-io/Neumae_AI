@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import { Alert, Button, Card, Field, Select, TextField } from '@neumae/ui';
 import { templates } from '../domain/templates';
+import { MarkupControl } from './markup-control';
+import { minimumMarkupPercent } from '../domain/transparent-pricing';
 import {
   reviewRequirements,
   submissionLicenses,
@@ -15,6 +17,8 @@ export function TemplateSubmission() {
     baseTemplate: templates[0].id,
     license: submissionLicenses[0],
     reviewNotes: '',
+    defaultMarkup: minimumMarkupPercent,
+    maintenanceScope: '',
   });
   const [saved, setSaved] = useState<SubmissionDraft>();
   function change<K extends keyof SubmissionDraft>(key: K, value: SubmissionDraft[K]) {
@@ -67,6 +71,21 @@ export function TemplateSubmission() {
             ))}
           </Select>
         </Field>
+        <MarkupControl
+          id="submission-markup"
+          label="Proposed default markup (%)"
+          hint="Customers may lower this to 10% or increase it. Higher defaults require a maintenance or orchestration scope for independent review."
+          value={form.defaultMarkup}
+          onChange={(value) => change('defaultMarkup', value)}
+        />
+        <TextField
+          id="submission-maintenance"
+          label="Update and maintenance coverage"
+          hint="Describe security patches, compatibility updates, orchestration and any exclusions. This is a proposal, not an active service."
+          maxLength={600}
+          value={form.maintenanceScope}
+          onChange={(e) => change('maintenanceScope', e.target.value)}
+        />
         <TextField
           id="submission-notes"
           label="Review notes (optional)"
@@ -100,6 +119,8 @@ export function TemplateSubmission() {
             <h3>Draft preview: {saved.title}</h3>
             <p>{saved.description}</p>
             <p>License: {saved.license}</p>
+            <p>Proposed default markup: {saved.defaultMarkup}% · customer minimum 10%</p>
+            <p>Proposed coverage: {saved.maintenanceScope || 'Not specified'}</p>
             <p>Base recipe: {templates.find((t) => t.id === saved.baseTemplate)?.title}</p>
           </>
         )}

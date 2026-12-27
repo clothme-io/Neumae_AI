@@ -4,6 +4,7 @@ mod domain;
 mod http;
 mod models;
 mod oidc;
+mod proposals;
 mod store;
 pub use http::{Accounts, router};
 pub use oidc::Oidc;

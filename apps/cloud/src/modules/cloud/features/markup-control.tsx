@@ -9,20 +9,24 @@ export function MarkupControl({
   id,
   value,
   onChange,
+  label = 'Neumae markup (%)',
+  hint = 'The minimum is 10% of the provider cost. Choose more if you want to support Neumae. Preview accepts up to 1,000%.',
 }: {
   id: string;
   value: string;
   onChange: (value: string) => void;
+  label?: string;
+  hint?: string;
 }) {
   return (
     <div className="cloud-service-detail">
       <TextField
         id={id}
-        label="Neumae markup (%)"
+        label={label}
         inputMode="decimal"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        hint="The minimum is 10% of the provider cost. Choose more if you want to support Neumae. Preview accepts up to 1,000%."
+        hint={hint}
         error={
           markupBasisPoints(value) === undefined
             ? 'Enter at least 10%, up to 1,000%, with no more than two decimal places.'

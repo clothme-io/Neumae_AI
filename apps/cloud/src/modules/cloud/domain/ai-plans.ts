@@ -1,3 +1,4 @@
+import { markupBasisPoints, minimumMarkupPercent } from './transparent-pricing';
 import { preferences, regions, validBudget } from './goals';
 
 export const aiKinds = ['train', 'serve'] as const;
@@ -33,6 +34,7 @@ type Common = {
   preference: string;
   region: string;
   budget: string;
+  markupPreference?: string;
 };
 export type TrainingPlan = Common & { kind: 'train'; dataSource: string; objective: string };
 export type ServingPlan = Common & { kind: 'serve'; access: string; traffic: string };
@@ -61,6 +63,7 @@ export function validAIIdentity(plan: AIPlan) {
 }
 export function validAIPlan(plan: AIPlan) {
   if (
+    markupBasisPoints(plan.markupPreference ?? minimumMarkupPercent) === undefined ||
     !validAIIdentity(plan) ||
     !validBudget(plan.budget) ||
     !regions.some((region) => region === plan.region) ||

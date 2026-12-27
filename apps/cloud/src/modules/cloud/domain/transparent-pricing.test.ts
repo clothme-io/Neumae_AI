@@ -59,8 +59,19 @@ describe('management and contribution previews', () => {
       baseTemplate: 'web-stack',
       license: 'MIT',
       reviewNotes: '',
+      defaultMarkup: '10',
+      maintenanceScope: '',
     };
     expect(validSubmission(input)).toBe(true);
+    expect(validSubmission({ ...input, defaultMarkup: '9.99' })).toBe(false);
+    expect(validSubmission({ ...input, defaultMarkup: '25' })).toBe(false);
+    expect(
+      validSubmission({
+        ...input,
+        defaultMarkup: '25',
+        maintenanceScope: 'Security and compatibility updates',
+      }),
+    ).toBe(true);
     expect(validSubmission({ ...input, baseTemplate: 'arbitrary-code' })).toBe(false);
     expect(validSubmission({ ...input, license: 'unknown' })).toBe(false);
     expect(validSubmission({ ...input, title: ' ' })).toBe(false);
