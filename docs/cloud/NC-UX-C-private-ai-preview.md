@@ -1,6 +1,6 @@
 # NC-UX-C.01–C.04 — Private Cloud AI workspace (preview)
 
-Founder-approved Cloud frontend slice after NC-UX-B. Existing quick goal-first configuration routes remain available; the AI workspace and project Add service actions open the detailed AI workflows. Research workspaces (C.05) and continuous learning (C.06) are marked planned, not enabled.
+Founder-approved Cloud frontend slice after NC-UX-B. Existing quick goal-first configuration routes remain available; the AI workspace and project Add service actions open the detailed AI workflows. Founder scope revision: dedicated research workspaces belong in Labs, and continuous learning belongs in Enterprise Living Models. NC-UX-C.05/C.06 are removed from the Cloud UI roadmap. Cloud retains training/serving and provides infrastructure to authorized consumers. Next: NC-UX-D infrastructure and managed services.
 
 ## Experience and semantics
 

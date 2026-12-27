@@ -7,7 +7,6 @@ export const projectTypes = [
   'Empty project',
   'AI application',
   'Website or web application',
-  'AI research environment',
   'Private Living Model',
 ] as const;
 export type ProjectType = (typeof projectTypes)[number];

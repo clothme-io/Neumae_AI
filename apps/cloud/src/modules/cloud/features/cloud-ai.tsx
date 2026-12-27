@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, BrainCircuit, Radio, NotebookPen, RefreshCw, ArrowLeft } from 'lucide-react';
+import { ArrowUpRight, BrainCircuit, Radio, ArrowLeft } from 'lucide-react';
 import { Alert, EmptyState, Field, Select, buttonClass } from '@neumae/ui';
 import { resolveScope, usePreview, WorkspaceDirectory } from '@neumae/account/tenancy';
 import { useCloudProjects } from './project-preview';
@@ -136,16 +136,6 @@ function AIWorkspace({
           <h2>Serve a model</h2>
           <p>Make a model available to your applications.</p>
         </Link>
-        <div className="cloud-ai-planned">
-          <NotebookPen size={26} strokeWidth={1.6} aria-hidden="true" />
-          <h2>Research workspace</h2>
-          <p>Planned for NC-UX-C.05.</p>
-        </div>
-        <div className="cloud-ai-planned">
-          <RefreshCw size={26} strokeWidth={1.6} aria-hidden="true" />
-          <h2>Continuous learning</h2>
-          <p>Planned for NC-UX-C.06.</p>
-        </div>
       </section>
       <section className="cloud-projects-panel" aria-labelledby="ai-plans-heading">
         <h2 id="ai-plans-heading">Your models and plans</h2>

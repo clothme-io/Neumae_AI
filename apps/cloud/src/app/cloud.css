@@ -1100,23 +1100,6 @@
   gap: var(--layout-grid-gap);
   max-width: 600px;
 }
-.cloud-ai-planned {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--layout-panel-padding);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  min-height: 164px;
-  color: var(--muted);
-}
-.cloud-ai-planned h2 {
-  font-size: var(--text-lg);
-  color: var(--ink);
-}
-.cloud-ai-planned p {
-  font-size: var(--text-sm);
-}
 .cloud-ai-legend {
   font-weight: 600;
   line-height: 1.5;
