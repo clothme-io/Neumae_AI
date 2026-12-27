@@ -33,7 +33,7 @@ import { findGoal, goals } from '../domain/goals';
 import { validBudget } from '../domain/goals';
 import { projectIcons } from './project-icons';
 import { aiHref, aiDetailHref, isAIKind } from '../domain/ai-plans';
-import { infraHref, infraDetailHref } from '../domain/infra-plans';
+import { infraHref, infraDetailHref, infraTitle } from '../domain/infra-plans';
 
 export function CloudProjects() {
   const { state } = usePreview();
@@ -530,7 +530,7 @@ function ServiceDetail({ service, services }: { service: Service; services: read
   const tabs = [
     'Overview',
     'Usage',
-    ...(service.goal === 'database' || service.goal === 'storage' ? ['Backups'] : []),
+    ...(['database', 'storage', 'volume', 'backups'].includes(service.goal) ? ['Backups'] : []),
     'Settings',
   ];
   const goal = findGoal(service.goal);
@@ -560,7 +560,7 @@ function ServiceDetail({ service, services }: { service: Service; services: read
           <dl className="cloud-plan-summary">
             <div>
               <dt>Service type</dt>
-              <dd>{goal?.title}</dd>
+              <dd>{service.infraPlan ? infraTitle(service.infraPlan.kind) : goal?.title}</dd>
             </div>
             <div>
               <dt>Status</dt>

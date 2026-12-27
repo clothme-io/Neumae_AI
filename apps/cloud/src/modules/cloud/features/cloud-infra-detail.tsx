@@ -39,7 +39,14 @@ function InfraDetail({ projectId, service }: { projectId: string; service: Servi
     'Connections',
     'Usage',
     'Activity',
-    ...(service.goal === 'database' ? ['Backups'] : []),
+    ...(['database', 'storage', 'volume', 'backups'].includes(service.goal) ? ['Backups'] : []),
+    ...(service.goal === 'storage' ? ['Objects'] : []),
+    ...(service.goal === 'volume' ? ['Attachments'] : []),
+    ...(service.goal === 'cache' ? ['Keys'] : []),
+    ...(service.goal === 'messaging' ? ['Queues'] : []),
+    ...(service.goal === 'network' ? ['Network members'] : []),
+    ...(service.goal === 'dns' ? ['DNS records'] : []),
+    ...(service.goal === 'load-balancer' ? ['Targets'] : []),
   ];
   const Icon = projectIcons[service.goal];
   const rows = service.infraPlan
@@ -145,10 +152,10 @@ function InfraDetail({ projectId, service }: { projectId: string; service: Servi
             {tab === 'Connections'
               ? 'Connection instructions, addresses and credential controls require verified provisioning and authorization.'
               : tab === 'Backups'
-                ? 'Backup and restore require an authorized database and verified provider capabilities.'
+                ? 'Backup and restore require an authorized resource and verified provider capabilities.'
                 : tab === 'Usage'
                   ? 'Actual metering and invoiced usage require a connected billing service.'
-                  : 'Live operations and provider activity are not connected.'}
+                  : 'Live resource data and provider operations require verified provisioning and authorization.'}
           </p>
         </Card>
       )}

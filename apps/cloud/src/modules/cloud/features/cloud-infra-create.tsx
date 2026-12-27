@@ -17,6 +17,7 @@ import {
   switchInfraMode,
   infraSummary,
   isCompute,
+  isResourcePlan,
   serverPurposes,
   gpuPurposes,
   appPurposes,
@@ -34,6 +35,7 @@ import {
   type InfraKind,
   type InfraPlan,
 } from '../domain/infra-plans';
+import { resourceFields, isAdditionalKind } from '../domain/infra-resources';
 import { providers, regions, validBudget } from '../domain/goals';
 import { environments, isEnvironment, type Environment, type Project } from '../domain/projects';
 
@@ -178,8 +180,9 @@ function InfraWizard({
   const project = projects.find((item) => item.id === projectId);
   const steps = ['Requirements', 'Preferences', 'Review'];
   const back = infraHref(undefined, initialProject, initialEnvironment);
-  const title =
-    kind === 'application'
+  const title = isAdditionalKind(kind)
+    ? 'Configure ' + infraTitle(kind).toLowerCase()
+    : kind === 'application'
       ? 'Deploy an application'
       : kind === 'database'
         ? 'Create a database'
@@ -207,6 +210,13 @@ function InfraWizard({
   }
   function db(key: 'engine' | 'workload' | 'storage', value: string) {
     setPlan((current) => (current.kind === 'database' ? { ...current, [key]: value } : current));
+  }
+  function resource(id: string, value: string) {
+    setPlan((current) =>
+      isResourcePlan(current)
+        ? { ...current, settings: { ...current.settings, [id]: value } }
+        : current,
+    );
   }
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -305,7 +315,25 @@ function InfraWizard({
                 onChange={(e) => common('name', e.target.value)}
                 error={error && !plan.name.trim() ? 'Enter a service name.' : undefined}
               />
-              {isCompute(plan) ? (
+              {isResourcePlan(plan) ? (
+                <>
+                  {resourceFields[plan.kind]
+                    .filter((item) => !item.advanced)
+                    .map((item) => (
+                      <Choice
+                        key={item.id}
+                        name={'resource-' + item.id}
+                        label={item.label}
+                        options={item.options}
+                        value={plan.settings[item.id]}
+                        onChange={(value) => resource(item.id, value)}
+                      />
+                    ))}
+                  <p className="muted-copy">
+                    No resource, domain, credentials, connections or data are created or attached.
+                  </p>
+                </>
+              ) : isCompute(plan) ? (
                 <Choice
                   label="What will you use it for?"
                   name="infra-purpose"
@@ -340,7 +368,7 @@ function InfraWizard({
                     No repository, image, domain, credential or code is connected.
                   </p>
                 </>
-              ) : (
+              ) : plan.kind === 'database' ? (
                 <>
                   <Choice
                     label="Database engine preference"
@@ -374,7 +402,7 @@ function InfraWizard({
                     capability.
                   </p>
                 </>
-              )}
+              ) : null}
             </>
           )}
           {step === 1 && (
@@ -409,7 +437,22 @@ function InfraWizard({
                     value={plan.provider}
                     onChange={(v) => common('provider', v)}
                   />
-                  {isCompute(plan) ? (
+                  {isResourcePlan(plan) ? (
+                    <>
+                      {resourceFields[plan.kind]
+                        .filter((item) => item.advanced)
+                        .map((item) => (
+                          <Preference
+                            key={item.id}
+                            id={'resource-' + item.id}
+                            label={item.label}
+                            options={item.options}
+                            value={plan.settings[item.id]}
+                            onChange={(value) => resource(item.id, value)}
+                          />
+                        ))}
+                    </>
+                  ) : isCompute(plan) ? (
                     <>
                       <Preference
                         id="infra-cpu"
@@ -469,7 +512,7 @@ function InfraWizard({
                       value={plan.instances}
                       onChange={(v) => app('instances', v)}
                     />
-                  ) : (
+                  ) : plan.kind === 'database' ? (
                     <Preference
                       id="infra-storage"
                       label="Storage preference"
@@ -478,7 +521,7 @@ function InfraWizard({
                       onChange={(v) => db('storage', v)}
                       suffix=" GB"
                     />
-                  )}
+                  ) : null}
                 </>
               )}
               <Preference
@@ -532,7 +575,7 @@ function InfraWizard({
                 </dl>
               </Card>
               <Alert title="Provisioning is not connected">
-                Save this temporary configuration plan; no actual server, deployment, database, or
+                Save this temporary configuration plan; no actual infrastructure, connection, or
                 charge will be created.
               </Alert>
               {saveError && (

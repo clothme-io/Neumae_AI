@@ -1,6 +1,22 @@
 import { providers, regions, validBudget, type GoalId } from './goals';
 
-export const infraKinds = ['virtual', 'gpu', 'bare-metal', 'application', 'database'] as const;
+import {
+  additionalInfraKinds,
+  type AdditionalInfraKind,
+  defaultResourceSettings,
+  isAdditionalKind,
+  validResourceSettings,
+  resetAdvancedResourceSettings,
+  resourceFields,
+} from './infra-resources';
+export const infraKinds = [
+  'virtual',
+  'gpu',
+  'bare-metal',
+  'application',
+  'database',
+  ...additionalInfraKinds,
+] as const;
 export type InfraKind = (typeof infraKinds)[number];
 export const infraCategories = ['All', 'Compute', 'Data', 'Networking'] as const;
 export type InfraCategory = (typeof infraCategories)[number];
@@ -9,8 +25,7 @@ type CatalogItem = {
   title: string;
   description: string;
   category: Exclude<InfraCategory, 'All'>;
-  kind?: InfraKind;
-  legacyGoal?: GoalId;
+  kind: InfraKind;
 };
 export const infrastructureCatalog: readonly CatalogItem[] = [
   {
@@ -53,44 +68,56 @@ export const infrastructureCatalog: readonly CatalogItem[] = [
     title: 'Object storage',
     description: 'Store files, backups and datasets.',
     category: 'Data',
-    legacyGoal: 'storage',
+    kind: 'storage',
+  },
+  {
+    id: 'volume',
+    title: 'Persistent volumes',
+    description: 'Keep data attached to compute services.',
+    category: 'Data',
+    kind: 'volume',
   },
   {
     id: 'cache',
     title: 'Caching',
     description: 'Fast access to frequently used data.',
     category: 'Data',
-    legacyGoal: 'cache',
+    kind: 'cache',
   },
   {
     id: 'messaging',
     title: 'Messaging & queues',
     description: 'Connect services and process background jobs.',
     category: 'Data',
+    kind: 'messaging',
   },
   {
     id: 'network',
     title: 'Private networks',
     description: 'Secure connections between services.',
     category: 'Networking',
+    kind: 'network',
   },
   {
     id: 'dns',
     title: 'Domains & DNS',
     description: 'Connect services to the internet.',
     category: 'Networking',
+    kind: 'dns',
   },
   {
     id: 'load-balancer',
     title: 'Load balancing',
     description: 'Distribute traffic across applications.',
     category: 'Networking',
+    kind: 'load-balancer',
   },
   {
     id: 'backups',
     title: 'Backups',
     description: 'Protect and recover important data.',
     category: 'Data',
+    kind: 'backups',
   },
 ];
 export const serverPurposes = [
@@ -164,7 +191,14 @@ type DatabasePlan = Common & {
   backups: boolean;
   storage: string;
 };
-export type InfraPlan = ComputePlan | ApplicationPlan | DatabasePlan;
+export type ResourcePlan = Common & {
+  kind: AdditionalInfraKind;
+  settings: Readonly<Record<string, string>>;
+};
+export type InfraPlan = ComputePlan | ApplicationPlan | DatabasePlan | ResourcePlan;
+export function isResourcePlan(plan: InfraPlan): plan is ResourcePlan {
+  return isAdditionalKind(plan.kind);
+}
 const has = (allowed: readonly string[], value: string) => allowed.includes(value);
 export function isInfraKind(value: string): value is InfraKind {
   return has(infraKinds, value);
@@ -180,6 +214,7 @@ export function initialInfraPlan(kind: InfraKind): InfraPlan {
     budget: '',
     provider: providers[0],
   };
+  if (isAdditionalKind(kind)) return { ...common, kind, settings: defaultResourceSettings(kind) };
   if (kind === 'application')
     return {
       ...common,
@@ -223,6 +258,8 @@ export function validInfraPlan(plan: InfraPlan): boolean {
   )
     return false;
   if (plan.mode === 'Simple' && plan.provider !== providers[0]) return false;
+  if (isResourcePlan(plan))
+    return validResourceSettings(plan.kind, plan.settings, plan.mode === 'Simple');
   if (isCompute(plan))
     return (
       has(plan.kind === 'gpu' ? gpuPurposes : serverPurposes, plan.purpose) &&
@@ -252,6 +289,12 @@ export function switchInfraMode(plan: InfraPlan, mode: InfraMode): InfraPlan {
   if (mode === 'Advanced') return { ...plan, mode };
   const defaults = initialInfraPlan(plan.kind);
   const common = { mode, provider: providers[0] };
+  if (isResourcePlan(plan))
+    return {
+      ...plan,
+      ...common,
+      settings: resetAdvancedResourceSettings(plan.kind, plan.settings),
+    };
   if (isCompute(plan) && isCompute(defaults))
     return {
       ...plan,
@@ -269,8 +312,15 @@ export function switchInfraMode(plan: InfraPlan, mode: InfraMode): InfraPlan {
     return { ...plan, ...common, instances: defaults.instances };
   return plan;
 }
-export function infraGoal(kind: InfraKind): GoalId {
-  return kind === 'application' ? 'app' : kind === 'database' ? 'database' : 'server';
+export type ServiceGoal = GoalId | AdditionalInfraKind;
+export function infraGoal(kind: InfraKind): ServiceGoal {
+  return isAdditionalKind(kind)
+    ? kind
+    : kind === 'application'
+      ? 'app'
+      : kind === 'database'
+        ? 'database'
+        : 'server';
 }
 export function infraTitle(kind: InfraKind) {
   return infrastructureCatalog.find((item) => item.kind === kind)?.title ?? 'Infrastructure';
@@ -285,6 +335,13 @@ export function infraSummary(plan: InfraPlan): readonly { label: string; value: 
       value: validBudget(plan.budget) ? '$' + plan.budget + ' USD' : 'Not set',
     },
   ];
+  if (isResourcePlan(plan))
+    return [
+      ...resourceFields[plan.kind]
+        .filter((item) => !item.advanced || plan.mode === 'Advanced')
+        .map((item) => ({ label: item.label, value: plan.settings[item.id] })),
+      ...common,
+    ];
   if (isCompute(plan))
     return [
       { label: 'Purpose', value: plan.purpose },
@@ -314,6 +371,7 @@ export function infraSummary(plan: InfraPlan): readonly { label: string; value: 
         : []),
       ...common,
     ];
+  if (plan.kind !== 'database') return common;
   return [
     { label: 'Engine preference', value: plan.engine },
     { label: 'Workload', value: plan.workload },

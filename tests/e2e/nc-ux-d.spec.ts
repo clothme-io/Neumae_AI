@@ -22,6 +22,28 @@ async function openCatalog(page: Page) {
   await expect(page.getByRole('heading', { name: 'Infrastructure', exact: true })).toBeVisible();
 }
 
+// Wait for React-controlled summary, which is stronger than a DOM input value.
+// Select the actual project explicitly so the test also works after navigation hydration.
+async function enterRequirements(page: Page, name: string, environment = 'Production') {
+  const summary = page.locator('.cloud-plan-sidebar');
+  await expect(async () => {
+    await page
+      .getByLabel('Project', { exact: true })
+      .selectOption({ label: 'Infrastructure demo' });
+    await page.getByLabel('Environment', { exact: true }).selectOption(environment);
+    await page.getByLabel('Service name').clear();
+    await page.getByLabel('Service name').fill(name);
+    await expect(summary.getByText(name, { exact: true })).toBeVisible({ timeout: 1000 });
+    await expect(summary.getByText('Infrastructure demo', { exact: true })).toBeVisible({
+      timeout: 1000,
+    });
+  }).toPass({ timeout: 10000 });
+}
+async function continueToPreferences(page: Page) {
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Configure your preferences' })).toBeVisible();
+}
+
 test('catalog filters and compute plans preserve context and never provision', async ({ page }) => {
   await openCatalog(page);
   await page.getByRole('button', { name: 'Networking', exact: true }).click();
@@ -32,9 +54,8 @@ test('catalog filters and compute plans preserve context and never provision', a
   await expect(page.getByRole('link', { name: /GPU compute/ })).toBeVisible();
   await page.getByLabel('Find a cloud service').clear();
   await page.getByRole('link', { name: /Virtual servers/ }).click();
-  await page.getByLabel('Service name').fill('Web server');
-  await page.getByLabel('Environment', { exact: true }).selectOption('Development');
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await enterRequirements(page, 'Web server', 'Development');
+  await continueToPreferences(page);
   await page.getByRole('button', { name: 'Advanced', exact: true }).click();
   await page.getByLabel('Provider preference').selectOption('Hetzner');
   await page.getByLabel('CPU cores preference').selectOption('4');
@@ -53,8 +74,8 @@ test('catalog filters and compute plans preserve context and never provision', a
 test('database plans have no active connection or backup', async ({ page }) => {
   await openCatalog(page);
   await page.getByRole('link', { name: /Databases/ }).click();
-  await page.getByLabel('Service name').fill('Customer records');
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await enterRequirements(page, 'Customer records');
+  await continueToPreferences(page);
   await page.getByLabel('Maximum monthly budget (USD)').fill('15');
   await page.getByRole('button', { name: 'Review configuration' }).click();
   await page.getByRole('button', { name: 'Save infrastructure plan' }).click();
@@ -63,4 +84,53 @@ test('database plans have no active connection or backup', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Backups unavailable' })).toBeVisible();
   await page.getByRole('button', { name: 'Connections', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Connections unavailable' })).toBeVisible();
+});
+
+test('object storage preferences reset and objects and backups stay unavailable', async ({
+  page,
+}) => {
+  await openCatalog(page);
+  await page.getByRole('link', { name: /Object storage/ }).click();
+  await enterRequirements(page, 'Private files', 'Development');
+  await page.getByRole('radio', { name: 'AI datasets or checkpoints' }).check();
+  await continueToPreferences(page);
+  await page.getByRole('button', { name: 'Advanced', exact: true }).click();
+  await page.getByLabel('Storage preference', { exact: true }).selectOption('500 GB');
+  await page.getByRole('button', { name: 'Simple', exact: true }).click();
+  await expect(page.getByLabel('Storage preference', { exact: true })).toHaveCount(0);
+  await page.getByLabel('Maximum monthly budget (USD)').fill('15');
+  await page.getByRole('button', { name: 'Review configuration' }).click();
+  await expect(page.getByText('Quote unavailable', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Save infrastructure plan' }).click();
+  await expect(page.getByRole('heading', { name: 'Private files' })).toBeVisible();
+  await page.getByRole('button', { name: 'Objects', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Objects unavailable' })).toBeVisible();
+  await page.getByRole('button', { name: 'Backups', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Backups unavailable' })).toBeVisible();
+  await page.getByRole('link', { name: 'Back to infrastructure' }).click();
+  await expect(page.getByRole('link', { name: /Private files/ })).toBeVisible();
+  await page.getByLabel('Environment', { exact: true }).selectOption('Production');
+  await expect(page.getByRole('link', { name: /Private files/ })).toHaveCount(0);
+});
+
+test('queue and DNS plans do not create queues or records', async ({ page }) => {
+  await openCatalog(page);
+  await page.getByRole('link', { name: /Messaging & queues/ }).click();
+  await enterRequirements(page, 'Background tasks');
+  await continueToPreferences(page);
+  await page.getByLabel('Maximum monthly budget (USD)').fill('10');
+  await page.getByRole('button', { name: 'Review configuration' }).click();
+  await page.getByRole('button', { name: 'Save infrastructure plan' }).click();
+  await page.getByRole('button', { name: 'Queues', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Queues unavailable' })).toBeVisible();
+  await page.getByRole('link', { name: 'Back to infrastructure' }).click();
+  await page.getByRole('button', { name: 'Networking', exact: true }).click();
+  await page.getByRole('link', { name: /Domains & DNS/ }).click();
+  await enterRequirements(page, 'Website domain');
+  await continueToPreferences(page);
+  await page.getByLabel('Maximum monthly budget (USD)').fill('10');
+  await page.getByRole('button', { name: 'Review configuration' }).click();
+  await page.getByRole('button', { name: 'Save infrastructure plan' }).click();
+  await page.getByRole('button', { name: 'DNS records', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'DNS records unavailable' })).toBeVisible();
 });
