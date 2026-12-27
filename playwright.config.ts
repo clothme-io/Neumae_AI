@@ -25,5 +25,12 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
       timeout: 120000,
     },
+    {
+      cwd: './apps/ai',
+      command: 'node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3002',
+      url: 'http://127.0.0.1:3002',
+      reuseExistingServer: !process.env.CI,
+      timeout: 120000,
+    },
   ],
 });
