@@ -38,6 +38,8 @@ import {
 import { matchMarketplaceDraft, marketplacePlan } from '../domain/marketplace';
 import { resourceFields, isAdditionalKind } from '../domain/infra-resources';
 import { providers, regions, validBudget } from '../domain/goals';
+import { minimumMarkupPercent } from '../domain/transparent-pricing';
+import { MarkupControl } from './markup-control';
 import { environments, isEnvironment, type Environment, type Project } from '../domain/projects';
 
 export function CloudInfraCreate({
@@ -222,7 +224,10 @@ function InfraWizard({
     setStep(next);
     requestAnimationFrame(() => heading.current?.focus());
   }
-  function common(key: 'name' | 'region' | 'budget' | 'provider', value: string) {
+  function common(
+    key: 'name' | 'region' | 'budget' | 'provider' | 'markupPreference',
+    value: string,
+  ) {
     setPlan((current) => ({ ...current, [key]: value }));
   }
   function compute(
@@ -558,6 +563,11 @@ function InfraWizard({
                 options={regions}
                 value={plan.region}
                 onChange={(v) => common('region', v)}
+              />
+              <MarkupControl
+                id="infra-markup"
+                value={plan.markupPreference ?? minimumMarkupPercent}
+                onChange={(value) => common('markupPreference', value)}
               />
               <TextField
                 id="infra-budget"

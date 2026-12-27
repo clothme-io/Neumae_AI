@@ -11,6 +11,7 @@ import {
 import { useCloudProjects } from './project-preview';
 import {
   filterProviderCandidates,
+  providerPricingPages,
   toggleProviderComparison,
   validMarketplaceRequirements,
   type MarketplaceRequirements,
@@ -18,6 +19,9 @@ import {
 } from '../domain/marketplace';
 import { infrastructureCatalog, infraHref, isInfraKind } from '../domain/infra-plans';
 import { providers, regions } from '../domain/goals';
+import { budgetCents, currency } from '../domain/cost-planner';
+import { minimumMarkupPercent, transparentPrice } from '../domain/transparent-pricing';
+import { MarkupControl } from './markup-control';
 
 export function CloudMarketplace(context: OperationsContext) {
   return (
@@ -45,17 +49,23 @@ function Marketplace({ selection }: { selection: OperationsSelection }) {
   const [search, setSearch] = useState('');
   const [compare, setCompare] = useState<readonly ProviderCandidate[]>([]);
   const [error, setError] = useState(false);
+  const [markup, setMarkup] = useState(minimumMarkupPercent);
+  const [manualCosts, setManualCosts] = useState<Partial<Record<ProviderCandidate, string>>>({});
   const candidates = filterProviderCandidates(search);
   function change<K extends keyof MarketplaceRequirements>(
     key: K,
     value: MarketplaceRequirements[K],
   ) {
     setInput((current) => ({ ...current, [key]: value }));
+    if (key === 'kind' || key === 'region') setManualCosts({});
     setError(false);
   }
   function continuePlan() {
     if (!project || project.example) return;
-    const token = prepareMarketplacePlan(project.id, selection.environment, input);
+    const token = prepareMarketplacePlan(project.id, selection.environment, {
+      ...input,
+      markupPreference: markup,
+    });
     if (token) router.push(infraHref(input.kind, project.id, selection.environment, token));
     else setError(true);
   }
@@ -76,6 +86,7 @@ function Marketplace({ selection }: { selection: OperationsSelection }) {
                 setAdvanced(false);
                 change('provider', providers[0]);
                 setCompare([]);
+                setManualCosts({});
                 setSearch('');
               }}
             >
@@ -130,6 +141,11 @@ function Marketplace({ selection }: { selection: OperationsSelection }) {
         <Card className="cloud-service-detail">
           <h2>Provider preference</h2>
           <p>{input.provider}</p>
+          <MarkupControl id="market-markup" value={markup} onChange={setMarkup} />
+          <p className="muted-copy">
+            Actual supplier price and estimated total appear together once verified quotes are
+            connected.
+          </p>
           <p className="muted-copy">
             Neumae cannot recommend or rank providers until verified offers are available.
           </p>
@@ -152,7 +168,11 @@ function Marketplace({ selection }: { selection: OperationsSelection }) {
             <p role="alert">Unable to prepare the plan. Check your project and requirements.</p>
           )}
           <Button
-            disabled={!project || project.example || !validMarketplaceRequirements(input)}
+            disabled={
+              !project ||
+              project.example ||
+              !validMarketplaceRequirements({ ...input, markupPreference: markup })
+            }
             onClick={continuePlan}
           >
             Continue to configuration
@@ -181,6 +201,15 @@ function Marketplace({ selection }: { selection: OperationsSelection }) {
               <Card key={provider} className="cloud-service-detail">
                 <h3>{provider}</h3>
                 <p>Offers not verified</p>
+                {providerPricingPages[provider] && (
+                  <a
+                    href={providerPricingPages[provider]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    View public {provider} pricing (new tab)
+                  </a>
+                )}
                 <Button
                   variant="secondary"
                   aria-pressed={input.provider === provider}
@@ -207,22 +236,88 @@ function Marketplace({ selection }: { selection: OperationsSelection }) {
           {compare.length > 0 && (
             <Card className="cloud-service-detail">
               <h2>Provider comparison</h2>
+              <p className="muted-copy">
+                Enter comparable monthly USD supplier costs yourself to preview the markup. These
+                are not verified offers; compare the same resource, capacity, billing period and
+                region. Taxes, setup, transfer and other fees are excluded unless included in your
+                input.
+              </p>
               <div className="cloud-project-grid">
-                {compare.map((provider) => (
-                  <div key={provider}>
-                    <h3>{provider}</h3>
-                    <dl>
-                      <dt>Price & capacity</dt>
-                      <dd>Not verified</dd>
-                      <dt>Region & workload eligibility</dt>
-                      <dd>Not verified</dd>
-                      <dt>Commercial terms</dt>
-                      <dd>Not verified</dd>
-                    </dl>
-                  </div>
-                ))}
+                {compare.map((provider) => {
+                  const entered = manualCosts[provider] ?? '';
+                  const cents = budgetCents(entered);
+                  const price = cents === undefined ? undefined : transparentPrice(cents, markup);
+                  return (
+                    <Card key={provider} className="cloud-service-detail">
+                      <h3>{provider}</h3>
+                      {providerPricingPages[provider] && (
+                        <a
+                          href={providerPricingPages[provider]}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          View {provider} supplier page (new tab)
+                        </a>
+                      )}
+                      <dl className="cloud-plan-summary">
+                        <div>
+                          <dt>Verified price & capacity</dt>
+                          <dd>Not available</dd>
+                        </div>
+                        <div>
+                          <dt>Region & workload eligibility</dt>
+                          <dd>Not verified</dd>
+                        </div>
+                        <div>
+                          <dt>Commercial terms</dt>
+                          <dd>Not verified</dd>
+                        </div>
+                      </dl>
+                      <TextField
+                        id={'provider-cost-' + provider}
+                        label={provider + ' monthly provider cost (USD, your input)'}
+                        value={entered}
+                        inputMode="decimal"
+                        placeholder="Enter amount"
+                        onChange={(e) =>
+                          setManualCosts((current) => ({ ...current, [provider]: e.target.value }))
+                        }
+                        error={
+                          entered && cents === undefined
+                            ? 'Enter a positive USD amount.'
+                            : undefined
+                        }
+                      />
+                      {price && (
+                        <dl className="cloud-plan-summary">
+                          <div>
+                            <dt>Provider cost (your input)</dt>
+                            <dd>{currency(price.providerCents)}</dd>
+                          </div>
+                          <div>
+                            <dt>Neumae markup ({markup}%)</dt>
+                            <dd>{currency(price.feeCents)}</dd>
+                          </div>
+                          <div>
+                            <dt>Estimated monthly total</dt>
+                            <dd>{currency(price.totalCents)}</dd>
+                          </div>
+                        </dl>
+                      )}
+                      <Button variant="secondary" onClick={() => change('provider', provider)}>
+                        Select {provider} preference
+                      </Button>
+                    </Card>
+                  );
+                })}
               </div>
-              <Button variant="ghost" onClick={() => setCompare([])}>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setCompare([]);
+                  setManualCosts({});
+                }}
+              >
                 Clear comparison
               </Button>
             </Card>

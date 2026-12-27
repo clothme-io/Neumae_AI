@@ -1,3 +1,4 @@
+import { markupBasisPoints, minimumMarkupPercent } from './transparent-pricing';
 import { providers, regions, validBudget, type GoalId } from './goals';
 
 import {
@@ -166,7 +167,14 @@ export const accelerators = [
 export const gpuCounts = ['1', '2', '4', '8'] as const;
 export const instanceCounts = ['1', '2', '3', '4'] as const;
 export type InfraMode = 'Simple' | 'Advanced';
-type Common = { name: string; mode: InfraMode; region: string; budget: string; provider: string };
+type Common = {
+  name: string;
+  mode: InfraMode;
+  region: string;
+  budget: string;
+  provider: string;
+  markupPreference?: string;
+};
 type ComputePlan = Common & {
   kind: 'virtual' | 'gpu' | 'bare-metal';
   purpose: string;
@@ -251,6 +259,7 @@ export function validInfraIdentity(plan: InfraPlan) {
 export function validInfraPlan(plan: InfraPlan): boolean {
   if (
     !validInfraIdentity(plan) ||
+    markupBasisPoints(plan.markupPreference ?? minimumMarkupPercent) === undefined ||
     !validBudget(plan.budget) ||
     !has(regions, plan.region) ||
     !has(providers, plan.provider) ||
@@ -327,6 +336,10 @@ export function infraTitle(kind: InfraKind) {
 }
 export function infraSummary(plan: InfraPlan): readonly { label: string; value: string }[] {
   const common = [
+    {
+      label: 'Neumae markup preference',
+      value: (plan.markupPreference ?? minimumMarkupPercent) + '%',
+    },
     { label: 'Mode', value: plan.mode },
     { label: 'Region preference', value: plan.region },
     { label: 'Provider preference', value: plan.provider },

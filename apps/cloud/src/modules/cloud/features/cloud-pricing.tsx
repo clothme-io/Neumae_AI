@@ -9,6 +9,7 @@ import {
 } from './operations-scope';
 import {
   compareCostExamples,
+  budgetCents,
   currency,
   defaultCostInputs,
   sizes,
@@ -21,6 +22,13 @@ import {
 } from '../domain/cost-planner';
 import { providers, regions, validBudget } from '../domain/goals';
 import { infraHref } from '../domain/infra-plans';
+import {
+  minimumMarkupPercent,
+  markupBasisPoints,
+  transparentPrice,
+} from '../domain/transparent-pricing';
+import { MarkupControl } from './markup-control';
+import { operationsHref } from '../domain/observability';
 
 export function CloudPricing(context: OperationsContext) {
   return (
@@ -64,8 +72,9 @@ function Pricing({ selection }: { selection: OperationsSelection }) {
   const [input, setInput] = useState(() => initialInputs(selection));
   const [advanced, setAdvanced] = useState(false);
   const [example, setExample] = useState(false);
-  const valid = validCostInputs(input);
-  const results = example ? compareCostExamples(input) : [];
+  const [markup, setMarkup] = useState(minimumMarkupPercent);
+  const valid = validCostInputs(input) && markupBasisPoints(markup) !== undefined;
+  const results = example && valid ? compareCostExamples(input) : [];
   function change<K extends keyof CostInputs>(key: K, value: CostInputs[K]) {
     setInput((current) => ({ ...current, [key]: value }));
   }
@@ -201,6 +210,7 @@ function Pricing({ selection }: { selection: OperationsSelection }) {
               />
             </>
           )}
+          <MarkupControl id="price-markup" value={markup} onChange={setMarkup} />
           <Button variant="secondary" onClick={() => setExample((v) => !v)}>
             {example ? 'Hide illustrative comparison' : 'Explore illustrative comparison'}
           </Button>
@@ -245,6 +255,16 @@ function Pricing({ selection }: { selection: OperationsSelection }) {
           </dl>
           <Link
             className={buttonClass('secondary')}
+            href={operationsHref(
+              'marketplace',
+              selection.projectId || undefined,
+              selection.environment,
+            )}
+          >
+            Compare provider costs
+          </Link>
+          <Link
+            className={buttonClass('secondary')}
             href={infraHref(undefined, selection.projectId || undefined, selection.environment)}
           >
             Browse infrastructure plans
@@ -267,7 +287,12 @@ function Pricing({ selection }: { selection: OperationsSelection }) {
           ) : (
             <>
               <h2>Illustrative options</h2>
-              {results.every((result) => !result.fitsBudget) && (
+              {results.every(
+                (result) =>
+                  transparentPrice(result.monthlyCents, markup)!.totalCents +
+                    transparentPrice(result.setupCents, markup)!.totalCents >
+                  budgetCents(input.budget)!,
+              ) && (
                 <Alert title="No example fits your first-month budget">
                   Reduce your illustrative workload or increase your budget preference. No actual
                   provider recommendation is available.
@@ -275,7 +300,12 @@ function Pricing({ selection }: { selection: OperationsSelection }) {
               )}
               <div className="cloud-project-grid">
                 {results.map((result) => (
-                  <ExamplePrice key={result.title} result={result} />
+                  <ExamplePrice
+                    key={result.title}
+                    result={result}
+                    markup={markup}
+                    budget={budgetCents(input.budget)!}
+                  />
                 ))}
               </div>
             </>
@@ -285,7 +315,18 @@ function Pricing({ selection }: { selection: OperationsSelection }) {
     </div>
   );
 }
-function ExamplePrice({ result }: { result: CostExample }) {
+function ExamplePrice({
+  result,
+  markup,
+  budget,
+}: {
+  result: CostExample;
+  markup: string;
+  budget: number;
+}) {
+  const monthly = transparentPrice(result.monthlyCents, markup)!;
+  const setup = transparentPrice(result.setupCents, markup)!;
+  const firstMonth = monthly.totalCents + setup.totalCents;
   return (
     <Card className="cloud-service-detail">
       <h3>{result.title}</h3>
@@ -293,19 +334,43 @@ function ExamplePrice({ result }: { result: CostExample }) {
       <dl className="cloud-plan-summary">
         <div>
           <dt>First month (example)</dt>
-          <dd>{currency(result.firstMonthCents)}</dd>
+          <dd>{currency(firstMonth)}</dd>
         </div>
         <div>
           <dt>Recurring (estimated)</dt>
-          <dd>{currency(result.monthlyCents)}/month</dd>
+          <dd>{currency(monthly.totalCents)}/month</dd>
         </div>
         <div>
           <dt>One-time setup</dt>
-          <dd>{currency(result.setupCents)}</dd>
+          <dd>{currency(setup.totalCents)}</dd>
+        </div>
+        <div>
+          <dt>Illustrative provider cost (monthly)</dt>
+          <dd>{currency(monthly.providerCents)}</dd>
+        </div>
+        <div>
+          <dt>Neumae markup ({markup}%)</dt>
+          <dd>{currency(monthly.feeCents)}/month</dd>
+        </div>
+        <div>
+          <dt>Provider setup cost</dt>
+          <dd>{currency(setup.providerCents)}</dd>
+        </div>
+        <div>
+          <dt>Neumae setup markup</dt>
+          <dd>{currency(setup.feeCents)}</dd>
+        </div>
+        <div>
+          <dt>Actual provider quote</dt>
+          <dd>Unavailable</dd>
+        </div>
+        <div>
+          <dt>Billing basis</dt>
+          <dd>Fictional USD only</dd>
         </div>
         <div>
           <dt>Budget comparison</dt>
-          <dd>{result.fitsBudget ? 'Within first-month budget' : 'Above first-month budget'}</dd>
+          <dd>{firstMonth <= budget ? 'Within first-month budget' : 'Above first-month budget'}</dd>
         </div>
       </dl>
       <h4>Example cost breakdown</h4>
