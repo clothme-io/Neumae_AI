@@ -55,6 +55,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
         : [
             { href: '/cloud', label: 'Home', Icon: Cloud },
             { href: '/cloud/projects', label: 'Projects', Icon: FolderKanban },
+            { href: '/cloud/ai', label: 'AI workspace', Icon: Brain },
             { href: '/templates', label: 'Templates', Icon: LayoutTemplate },
             ...(workspacePath && selected?.tenant.kind === 'organization'
               ? [{ href: workspacePath + '/members', label: 'Team', Icon: UsersRound }]

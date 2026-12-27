@@ -1086,3 +1086,69 @@
     display: none;
   }
 }
+
+/* NC-UX-C: private AI configuration and illustrative training dashboards. */
+.cloud-ai-page {
+  gap: var(--layout-section-gap);
+}
+.cloud-ai-page h1 {
+  letter-spacing: -0.035em;
+}
+.cloud-ai-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: var(--layout-grid-gap);
+  max-width: 600px;
+}
+.cloud-ai-planned {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--layout-panel-padding);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  min-height: 164px;
+  color: var(--muted);
+}
+.cloud-ai-planned h2 {
+  font-size: var(--text-lg);
+  color: var(--ink);
+}
+.cloud-ai-planned p {
+  font-size: var(--text-sm);
+}
+.cloud-ai-legend {
+  font-weight: 600;
+  line-height: 1.5;
+  padding-bottom: var(--space-2);
+}
+.cloud-ai-project-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.cloud-ai-chart {
+  display: grid;
+  gap: var(--layout-grid-gap);
+}
+.cloud-ai-chart svg {
+  width: 100%;
+  height: auto;
+  max-height: 320px;
+}
+.cloud-ai-chart table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: var(--space-3);
+  font-variant-numeric: tabular-nums;
+}
+.cloud-ai-chart td,
+.cloud-ai-chart th {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.cloud-ai-chart summary {
+  cursor: pointer;
+}
