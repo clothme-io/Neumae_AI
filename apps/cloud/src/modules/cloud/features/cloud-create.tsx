@@ -1,6 +1,9 @@
 'use client';
 import { useState, useRef } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useCloudProjects } from './project-preview';
+import { isEnvironment, projectHref, type Environment } from '../domain/projects';
 import { ArrowLeft, Check, Info } from 'lucide-react';
 import { Alert, Button, Card, Field, Select, TextField, buttonClass } from '@neumae/ui';
 import { resolveScope, usePreview, WorkspaceDirectory } from '@neumae/account/tenancy';
@@ -20,20 +23,54 @@ const steps = ['Requirements', 'Preferences', 'Review'] as const;
 export function CloudCreate({
   goal,
   advancedByDefault,
+  projectId,
+  environment,
 }: {
   goal: Goal;
   advancedByDefault: boolean;
+  projectId?: string;
+  environment?: string;
 }) {
   const { state } = usePreview();
+  const { projects, savePlan } = useCloudProjects();
+  const project = projects.find((item) => item.id === projectId);
   const selected = resolveScope(state, state.active);
   if (!state.identityId || !selected || selected.workspace.product !== 'cloud')
     return <WorkspaceDirectory product="cloud" />;
+  if (projectId && (!project || !environment || !isEnvironment(environment)))
+    return (
+      <div className="page-stack">
+        <h1>Project unavailable</h1>
+        <p className="lead">
+          Select a project and environment in this workspace before creating a service plan.
+        </p>
+        <Link className={buttonClass('secondary')} href="/cloud/projects">
+          Back to projects
+        </Link>
+      </div>
+    );
   return (
     <CreatePlan
-      key={state.identityId + ':' + selected.workspace.id + ':' + goal.id}
+      key={
+        state.identityId +
+        ':' +
+        selected.workspace.id +
+        ':' +
+        goal.id +
+        ':' +
+        (projectId ?? '') +
+        ':' +
+        (environment ?? '')
+      }
       goal={goal}
       advancedByDefault={advancedByDefault}
       workspaceName={selected.workspace.name}
+      project={
+        project && environment && isEnvironment(environment)
+          ? { id: project.id, name: project.name, environment }
+          : undefined
+      }
+      savePlan={savePlan}
     />
   );
 }
@@ -42,11 +79,18 @@ function CreatePlan({
   goal,
   advancedByDefault,
   workspaceName,
+  project,
+  savePlan,
 }: {
   goal: Goal;
   advancedByDefault: boolean;
   workspaceName: string;
+  project?: { id: string; name: string; environment: Environment };
+  savePlan: ReturnType<typeof useCloudProjects>['savePlan'];
 }) {
+  const router = useRouter();
+  const returnHref = project ? projectHref(project.id, project.environment) : '/cloud';
+  const [saved, setSaved] = useState(false);
   const [step, setStep] = useState(0);
   const [advanced, setAdvanced] = useState(advancedByDefault);
   const [draft, setDraft] = useState<Draft>(() => initialDraft(goal));
@@ -69,12 +113,15 @@ function CreatePlan({
 
   return (
     <div className="page-stack cloud-create-page">
-      <Link className="cloud-back-link" href="/cloud">
-        <ArrowLeft size={16} aria-hidden="true" /> Back to Cloud
+      <Link className="cloud-back-link" href={returnHref}>
+        <ArrowLeft size={16} aria-hidden="true" /> {project ? 'Back to project' : 'Back to Cloud'}
       </Link>
       <div className="page-heading">
         <div>
-          <p className="muted-copy">{workspaceName}</p>
+          <p className="muted-copy">
+            {workspaceName}
+            {project ? ' / ' + project.name + ' / ' + project.environment : ''}
+          </p>
           <h1>{goal.title}</h1>
           <p className="lead">{goal.description}</p>
         </div>
@@ -257,14 +304,27 @@ function CreatePlan({
                 Back
               </Button>
             ) : (
-              <Link className={buttonClass('secondary')} href="/cloud">
+              <Link className={buttonClass('secondary')} href={returnHref}>
                 Cancel
               </Link>
             )}
             {step < 2 ? (
               <Button type="submit">{step === 1 ? 'Review configuration' : 'Continue'}</Button>
+            ) : project ? (
+              <Button
+                type="button"
+                disabled={saved}
+                onClick={() => {
+                  if (savePlan(project.id, goal.id, project.environment, draft)) {
+                    setSaved(true);
+                    router.push(returnHref);
+                  }
+                }}
+              >
+                Save service plan
+              </Button>
             ) : (
-              <Link className={buttonClass()} href="/cloud">
+              <Link className={buttonClass()} href={returnHref}>
                 Return to Cloud
               </Link>
             )}

@@ -1,0 +1,153 @@
+import { findGoal, validBudget, type Draft, type GoalId } from './goals';
+
+export const environments = ['Production', 'Development', 'Staging'] as const;
+export type Environment = (typeof environments)[number];
+export const projectTypes = [
+  'Empty project',
+  'AI application',
+  'Website or web application',
+  'AI research environment',
+  'Private Living Model',
+] as const;
+export type ProjectType = (typeof projectTypes)[number];
+export type Service = {
+  id: string;
+  name: string;
+  goal: GoalId;
+  environment: Environment;
+  state: 'planned' | 'example';
+  draft?: Draft;
+  exampleCents?: number;
+  dependencies: readonly string[];
+};
+export type Project = {
+  id: string;
+  name: string;
+  type: ProjectType;
+  budget: string;
+  services: readonly Service[];
+  events: readonly { description: string; environment?: Environment }[];
+  example: boolean;
+};
+export function isEnvironment(value: string): value is Environment {
+  return environments.some((environment) => environment === value);
+}
+export function newProject(
+  id: string,
+  name: string,
+  type: ProjectType,
+  budget: string,
+): Project | undefined {
+  const trimmed = name.trim();
+  if (!trimmed || trimmed.length > 80 || !validBudget(budget) || !projectTypes.includes(type))
+    return;
+  return {
+    id,
+    name: trimmed,
+    type,
+    budget,
+    services: [],
+    events: [{ description: 'Project draft created' }],
+    example: false,
+  };
+}
+export function addPlan(
+  project: Project,
+  id: string,
+  goal: GoalId,
+  environment: Environment,
+  draft: Draft,
+): Project {
+  const definition = findGoal(goal);
+  if (
+    !definition ||
+    !isEnvironment(environment) ||
+    project.services.some((service) => service.id === id)
+  )
+    return project;
+  const service: Service = {
+    id,
+    name: definition.title,
+    goal,
+    environment,
+    state: 'planned',
+    draft: { ...draft },
+    dependencies: [],
+  };
+  return {
+    ...project,
+    services: [...project.services, service],
+    events: [{ description: definition.title + ' plan saved', environment }, ...project.events],
+  };
+}
+export function servicesIn(project: Project, environment: Environment) {
+  return project.services.filter((service) => service.environment === environment);
+}
+export function exampleUsage(services: readonly Service[]) {
+  return services.reduce((cents, service) => cents + (service.exampleCents ?? 0), 0);
+}
+export function exampleProject(): Project {
+  return {
+    id: 'example-customer-assistant',
+    name: 'Customer Assistant',
+    type: 'AI application',
+    budget: '100.00',
+    example: true,
+    services: [
+      {
+        id: 'web',
+        name: 'Web Application',
+        goal: 'app',
+        environment: 'Production',
+        state: 'example',
+        exampleCents: 640,
+        dependencies: ['model', 'database', 'monitoring'],
+      },
+      {
+        id: 'model',
+        name: 'AI Model',
+        goal: 'serve',
+        environment: 'Production',
+        state: 'example',
+        exampleCents: 2160,
+        dependencies: [],
+      },
+      {
+        id: 'database',
+        name: 'Database',
+        goal: 'database',
+        environment: 'Production',
+        state: 'example',
+        exampleCents: 820,
+        dependencies: ['cache'],
+      },
+      {
+        id: 'cache',
+        name: 'Cache',
+        goal: 'cache',
+        environment: 'Production',
+        state: 'example',
+        exampleCents: 320,
+        dependencies: [],
+      },
+      {
+        id: 'monitoring',
+        name: 'Monitoring',
+        goal: 'monitor',
+        environment: 'Production',
+        state: 'example',
+        exampleCents: 240,
+        dependencies: [],
+      },
+    ],
+    events: [
+      { description: 'Example services illustrated', environment: 'Production' },
+      { description: 'Example project opened' },
+    ],
+  };
+}
+export function projectHref(id: string, environment?: Environment) {
+  return (
+    '/cloud/projects/' + encodeURIComponent(id) + (environment ? '?environment=' + environment : '')
+  );
+}

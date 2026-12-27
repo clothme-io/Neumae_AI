@@ -1,4 +1,4 @@
-import { CloudHome } from '@/modules/cloud';
+import { CloudProjects } from '@/modules/cloud';
 export default function Page() {
-  return <CloudHome projectsOnly />;
+  return <CloudProjects />;
 }

@@ -856,3 +856,233 @@
     flex-wrap: wrap;
   }
 }
+
+/* NC-UX-B: spacious project workspace, preview-only topology and detail panels. */
+.cloud-project-page {
+  gap: var(--layout-section-gap);
+}
+.cloud-project-page h1 {
+  letter-spacing: -0.035em;
+}
+.cloud-project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: var(--layout-grid-gap);
+}
+.cloud-project-card {
+  min-height: 204px;
+}
+.cloud-project-card h3,
+.cloud-project-add h3 {
+  font-size: var(--text-lg);
+  letter-spacing: -0.02em;
+}
+.cloud-project-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-3);
+  margin-top: auto;
+  font-size: var(--text-sm);
+}
+.cloud-project-icons {
+  display: flex;
+  gap: var(--space-3);
+  color: var(--muted);
+}
+.cloud-project-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 420px;
+}
+.cloud-project-search svg {
+  flex: none;
+  color: var(--muted);
+}
+.cloud-example-link,
+.cloud-project-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.cloud-example-link {
+  border-top: 1px solid var(--line);
+  padding-top: var(--layout-panel-padding);
+}
+.cloud-example-link h2 {
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-2);
+}
+.cloud-project-form {
+  display: grid;
+  gap: var(--layout-form-gap);
+  max-width: 640px;
+}
+.cloud-project-form h2 {
+  font-size: var(--text-xl);
+}
+.cloud-project-controls {
+  max-width: 250px;
+}
+.cloud-project-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: var(--layout-grid-gap);
+  margin: 0;
+  padding: var(--layout-panel-padding) 0;
+  border-block: 1px solid var(--line);
+}
+.cloud-project-metrics dt {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.cloud-project-metrics dd {
+  font-size: var(--text-xl);
+  margin: var(--space-2) 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.cloud-project-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: var(--space-3);
+}
+.cloud-project-add,
+.cloud-project-service-list,
+.cloud-service-detail {
+  display: grid;
+  gap: var(--layout-grid-gap);
+}
+.cloud-project-add .cloud-goal-card {
+  min-height: 128px;
+}
+.cloud-topology {
+  display: grid;
+  gap: var(--layout-grid-gap);
+  padding: var(--layout-panel-padding);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+}
+.cloud-topology-graph {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, 100px);
+  align-items: center;
+  gap: 0 var(--space-3);
+  min-width: 0;
+}
+.cloud-topology-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--muted);
+  pointer-events: none;
+}
+.cloud-node-position {
+  z-index: 1;
+  min-width: 0;
+}
+.cloud-node-web {
+  grid-row: 1;
+  grid-column: 2;
+}
+.cloud-node-model {
+  grid-row: 2;
+  grid-column: 1;
+}
+.cloud-node-database {
+  grid-row: 2;
+  grid-column: 2;
+}
+.cloud-node-monitoring {
+  grid-row: 2;
+  grid-column: 3;
+}
+.cloud-node-cache {
+  grid-row: 3;
+  grid-column: 2;
+}
+.cloud-service-node {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: left;
+  padding: var(--space-4);
+  width: 100%;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  background: var(--surface);
+  cursor: pointer;
+  min-width: 0;
+}
+.cloud-service-node:hover,
+.cloud-service-node[aria-pressed='true'] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.cloud-service-node svg {
+  flex: none;
+}
+.cloud-service-node svg:last-child {
+  margin-left: auto;
+  color: var(--muted);
+}
+.cloud-service-node span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cloud-service-node strong,
+.cloud-service-node small {
+  display: block;
+}
+.cloud-service-node small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  margin-top: var(--space-1);
+}
+.cloud-dependency-list {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  margin: var(--space-4) 0 0;
+  padding-left: var(--space-5);
+  line-height: 1.6;
+}
+.cloud-project-activity {
+  display: grid;
+  gap: var(--space-4);
+}
+.cloud-project-activity > div {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+.cloud-service-detail h2 {
+  font-size: var(--text-xl);
+}
+@media (max-width: 850px) {
+  .cloud-topology-graph {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    gap: var(--space-3);
+  }
+  .cloud-node-position {
+    grid-row: auto;
+    grid-column: auto;
+  }
+  .cloud-topology-lines {
+    display: none;
+  }
+}
