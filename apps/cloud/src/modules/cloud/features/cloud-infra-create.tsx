@@ -35,6 +35,7 @@ import {
   type InfraKind,
   type InfraPlan,
 } from '../domain/infra-plans';
+import { matchMarketplaceDraft, marketplacePlan } from '../domain/marketplace';
 import { resourceFields, isAdditionalKind } from '../domain/infra-resources';
 import { providers, regions, validBudget } from '../domain/goals';
 import { environments, isEnvironment, type Environment, type Project } from '../domain/projects';
@@ -43,14 +44,23 @@ export function CloudInfraCreate({
   kind,
   projectId,
   environment,
+  marketplaceToken,
 }: {
   kind: InfraKind;
   projectId?: string;
   environment?: string;
+  marketplaceToken?: string;
 }) {
   const { state } = usePreview();
   const scope = resolveScope(state, state.active);
-  const { projects, saveInfraPlan } = useCloudProjects();
+  const { projects, saveInfraPlan, marketplaceDraft } = useCloudProjects();
+  const handoff = matchMarketplaceDraft(
+    marketplaceDraft,
+    marketplaceToken,
+    projectId,
+    environment,
+    kind,
+  );
   if (!state.identityId || scope?.workspace.product !== 'cloud')
     return <WorkspaceDirectory product="cloud" />;
   if (
@@ -58,6 +68,17 @@ export function CloudInfraCreate({
     (environment && !isEnvironment(environment))
   )
     return <InfrastructureUnavailable />;
+  if (marketplaceToken && !handoff)
+    return (
+      <div className="page-stack">
+        <h1>Marketplace selection unavailable</h1>
+        <p className="lead">
+          The temporary configuration selection has expired or belongs to another project or
+          environment.
+        </p>
+        <Link href="/cloud/marketplace">Return to marketplace</Link>
+      </div>
+    );
   if (!projects.length)
     return (
       <div className="page-stack">
@@ -84,13 +105,16 @@ export function CloudInfraCreate({
         ':' +
         (projectId ?? '') +
         ':' +
-        (environment ?? '')
+        (environment ?? '') +
+        ':' +
+        (marketplaceToken ?? '')
       }
       kind={kind}
       projects={projects}
       initialProject={projectId}
       initialEnvironment={environment}
       saveInfraPlan={saveInfraPlan}
+      initialPlan={handoff ? marketplacePlan(handoff) : undefined}
     />
   );
 }
@@ -159,19 +183,21 @@ function InfraWizard({
   initialProject,
   initialEnvironment,
   saveInfraPlan,
+  initialPlan,
 }: {
   kind: InfraKind;
   projects: readonly Project[];
   initialProject?: string;
   initialEnvironment?: string;
   saveInfraPlan: ReturnType<typeof useCloudProjects>['saveInfraPlan'];
+  initialPlan?: InfraPlan;
 }) {
   const router = useRouter();
   const [projectId, setProjectId] = useState(initialProject ?? '');
   const [env, setEnv] = useState<Environment>(
     initialEnvironment && isEnvironment(initialEnvironment) ? initialEnvironment : 'Production',
   );
-  const [plan, setPlan] = useState<InfraPlan>(() => initialInfraPlan(kind));
+  const [plan, setPlan] = useState<InfraPlan>(() => initialPlan ?? initialInfraPlan(kind));
   const [step, setStep] = useState(0);
   const [error, setError] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -281,6 +307,7 @@ function InfraWizard({
                 <Select
                   id="infra-plan-project"
                   value={projectId}
+                  disabled={!!initialPlan}
                   onChange={(event) => setProjectId(event.target.value)}
                   aria-invalid={error && !project}
                   aria-describedby={error && !project ? 'infra-plan-project-error' : undefined}
@@ -297,6 +324,7 @@ function InfraWizard({
                 <Select
                   id="infra-plan-env"
                   value={env}
+                  disabled={!!initialPlan}
                   onChange={(event) => {
                     if (isEnvironment(event.target.value)) setEnv(event.target.value);
                   }}

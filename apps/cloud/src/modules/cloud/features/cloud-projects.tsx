@@ -315,6 +315,18 @@ function ProjectWorkspace({
           >
             AI workspace
           </Link>
+          <Link
+            className={buttonClass('secondary')}
+            href={operationsHref('marketplace', project.id, environment)}
+          >
+            Marketplace
+          </Link>
+          <Link
+            className={buttonClass('secondary')}
+            href={operationsHref('templates', project.id, environment)}
+          >
+            Templates
+          </Link>
           <Button aria-expanded={adding} onClick={() => setAdding(!adding)}>
             <Plus size={16} aria-hidden="true" /> Add service
           </Button>
@@ -594,6 +606,14 @@ function ServiceDetail({ service, services }: { service: Service; services: read
                   .join(', ') || 'None configured'}
               </dd>
             </div>
+            {service.templateOrigin && (
+              <div>
+                <dt>Template recipe</dt>
+                <dd>
+                  {service.templateOrigin.id} · {service.templateOrigin.version}
+                </dd>
+              </div>
+            )}
           </dl>
           <p className="muted-copy">
             Connections and credentials become available only after verified provisioning.

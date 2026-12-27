@@ -26,7 +26,7 @@ export function OperationsScope({
   children,
 }: {
   context: OperationsContext;
-  name: 'observability' | 'pricing' | 'billing';
+  name: 'observability' | 'pricing' | 'billing' | 'marketplace' | 'templates';
   children: (selection: OperationsSelection) => ReactNode;
 }) {
   const { state } = usePreview();
@@ -75,7 +75,7 @@ function Selection({
   name,
   ...initial
 }: OperationsSelection & {
-  name: 'observability' | 'pricing' | 'billing';
+  name: 'observability' | 'pricing' | 'billing' | 'marketplace' | 'templates';
   children: (selection: OperationsSelection) => ReactNode;
 }) {
   const [projectId, setProject] = useState(initial.projectId);
@@ -93,18 +93,26 @@ function Selection({
       <div className="page-heading">
         <div>
           <h1>
-            {name === 'observability'
-              ? 'Observability'
-              : name === 'billing'
-                ? 'Usage & billing'
-                : 'Pricing & cost explorer'}
+            {
+              {
+                observability: 'Observability',
+                billing: 'Usage & billing',
+                pricing: 'Pricing & cost explorer',
+                marketplace: 'Provider marketplace',
+                templates: 'Deployment templates',
+              }[name]
+            }
           </h1>
           <p className="lead">
-            {name === 'observability'
-              ? 'Understand how your services are running.'
-              : name === 'billing'
-                ? 'Understand usage, budget preferences and billing.'
-                : 'Start with what you need and what you can spend.'}
+            {
+              {
+                observability: 'Understand how your services are running.',
+                billing: 'Understand usage, budget preferences and billing.',
+                pricing: 'Start with what you need and what you can spend.',
+                marketplace: 'Find infrastructure that fits your workload and budget.',
+                templates: 'Start with a ready-made configuration for your project.',
+              }[name]
+            }
           </p>
         </div>
       </div>
@@ -118,7 +126,9 @@ function Selection({
               setService('');
             }}
           >
-            <option value="">All projects</option>
+            <option value="">
+              {name === 'marketplace' || name === 'templates' ? 'Choose a project' : 'All projects'}
+            </option>
             {initial.projects.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -142,7 +152,7 @@ function Selection({
             ))}
           </Select>
         </Field>
-        {project && (
+        {project && name !== 'marketplace' && name !== 'templates' && (
           <Field id="ops-service" label="Service">
             <Select id="ops-service" value={serviceId} onChange={(e) => setService(e.target.value)}>
               <option value="">All services</option>

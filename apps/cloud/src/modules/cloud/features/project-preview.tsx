@@ -16,10 +16,28 @@ import {
 import { validInfraPlan, type InfraPlan } from '../domain/infra-plans';
 import { validAIPlan, type AIPlan } from '../domain/ai-plans';
 import { findGoal, validDraft, validBudget, type Draft, type GoalId } from '../domain/goals';
+import {
+  validMarketplaceRequirements,
+  type MarketplaceDraft,
+  type MarketplaceRequirements,
+} from '../domain/marketplace';
+import { applyTemplate, type TemplatePreferences } from '../domain/templates';
 import { isBudgetThreshold, updateBudgetPreference } from '../domain/billing-preview';
 
 type ProjectPreview = {
   projects: readonly Project[];
+  marketplaceDraft?: MarketplaceDraft;
+  prepareMarketplacePlan: (
+    projectId: string,
+    environment: Environment,
+    input: MarketplaceRequirements,
+  ) => string | undefined;
+  saveTemplate: (
+    projectId: string,
+    environment: Environment,
+    templateId: string,
+    prefs: TemplatePreferences,
+  ) => boolean;
   createProject: (name: string, type: ProjectType, budget: string) => string | undefined;
   openExample: () => string;
   saveBudgetPreference: (projectId: string, budget: string, threshold: BudgetThreshold) => boolean;
@@ -47,6 +65,41 @@ export function CloudProjectPreview({ children }: { children: ReactNode }) {
 }
 function ScopedPreview({ children, enabled }: { children: ReactNode; enabled: boolean }) {
   const [projects, setProjects] = useState<readonly Project[]>([]);
+  const [marketplaceDraft, setMarketplaceDraft] = useState<MarketplaceDraft>();
+  function prepareMarketplacePlan(
+    projectId: string,
+    environment: Environment,
+    input: MarketplaceRequirements,
+  ) {
+    if (
+      !enabled ||
+      !isEnvironment(environment) ||
+      !validMarketplaceRequirements(input) ||
+      !projects.some((project) => project.id === projectId && !project.example)
+    )
+      return;
+    const id = crypto.randomUUID();
+    setMarketplaceDraft({ ...input, id, projectId, environment });
+    return id;
+  }
+  function saveTemplate(
+    projectId: string,
+    environment: Environment,
+    templateId: string,
+    prefs: TemplatePreferences,
+  ) {
+    const project = projects.find((p) => p.id === projectId);
+    if (!enabled || !project) return false;
+    const instanceId = crypto.randomUUID();
+    if (applyTemplate(project, templateId, instanceId, environment, prefs) === project)
+      return false;
+    setProjects((current) =>
+      current.map((p) =>
+        p.id === projectId ? applyTemplate(p, templateId, instanceId, environment, prefs) : p,
+      ),
+    );
+    return true;
+  }
   function createProject(name: string, type: ProjectType, budget: string) {
     if (!enabled) return;
     const project = newProject(crypto.randomUUID(), name, type, budget);
@@ -130,6 +183,9 @@ function ScopedPreview({ children, enabled }: { children: ReactNode; enabled: bo
     <Context.Provider
       value={{
         projects,
+        marketplaceDraft,
+        prepareMarketplacePlan,
+        saveTemplate,
         createProject,
         openExample,
         savePlan,

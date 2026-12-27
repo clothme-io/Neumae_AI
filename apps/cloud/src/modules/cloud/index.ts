@@ -14,3 +14,6 @@ export { isInfraKind } from './domain/infra-plans';
 export { CloudObservability } from './features/cloud-observability';
 export { CloudPricing } from './features/cloud-pricing';
 export { CloudBilling } from './features/cloud-billing';
+
+export { CloudMarketplace } from './features/cloud-marketplace';
+export { CloudTemplates } from './features/cloud-templates';
