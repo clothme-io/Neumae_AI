@@ -38,7 +38,10 @@ mod tests {
     fn rehearsal_is_not_provider_provisioning() {
         let adapter = CatalogCpuRehearsal;
         assert_eq!(adapter.validate("hetzner", "cpu"), Outcome::Validated);
-        assert_eq!(adapter.validate("digitalocean", "gpu"), Outcome::Unsupported);
+        assert_eq!(
+            adapter.validate("digitalocean", "gpu"),
+            Outcome::Unsupported
+        );
         assert_eq!(adapter.validate("runpod", "cpu"), Outcome::Unsupported);
     }
 }

@@ -32,15 +32,16 @@ impl Store {
     ) -> Result<deployments::CredentialSlot, Fault> {
         input.validate()?;
         let mut tx = self.cloud_scope(raw, scope).await?;
-        let body =
-            sqlx::query_scalar("SELECT public.neumae_cloud_credential_slot_create($1,$2,$3,$4)::text")
-                .bind(scope.0)
-                .bind(scope.1)
-                .bind(input.request_id)
-                .bind(input.provider)
-                .fetch_one(&mut *tx)
-                .await
-                .map_err(fault)?;
+        let body = sqlx::query_scalar(
+            "SELECT public.neumae_cloud_credential_slot_create($1,$2,$3,$4)::text",
+        )
+        .bind(scope.0)
+        .bind(scope.1)
+        .bind(input.request_id)
+        .bind(input.provider)
+        .fetch_one(&mut *tx)
+        .await
+        .map_err(fault)?;
         response(tx, body).await
     }
 
@@ -138,16 +139,17 @@ impl Store {
         path: DeploymentPath,
     ) -> Result<Vec<deployments::Event>, Fault> {
         let mut tx = self.cloud_scope(raw, scope).await?;
-        let body =
-            sqlx::query_scalar("SELECT public.neumae_cloud_deployment_events($1,$2,$3,$4,$5)::text")
-                .bind(scope.0)
-                .bind(scope.1)
-                .bind(path.0)
-                .bind(path.1)
-                .bind(path.2)
-                .fetch_one(&mut *tx)
-                .await
-                .map_err(fault)?;
+        let body = sqlx::query_scalar(
+            "SELECT public.neumae_cloud_deployment_events($1,$2,$3,$4,$5)::text",
+        )
+        .bind(scope.0)
+        .bind(scope.1)
+        .bind(path.0)
+        .bind(path.1)
+        .bind(path.2)
+        .fetch_one(&mut *tx)
+        .await
+        .map_err(fault)?;
         response(tx, body).await
     }
 }
