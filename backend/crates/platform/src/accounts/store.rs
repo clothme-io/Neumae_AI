@@ -15,6 +15,7 @@ macro_rules! row {
         }
     }
 }
+mod cloud_billing;
 mod cloud_blueprints;
 mod cloud_catalog;
 mod cloud_deployments;

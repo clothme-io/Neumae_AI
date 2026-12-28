@@ -246,8 +246,10 @@ try {
   stage = 'Connected Cloud project planning via real browser and Rust API';
   check(createdWorkspace.product === 'cloud', 'Expected a verified Cloud workspace');
   await page.getByRole('heading', { name: 'Projects', exact: true }).waitFor();
-  await page.getByLabel('Project name', { exact: true }).fill('Browser plan fixture');
-  await page.getByLabel('Monthly budget (USD, optional)', { exact: true }).fill('123.45');
+  stage = 'Connected Cloud: enter project details';
+  await page.locator('#connected-project-name').fill('Browser plan fixture');
+  await page.locator('#connected-project-budget').fill('123.45');
+  stage = 'Connected Cloud: submit project';
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await page.getByRole('heading', { name: 'Environments', exact: true }).waitFor();
   const projectRows = await call(cloud, scopedPath + '/cloud/projects');
@@ -256,14 +258,16 @@ try {
     planned && planned.budget_usd_minor === '12345',
     'Project did not persist with exact budget',
   );
-  await page.getByLabel('New environment', { exact: true }).fill('Integration');
+  stage = 'Connected Cloud: add environment';
+  await page.getByRole('textbox', { name: 'New environment', exact: true }).fill('Integration');
   await page.getByRole('button', { name: 'Add environment', exact: true }).click();
   await page.getByText('Integration · custom', { exact: true }).waitFor();
   const planPath = scopedPath + '/cloud/projects/' + planned.id;
   let plan = await call(cloud, planPath);
   const integrationEnvironment = plan.environments.find((e) => e.name === 'Integration');
   check(integrationEnvironment, 'Environment did not persist');
-  await page.getByLabel('Service name', { exact: true }).fill('Fixture service');
+  stage = 'Connected Cloud: save service plan';
+  await page.getByRole('textbox', { name: 'Service name', exact: true }).fill('Fixture service');
   await page.getByLabel('Environment', { exact: true }).selectOption(integrationEnvironment.id);
   await page.getByRole('button', { name: 'Save service plan', exact: true }).click();
   await page.getByText('Fixture service · app · Integration · planned', { exact: true }).waitFor();
@@ -277,6 +281,7 @@ try {
     ),
     'Service plan did not persist',
   );
+  stage = 'Connected Cloud: persistence and surface isolation';
   await page.reload();
   await page.getByRole('heading', { name: 'Browser plan fixture', exact: true }).waitFor();
   await call(foundation, planPath, 'GET', undefined, 404);

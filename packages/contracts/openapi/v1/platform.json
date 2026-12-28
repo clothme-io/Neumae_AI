@@ -8381,6 +8381,435 @@
           }
         }
       }
+    },
+    "/api/v1/account/tenants/{tenant}/workspaces/{workspace}/cloud/billing/reservations": {
+      "post": {
+        "operationId": "reserveCloudBillingRehearsal",
+        "description": "Owner or administrator reserves synthetic current-period spend for a validated, fresh hourly USD CPU rehearsal. Does not authorize real spending.",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloudBillingReservation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloudBillingReserveInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/tenants/{tenant}/workspaces/{workspace}/cloud/billing/reservations/{reservation}/close": {
+      "post": {
+        "operationId": "closeCloudBillingRehearsal",
+        "description": "Owner or administrator closes a non-chargeable reservation and releases unused rehearsal headroom. Cannot reopen.",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "reservation",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloudBillingReservation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/tenants/{tenant}/workspaces/{workspace}/cloud/billing/reservations/{reservation}": {
+      "get": {
+        "operationId": "getCloudBillingRehearsal",
+        "description": "Owner or administrator reads scoped rehearsal reservation, immutable meter receipts and optional synthetic reconciliation statement.",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "reservation",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloudBillingDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/tenants/{tenant}/workspaces/{workspace}/cloud/billing/periods/{period}": {
+      "get": {
+        "operationId": "getCloudBillingPeriod",
+        "description": "Owner or administrator reads a workspace-scoped UTC monthly non-chargeable invoice preview and tenant-level total commitment. No real invoice, tax or payment.",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "period",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloudBillingPeriod"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -11580,6 +12009,337 @@
           },
           "happened_at": {
             "type": "string"
+          }
+        }
+      },
+      "CloudBillingReserveInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["request_id", "deployment_id"],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deployment_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "CloudBillingReservation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "project_id",
+          "service_id",
+          "deployment_id",
+          "quote_id",
+          "period",
+          "provider",
+          "currency",
+          "state",
+          "quantity",
+          "hourly_provider_rate",
+          "markup_bps",
+          "reserved_usd_minor",
+          "max_seconds",
+          "used_seconds",
+          "supplier_usd",
+          "markup_usd",
+          "subtotal_usd",
+          "used_usd_minor",
+          "committed_usd_minor",
+          "reconciliation_state",
+          "created_at",
+          "closed_at",
+          "mode",
+          "chargeable",
+          "spending_enabled"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "service_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deployment_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quote_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "period": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string",
+            "enum": ["USD"]
+          },
+          "state": {
+            "type": "string",
+            "enum": ["open", "closed"]
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "hourly_provider_rate": {
+            "type": "string"
+          },
+          "markup_bps": {
+            "type": "string"
+          },
+          "reserved_usd_minor": {
+            "type": "string"
+          },
+          "max_seconds": {
+            "type": "string"
+          },
+          "used_seconds": {
+            "type": "string"
+          },
+          "supplier_usd": {
+            "type": "string"
+          },
+          "markup_usd": {
+            "type": "string"
+          },
+          "subtotal_usd": {
+            "type": "string"
+          },
+          "used_usd_minor": {
+            "type": "string"
+          },
+          "committed_usd_minor": {
+            "type": "string"
+          },
+          "reconciliation_state": {
+            "type": "string",
+            "enum": ["unreported", "matched", "discrepancy"]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "closed_at": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["rehearsal"]
+          },
+          "chargeable": {
+            "type": "boolean"
+          },
+          "spending_enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CloudBillingReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "event_id",
+          "through_seconds",
+          "delta_seconds",
+          "supplier_usd",
+          "markup_usd",
+          "recorded_at",
+          "mode",
+          "chargeable"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "event_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "through_seconds": {
+            "type": "string"
+          },
+          "delta_seconds": {
+            "type": "string"
+          },
+          "supplier_usd": {
+            "type": "string"
+          },
+          "markup_usd": {
+            "type": "string"
+          },
+          "recorded_at": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["rehearsal"]
+          },
+          "chargeable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CloudBillingReconciliation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "report_id",
+          "expected_supplier_usd_minor",
+          "reported_supplier_usd_minor",
+          "state",
+          "recorded_at",
+          "mode",
+          "chargeable"
+        ],
+        "properties": {
+          "report_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expected_supplier_usd_minor": {
+            "type": "string"
+          },
+          "reported_supplier_usd_minor": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": ["matched", "discrepancy"]
+          },
+          "recorded_at": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["rehearsal"]
+          },
+          "chargeable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CloudBillingDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reservation", "receipts", "reconciliation"],
+        "properties": {
+          "reservation": {
+            "$ref": "#/components/schemas/CloudBillingReservation"
+          },
+          "receipts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CloudBillingReceipt"
+            }
+          },
+          "reconciliation": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CloudBillingReconciliation"
+            }
+          }
+        }
+      },
+      "CloudBillingPeriod": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "period",
+          "currency",
+          "mode",
+          "invoice_state",
+          "supplier_usd",
+          "markup_usd",
+          "subtotal_usd",
+          "preview_total_usd_minor",
+          "workspace_committed_usd_minor",
+          "tenant_committed_usd_minor",
+          "current_tenant_limit_usd_minor",
+          "open_reservations",
+          "discrepancies",
+          "unreported_closed",
+          "reservations",
+          "tax_status",
+          "chargeable",
+          "spending_enabled"
+        ],
+        "properties": {
+          "period": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string",
+            "enum": ["USD"]
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["rehearsal"]
+          },
+          "invoice_state": {
+            "type": "string",
+            "enum": ["preview-only"]
+          },
+          "supplier_usd": {
+            "type": "string"
+          },
+          "markup_usd": {
+            "type": "string"
+          },
+          "subtotal_usd": {
+            "type": "string"
+          },
+          "preview_total_usd_minor": {
+            "type": "string"
+          },
+          "workspace_committed_usd_minor": {
+            "type": "string"
+          },
+          "tenant_committed_usd_minor": {
+            "type": "string"
+          },
+          "current_tenant_limit_usd_minor": {
+            "type": "string"
+          },
+          "open_reservations": {
+            "type": "string"
+          },
+          "discrepancies": {
+            "type": "string"
+          },
+          "unreported_closed": {
+            "type": "string"
+          },
+          "reservations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CloudBillingReservation"
+            }
+          },
+          "tax_status": {
+            "type": "string",
+            "enum": ["not-calculated"]
+          },
+          "chargeable": {
+            "type": "boolean"
+          },
+          "spending_enabled": {
+            "type": "boolean"
           }
         }
       }
