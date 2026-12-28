@@ -63,7 +63,10 @@ fn decimal(raw: &str) -> Result<String, &'static str> {
     let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
     if whole.is_empty()
         || whole.len() + fraction.len() > 34
-        || !whole.bytes().chain(fraction.bytes()).all(|b| b.is_ascii_digit())
+        || !whole
+            .bytes()
+            .chain(fraction.bytes())
+            .all(|b| b.is_ascii_digit())
     {
         return Err("invalid decimal");
     }
@@ -96,7 +99,10 @@ mod tests {
 
     #[test]
     fn exact_source_decimal() {
-        assert_eq!(decimal("0.00743999984115362"), Ok("0.00743999984115362".into()));
+        assert_eq!(
+            decimal("0.00743999984115362"),
+            Ok("0.00743999984115362".into())
+        );
         assert_eq!(decimal("1.0000"), Ok("1".into()));
         assert_eq!(decimal("1e-6"), Ok("0.000001".into()));
         assert_eq!(decimal("1.23e3"), Ok("1230".into()));

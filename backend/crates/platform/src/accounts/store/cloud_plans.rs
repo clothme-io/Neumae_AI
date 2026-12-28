@@ -16,7 +16,10 @@ pub(super) fn fault(error: sqlx::Error) -> Fault {
     error.into()
 }
 
-pub(super) async fn response<T: serde::de::DeserializeOwned>(tx: Tx<'_>, body: String) -> Result<T, Fault> {
+pub(super) async fn response<T: serde::de::DeserializeOwned>(
+    tx: Tx<'_>,
+    body: String,
+) -> Result<T, Fault> {
     let record = serde_json::from_str(&body).map_err(|_| Fault::Unavailable)?;
     tx.commit().await?;
     Ok(record)

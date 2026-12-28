@@ -12,15 +12,21 @@ async fn providers(
     headers: HeaderMap,
     Path(scope): Path<(Uuid, Uuid)>,
 ) -> ApiResult<Json<Vec<Provider>>> {
-    Ok(Json(a.store.cloud_providers(a.session(&headers)?, scope).await?))
+    Ok(Json(
+        a.store.cloud_providers(a.session(&headers)?, scope).await?,
+    ))
 }
 
 async fn offers(
     State(a): State<Accounts>,
     headers: HeaderMap,
-    Path((t,w,provider)): Path<(Uuid, Uuid, String)>,
+    Path((t, w, provider)): Path<(Uuid, Uuid, String)>,
     page: Result<Query<PageQuery>, axum::extract::rejection::QueryRejection>,
 ) -> ApiResult<Json<CatalogPage>> {
     let Query(page) = page.map_err(|_| Fault::Invalid)?;
-    Ok(Json(a.store.cloud_catalog_page(a.session(&headers)?,(t,w),&provider,page).await?))
+    Ok(Json(
+        a.store
+            .cloud_catalog_page(a.session(&headers)?, (t, w), &provider, page)
+            .await?,
+    ))
 }

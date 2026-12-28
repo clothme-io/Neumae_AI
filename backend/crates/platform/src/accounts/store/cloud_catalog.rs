@@ -1,4 +1,7 @@
-use super::{cloud_plans::{fault, response}, *};
+use super::{
+    cloud_plans::{fault, response},
+    *,
+};
 use crate::cloud_catalog::{CatalogPage, PageQuery, Provider};
 
 impl Store {
@@ -29,15 +32,16 @@ impl Store {
             return Err(Fault::Invalid);
         }
         let mut tx = self.cloud_scope(raw, scope).await?;
-        let body = sqlx::query_scalar("SELECT public.neumae_cloud_catalog_offers($1,$2,$3,$4,$5)::text")
-            .bind(scope.0)
-            .bind(scope.1)
-            .bind(provider)
-            .bind(offset as i32)
-            .bind(page.snapshot)
-            .fetch_one(&mut *tx)
-            .await
-            .map_err(fault)?;
+        let body =
+            sqlx::query_scalar("SELECT public.neumae_cloud_catalog_offers($1,$2,$3,$4,$5)::text")
+                .bind(scope.0)
+                .bind(scope.1)
+                .bind(provider)
+                .bind(offset as i32)
+                .bind(page.snapshot)
+                .fetch_one(&mut *tx)
+                .await
+                .map_err(fault)?;
         response(tx, body).await
     }
 }

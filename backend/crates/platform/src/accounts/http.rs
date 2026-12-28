@@ -181,7 +181,9 @@ pub fn router(accounts: Option<Accounts>) -> Router {
             .merge(models::routes())
             .merge(proposals::routes())
     } else {
-        routes.merge(cloud_plans::routes()).merge(cloud_catalog::routes())
+        routes
+            .merge(cloud_plans::routes())
+            .merge(cloud_catalog::routes())
     };
     routes
         .layer(DefaultBodyLimit::max(16384))
