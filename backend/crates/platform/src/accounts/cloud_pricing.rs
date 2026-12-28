@@ -108,7 +108,9 @@ fn integer(raw: &str, min: i64, max: i64) -> Result<i64, Fault> {
 fn identifier(raw: &str, allow_empty: bool) -> bool {
     (allow_empty || !raw.is_empty())
         && raw.len() <= 96
-        && raw.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
+        && raw
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
 }
 
 impl Selection {
@@ -122,7 +124,9 @@ impl Selection {
         }
         integer(&self.quantity, 1, 10_000)?;
         match self.billing_basis.as_str() {
-            "hourly" if self.resource_kind != "storage" => { integer(&self.hours, 1, 744)?; }
+            "hourly" if self.resource_kind != "storage" => {
+                integer(&self.hours, 1, 744)?;
+            }
             "monthly" if self.hours.is_empty() => {}
             _ => return Err(Fault::Invalid),
         }
@@ -147,7 +151,10 @@ impl CompareInput {
 
 impl BudgetInput {
     pub fn validate(&self) -> Result<(i64, i64), Fault> {
-        Ok((integer(&self.expected_version, 0, i64::MAX)?, integer(&self.monthly_usd_minor, 1, 999_999_999_999)?))
+        Ok((
+            integer(&self.expected_version, 0, i64::MAX)?,
+            integer(&self.monthly_usd_minor, 1, 999_999_999_999)?,
+        ))
     }
 }
 
@@ -157,9 +164,15 @@ mod tests {
 
     fn fixture() -> Selection {
         Selection {
-            provider: "digitalocean".into(), snapshot_id: Uuid::new_v4(), sku: "fixture".into(),
-            region: "tor1".into(), resource_kind: "cpu".into(), quantity: "2".into(),
-            billing_basis: "hourly".into(), hours: "720".into(), markup_bps: "1000".into(),
+            provider: "digitalocean".into(),
+            snapshot_id: Uuid::new_v4(),
+            sku: "fixture".into(),
+            region: "tor1".into(),
+            resource_kind: "cpu".into(),
+            quantity: "2".into(),
+            billing_basis: "hourly".into(),
+            hours: "720".into(),
+            markup_bps: "1000".into(),
         }
     }
 
@@ -192,6 +205,13 @@ mod tests {
         json["supplier_estimate"] = serde_json::json!("0");
         assert!(serde_json::from_value::<Selection>(json).is_err());
         assert!(CompareInput { selections: vec![] }.validate().is_err());
-        assert!(BudgetInput { expected_version: "0".into(), monthly_usd_minor: "100.00".into() }.validate().is_err());
+        assert!(
+            BudgetInput {
+                expected_version: "0".into(),
+                monthly_usd_minor: "100.00".into()
+            }
+            .validate()
+            .is_err()
+        );
     }
 }
