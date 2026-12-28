@@ -43,6 +43,25 @@ cargo test --locked -p neumae-platform real_database_model_release_registry -- -
 NEUMAE_BE04_TEST_FOUNDATION_URL="$NEUMAE_FOUNDATION_DATABASE_URL" \
 NEUMAE_BE04_TEST_FOUNDATION_MIGRATION_URL="$NEUMAE_FOUNDATION_MIGRATION_DATABASE_URL" \
 cargo test --locked -p neumae-platform real_database_proposals -- --ignored
+# Atomic admission, dispatcher leases, independent worker failure, cancellation,
+# quarantine, GPU gate and usage settlement in both physical databases.
+for service in foundation cloud; do
+  "${compose[@]}" exec -T "$service-db" psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d "$service" < scripts/execution-smoke.sql
+done
+# Independent login for the actual outbox publisher; never an API or sandbox credential.
+dispatch_password="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+"${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d cloud --set=dispatch_password="$dispatch_password" <<'SQL'
+CREATE ROLE neumae_rt02_dispatch_fixture LOGIN PASSWORD :'dispatch_password';
+GRANT USAGE ON SCHEMA public TO neumae_rt02_dispatch_fixture;
+GRANT SELECT ON public.neumae_platform_meta TO neumae_rt02_dispatch_fixture;
+GRANT EXECUTE ON FUNCTION public.neumae_execution_outbox_take(),public.neumae_execution_outbox_ack(uuid,uuid) TO neumae_rt02_dispatch_fixture;
+SQL
+NEUMAE_BE02_TEST_CLOUD_URL="$NEUMAE_CLOUD_DATABASE_URL" \
+NEUMAE_RT02_TEST_CLOUD_MIGRATION_URL="$NEUMAE_CLOUD_MIGRATION_DATABASE_URL" \
+NEUMAE_RT02_TEST_CLOUD_DISPATCH_URL="postgres://neumae_rt02_dispatch_fixture:$dispatch_password@127.0.0.1:25432/cloud" \
+NEUMAE_RT02_TEST_CLOUD_AMQP_URL="$NEUMAE_CLOUD_AMQP_URL" \
+cargo test --locked -p neumae-platform real_database_concurrent_execution_admission -- --ignored
+unset dispatch_password
 # Different databases with the same migration version must not be interchangeable.
 if NEUMAE_FOUNDATION_MIGRATION_DATABASE_URL="$NEUMAE_CLOUD_MIGRATION_DATABASE_URL" target/debug/neumae-foundation-api --migrate; then
   echo "Cross-surface migration was unexpectedly accepted" >&2

@@ -429,3 +429,28 @@ export type AiRuntimeProfile = Readonly<{
   status: 'definition-only';
   execution_enabled: boolean;
 }>;
+
+export type RuntimeExecutionInput = Readonly<{
+  request_id: string;
+  profile: 'python-base' | 'pytorch-cpu' | 'pytorch-cuda' | 'keras-tensorflow' | 'jax-cpu';
+  cpu_millis: string;
+  memory_mib: string;
+  disk_mib: string;
+  gpu_count: string;
+  wall_seconds: string;
+}>;
+
+export type RuntimeExecutionRecord = Readonly<{
+  id: string;
+  tenant_id: string;
+  workspace_id: string;
+  profile: 'python-base' | 'pytorch-cpu' | 'pytorch-cuda' | 'keras-tensorflow' | 'jax-cpu';
+  state: 'queued' | 'leased' | 'running' | 'cancelling' | 'orphaned' | 'succeeded' | 'failed' | 'cancelled' | 'timed-out';
+  queued_at: string;
+  cpu_millis: string;
+  memory_mib: string;
+  disk_mib: string;
+  gpu_count: string;
+  wall_seconds: string;
+  allocation_seconds: string;
+}>;

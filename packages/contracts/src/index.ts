@@ -100,3 +100,5 @@ export type {
   ImprovementProposalDetail,
   AiRuntimeProfile,
 } from './platform-v1';
+
+export type { RuntimeExecutionInput, RuntimeExecutionRecord } from './platform-v1';
