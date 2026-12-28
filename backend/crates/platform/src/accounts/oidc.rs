@@ -1,5 +1,5 @@
 use super::{
-    domain::{Fault, valid_email},
+    domain::{Audience, Fault, valid_email},
     store::Store,
 };
 use crate::Service;
@@ -16,6 +16,7 @@ use url::Url;
 #[derive(Clone)]
 pub struct Oidc {
     pub service: Service,
+    pub audience: Audience,
     issuer: IssuerUrl,
     client_id: ClientId,
     secret: ClientSecret,
@@ -38,6 +39,30 @@ fn allowed_url(url: &Url, local: bool) -> bool {
 
 impl Oidc {
     pub fn from_env(service: Service) -> Result<Option<Self>, String> {
+        Self::configured(service, Audience::for_service(service), service.env_prefix())
+    }
+
+    pub fn labs_from_env(foundation: Option<&Self>) -> Result<Option<Self>, String> {
+        if env::var("NEUMAE_LABS_AUTH_ENABLED").ok().as_deref() != Some("true") {
+            return Ok(None);
+        }
+        let foundation = foundation.ok_or("Labs requires Foundation authentication")?;
+        let labs = Self::configured(Service::Foundation, Audience::Labs, "NEUMAE_LABS_")?
+            .ok_or("Labs authentication is unavailable")?;
+        if labs.issuer != foundation.issuer {
+            return Err("Labs must use the Foundation identity issuer".into());
+        }
+        if labs.origin == foundation.origin || labs.client_id == foundation.client_id {
+            return Err("Labs requires a distinct public origin and OIDC client".into());
+        }
+        Ok(Some(labs))
+    }
+
+    fn configured(
+        service: Service,
+        audience: Audience,
+        prefix: &str,
+    ) -> Result<Option<Self>, String> {
         let mode = env::var("NEUMAE_AUTH_MODE").unwrap_or_else(|_| "disabled".into());
         if mode == "disabled" {
             return Ok(None);
@@ -47,7 +72,7 @@ impl Oidc {
             return Err("invalid NEUMAE_AUTH_MODE".into());
         }
         let get = |suffix: &str| {
-            let key = format!("{}{suffix}", service.env_prefix());
+            let key = format!("{prefix}{suffix}");
             env::var(&key)
                 .ok()
                 .filter(|v| !v.is_empty())
@@ -81,16 +106,17 @@ impl Oidc {
             .timeout(Duration::from_secs(10))
             .build()
             .map_err(|_| "OIDC client initialization failed")?;
-        let registration = env::var(format!("{}REGISTRATION_ENABLED", service.env_prefix()))
+        let registration = env::var(format!("{prefix}REGISTRATION_ENABLED"))
             .ok()
             .as_deref()
             == Some("true");
         // Explicitly deny public registration until a separate deployment approval.
-        if registration && !local {
+        if registration && (!local || audience == Audience::Labs) {
             return Err("public registration is not enabled by BE-02".into());
         }
         Ok(Some(Self {
             service,
+            audience,
             issuer: IssuerUrl::new(issuer_str).map_err(|_| "invalid issuer")?,
             client_id: ClientId::new(get("OIDC_CLIENT_ID")?),
             secret: ClientSecret::new(get("OIDC_CLIENT_SECRET")?),

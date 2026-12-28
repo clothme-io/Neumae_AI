@@ -33,7 +33,7 @@ impl Accounts {
             .map_err(|_| Fault::Unavailable)?
             .as_secs()
             / 60;
-        let key = format!("be02:login:{minute}");
+        let key = format!("be02:login:{}:{minute}", self.oidc.audience.name());
         let mut conn = tokio::time::timeout(
             std::time::Duration::from_secs(2),
             self.cache.get_multiplexed_async_connection(),
@@ -50,15 +50,19 @@ impl Accounts {
         Ok(())
     }
     fn cookie_name(&self, flow: bool) -> &'static str {
-        match (self.oidc.service, self.oidc.secure, flow) {
-            (crate::Service::Foundation, true, true) => "__Host-neumae-foundation-flow",
-            (crate::Service::Foundation, true, false) => "__Host-neumae-foundation-session",
-            (crate::Service::Cloud, true, true) => "__Host-neumae-cloud-flow",
-            (crate::Service::Cloud, true, false) => "__Host-neumae-cloud-session",
-            (crate::Service::Foundation, false, true) => "neumae-local-foundation-flow",
-            (crate::Service::Foundation, false, false) => "neumae-local-foundation-session",
-            (crate::Service::Cloud, false, true) => "neumae-local-cloud-flow",
-            (crate::Service::Cloud, false, false) => "neumae-local-cloud-session",
+        match (self.oidc.audience, self.oidc.secure, flow) {
+            (Audience::Foundation, true, true) => "__Host-neumae-foundation-flow",
+            (Audience::Foundation, true, false) => "__Host-neumae-foundation-session",
+            (Audience::Cloud, true, true) => "__Host-neumae-cloud-flow",
+            (Audience::Cloud, true, false) => "__Host-neumae-cloud-session",
+            (Audience::Foundation, false, true) => "neumae-local-foundation-flow",
+            (Audience::Foundation, false, false) => "neumae-local-foundation-session",
+            (Audience::Cloud, false, true) => "neumae-local-cloud-flow",
+            (Audience::Cloud, false, false) => "neumae-local-cloud-session",
+            (Audience::Labs, true, true) => "__Host-neumae-labs-flow",
+            (Audience::Labs, true, false) => "__Host-neumae-labs-session",
+            (Audience::Labs, false, true) => "neumae-local-labs-flow",
+            (Audience::Labs, false, false) => "neumae-local-labs-session",
         }
     }
     fn cookie(&self, flow: bool, value: &str, age: u32) -> HeaderValue {
@@ -197,6 +201,31 @@ pub fn router(accounts: Option<Accounts>) -> Router {
         .layer(DefaultBodyLimit::max(16384))
         .with_state(accounts)
 }
+// The independently authenticated Lab exposes only account and applicant
+// operations. Governance, privileged release and execution routes stay outside
+// this initial surface, even when a Lab member has those Foundation roles.
+pub fn labs_router(accounts: Option<Accounts>) -> Router {
+    let Some(accounts) = accounts else {
+        return router(None);
+    };
+    Router::new()
+        .route("/api/v1/account/auth/login", get(login))
+        .route("/api/v1/account/auth/register", get(register))
+        .route("/api/v1/account/auth/callback", get(callback))
+        .route("/api/v1/account/auth/logout", post(logout))
+        .route("/api/v1/account/me", get(me))
+        .route("/api/v1/account/sessions", get(sessions))
+        .route("/api/v1/account/sessions/{id}", delete(revoke))
+        .route("/api/v1/account/onboarding/complete", post(complete))
+        .route(
+            "/api/v1/account/tenants/{tenant}/workspaces/{workspace}",
+            get(get_workspace),
+        )
+        .merge(contributors::applicant_routes())
+        .layer(DefaultBodyLimit::max(16384))
+        .with_state(accounts)
+}
+
 async fn start(a: Accounts, signup: bool) -> ApiResult<Response> {
     a.throttle().await?;
     let (url, state) = a.oidc.begin(&a.store, signup).await?;
@@ -226,7 +255,12 @@ async fn callback(
         return Err(Fault::Unauthenticated);
     }
     let token = a.oidc.finish(&a.store, &q.state, &q.code).await?;
-    let mut response = Redirect::to("/workspaces").into_response();
+    let target = if a.oidc.audience == Audience::Labs {
+        "/workspace"
+    } else {
+        "/workspaces"
+    };
+    let mut response = Redirect::to(target).into_response();
     response
         .headers_mut()
         .append(header::SET_COOKIE, a.cookie(false, &token, 43200));

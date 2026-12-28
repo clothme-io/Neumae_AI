@@ -12,6 +12,6 @@ mod models;
 mod oidc;
 mod proposals;
 mod store;
-pub use http::{Accounts, router};
+pub use http::{Accounts, labs_router, router};
 pub use oidc::Oidc;
 pub use store::Store;

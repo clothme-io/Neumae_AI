@@ -65,24 +65,35 @@ async fn start(service: Service) -> Result<(), String> {
     }
     let config = Config::from_env(service)?;
     let oidc = accounts::Oidc::from_env(service)?;
+    let labs_oidc = if service == Service::Foundation {
+        accounts::Oidc::labs_from_env(oidc.as_ref())?
+    } else {
+        None
+    };
     let artifacts = accounts::artifacts::configured(service)?;
     let mut account_runtime = None;
-    let probe: Option<Arc<dyn Probe>> = config
-        .connections
-        .map(|connection| {
-            Infrastructure::new(service, connection, config.timeout).map(|adapter| {
-                if let Some(oidc) = oidc.clone() {
-                    account_runtime = Some(accounts::Accounts {
-                        store: accounts::Store::new(adapter.database.clone(), service)
-                            .with_artifacts(artifacts),
-                        oidc,
-                        cache: adapter.cache.clone(),
-                    });
-                }
-                Arc::new(adapter) as Arc<dyn Probe>
-            })
-        })
-        .transpose()?;
+    let mut labs_runtime = None;
+    let probe: Option<Arc<dyn Probe>> = if let Some(connection) = config.connections {
+        let adapter = Infrastructure::new(service, connection, config.timeout)?;
+        if let Some(oidc) = oidc.clone() {
+            account_runtime = Some(accounts::Accounts {
+                store: accounts::Store::new(adapter.database.clone(), service)
+                    .with_artifacts(artifacts),
+                oidc,
+                cache: adapter.cache.clone(),
+            });
+        }
+        if let Some(oidc) = labs_oidc {
+            labs_runtime = Some(accounts::Accounts {
+                store: accounts::Store::for_labs(adapter.database.clone()).await?,
+                oidc,
+                cache: adapter.cache.clone(),
+            });
+        }
+        Some(Arc::new(adapter) as Arc<dyn Probe>)
+    } else {
+        None
+    };
     if oidc.is_some() && account_runtime.is_none() {
         return Err("authentication requires connected infrastructure".into());
     }
@@ -98,10 +109,13 @@ async fn start(service: Service) -> Result<(), String> {
         .await
         .map_err(|_| "listen failed")?;
     tracing::info!(service = service.name(), mode = ?config.mode, address = %config.address, "listening");
-    axum::serve(listener, http::router_with_accounts(state, account_runtime))
-        .with_graceful_shutdown(shutdown())
-        .await
-        .map_err(|_| "HTTP server failed".into())
+    axum::serve(
+        listener,
+        http::router_with_accounts(state, account_runtime, labs_runtime),
+    )
+    .with_graceful_shutdown(shutdown())
+    .await
+    .map_err(|_| "HTTP server failed".into())
 }
 
 async fn shutdown() {

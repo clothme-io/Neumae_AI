@@ -1,7 +1,7 @@
 use super::*;
 use crate::accounts::contributors as c;
 
-pub(super) fn routes() -> Router<Accounts> {
+pub(super) fn applicant_routes() -> Router<Accounts> {
     Router::new()
         .route("/api/v1/account/contributors/me", get(state))
         .route("/api/v1/account/contributors/applications", post(submit))
@@ -9,13 +9,16 @@ pub(super) fn routes() -> Router<Accounts> {
             "/api/v1/account/contributors/application/{id}/actions",
             post(applicant_action),
         )
+        .route("/api/v1/account/contributors/profile", patch(profile))
+        .route("/api/v1/account/contributors/directory", get(directory))
+}
+pub(super) fn routes() -> Router<Accounts> {
+    applicant_routes()
         .route("/api/v1/account/contributors/review", get(review))
         .route(
             "/api/v1/account/contributors/review/{id}/actions",
             post(review_action),
         )
-        .route("/api/v1/account/contributors/profile", patch(profile))
-        .route("/api/v1/account/contributors/directory", get(directory))
         .route("/api/v1/account/contributors/members", get(members))
         .route(
             "/api/v1/account/contributors/members/{id}/designation",
