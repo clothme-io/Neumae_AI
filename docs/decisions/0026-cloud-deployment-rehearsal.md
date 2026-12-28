@@ -45,8 +45,8 @@ queue, execution grants and Foundation database are unchanged.
 States: queued → validating → validated, blocked, failed or cancelled.
 Admission and worker claim/completion recheck current workspace access, quote
 state/expiry, versioned service/environment/project, price snapshot, policy,
-planning budget and optional credential slot. Validated means *rehearsal
-validated*, never active infrastructure.
+planning budget and optional credential slot. Validated means _rehearsal
+validated_, never active infrastructure.
 
 ## Disposable integration and operations
 
