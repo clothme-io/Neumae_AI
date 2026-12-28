@@ -373,7 +373,7 @@ mod tests {
     #[test]
     fn digitalocean_normalizes_real_shape_without_availability_guarantee() {
         let s: Value = serde_json::from_str(r#"{"slug":"gpu-h100","available":true,"vcpus":8,"memory":32768,"disk":500,"price_hourly":0.00743999984115362,"price_monthly":5,"regions":["nyc1","tor1"],"gpu_info":{"count":1,"model":"nvidia_h100","vram":{"amount":80,"unit":"gib"}}}"#).unwrap();
-        let offers = digitalocean(&[s.clone()]).unwrap();
+        let offers = digitalocean(std::slice::from_ref(&s)).unwrap();
         assert_eq!(offers.len(), 2);
         assert_eq!(offers[0].hourly, "0.00743999984115362");
         assert_eq!(offers[0].resource_kind, "gpu");
