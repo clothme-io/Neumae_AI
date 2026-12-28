@@ -91,6 +91,7 @@ NEUMAE_BE02_TEST_CLOUD_URL="$NEUMAE_CLOUD_DATABASE_URL" cargo test --locked -p n
 "${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d cloud -c "CREATE ROLE neumae_pricing_operator NOLOGIN"
 "${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d cloud < "$root/infrastructure/backend/cloud-pricing-grants.sql"
 "${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d cloud < scripts/cloud-pricing-smoke.sql
+"${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d cloud < scripts/cloud-blueprints-smoke.sql
 # Different databases with the same migration version must not be interchangeable.
 if NEUMAE_FOUNDATION_MIGRATION_DATABASE_URL="$NEUMAE_CLOUD_MIGRATION_DATABASE_URL" target/debug/neumae-foundation-api --migrate; then
   echo "Cross-surface migration was unexpectedly accepted" >&2

@@ -1,0 +1,31 @@
+# ADR 0025 — Versioned Cloud templates and infrastructure blueprints
+
+Status: implemented for backend review. Planning only; no infrastructure or spending authority.
+
+## Registry and topology
+
+- Initial catalog publishes immutable version 1 of `full-backend` and `kubernetes-backend` as reviewed migration data. Recipe identifiers/versions, ordered component keys, dependencies, optional dependencies, maintenance intent and supported estimate basis are server-owned. New versions append rather than edit released definitions. The runtime has no direct schema or table access. Contributor template submissions, review, publication, signing, deprecation and maintenance operations are future capabilities, not enabled by this slice.
+- Core nodes: network, compute, PostgreSQL database, backend API, ingress and DNS. Kubernetes adds HPA intent. Optional cache, queue, worker, object storage, telemetry and backups. Required dependencies must precede the selected component; worker requires queue. Optional API/telemetry dependencies are resolved from included nodes. Unknown and duplicate optional components, cyclic/missing dependencies in a selected topology and client-supplied topology are rejected.
+- Users choose pinned template and pricing policy versions, name, traffic/reliability/provider/region intent, selected optional components, optional monthly USD budget, and markup. A policy change gives a 409; request current registry and review again. Policy version and exact selected markup are frozen in the resulting plan. Independent pricing-operator role from ADR 0024 controls configurable defaults/floor/cap (initial 20% / 25%, minimum 10%). No new policy operator endpoint or billing permissions.
+- Provider/region/reliability preferences are not verified placements, compatibility, HA, DR, autoscaling or maintenance SLAs. A blueprint does not create service-plan records or credentials.
+
+## Honest, partial pricing
+
+- Optional explicit catalog selections for compute, database, cache or queue estimate dedicated raw CPU capacity only (Kubernetes compute estimates worker CPU capacity, not control plane). An explicit instance selection is not an implied recommendation or managed service price. Worker/API are planned to share compute, not separately double-counted. Object storage, network, orchestration, DNS and all other service charges are unpriced pending verified catalogs. The topology records those gaps.
+- At most eight selections, one per eligible selected component. Use NC-BE-C's snapshot freshness, offer validation and exact supplier math. Ignore resource-default fee; apply the single template policy to every line using exact NUMERIC. Each line retains the complete source offer (including native currency, tax basis, capacity and availability), snapshot, billing basis, quantity and planning hours; total is supplier plus template markup; no client-supplied money or per-component markup. Mixed currencies fail closed; non-USD totals remain native with no FX/budget comparison. No inferred monthly contract or guarantee. Expiry is the earliest line's expiry.
+- No estimate is complete. Status is `not-priced` or `partial`; unestimated component IDs, `complete=false`, `chargeable=false`, `capabilities_verified=false` and `provisioning_enabled=false` are contractual. Quote history is historical, not a live quote. Even when every selectable underlying CPU capacity is priced, no complete stack price is implied.
+- Compare known USD subtotal, rounded upward to cents, with the optional blueprint budget and the project's available planning cap (existing accepted service estimates included). A known over-limit save fails. A partial-within-limit result does not guarantee affordability; no tenant-level reservation or accepted quote is created, no actual usage is metered, and no payment is authorized. Global tenant admission and full cost recovery remain future gates.
+- Preview is read-only. Save recomputes from pinned versions and snapshots; no client preview or manual rate is authoritative. Exact same request UUID, scope and payload returns the original immutable result even when policy or catalog changes. Changed payload conflicts. The plan and account audit insert commit atomically under existing tenant advisory lock; any failure rolls back both. External-operation compensation is intentionally not implemented because no external operation exists in this slice.
+
+## Versioned API
+
+Cloud only, under `/api/v1/account/tenants/{tenant}/workspaces/{workspace}/cloud`:
+
+- GET `/templates` lists reviewed versions with current policies.
+- Under `/projects/{project}/environments/{environment}`: POST `/blueprints/preview` (requires CSRF but no write), GET/POST `/blueprints`, GET `/blueprints/{blueprint}`.
+- Scope is verified by authenticated identity, tenant membership and explicit Cloud/Enterprise workspace membership, project and environment in PostgreSQL; viewers can read/preview, owner/administrator/developer can save. Other scopes fail closed. The list is bounded by 100 plans per project. No private schema/table privilege for runtime.
+- Connected UI maps preview recipe IDs to stable server keys, converts display percentages to integer basis-point strings, and maps traffic/reliability labels to the machine enum. Read authoritative defaults and policy version from GET templates. Pass an empty `markup_bps` on every nested NC-BE-C price selection; the top-level markup is the only fee policy. Never label a saved blueprint as a deployment, a complete bill or a financial reservation. Source prices and user data stay within existing scoped service architecture. This migration is Cloud only; no change to Foundation or execution plane.
+
+## Verification
+
+Rust validation, generated OpenAPI/TypeScript DTOs, scoped HTTP adapters and PostgreSQL smoke tests enforce canonical inputs, immutable snapshots, template defaults, version conflict, raw capacity estimate precision, partial pricing, missing dependencies, cross-tenant/workspace/project/environment access, role permission, source invalidation, repeated request safety, over-budget rollback, audit and no service/quote/financial-authority side effects. New deployment/provider capability gates must be tested separately before any real operation is enabled.

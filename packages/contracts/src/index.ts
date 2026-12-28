@@ -136,3 +136,16 @@ export type {
   CloudTenantPlanningBudget,
   CloudTenantPlanningBudgetSet,
 } from './platform-v1';
+
+export type {
+  CloudBlueprintNode,
+  CloudTemplateNode,
+  CloudTemplateVersion,
+  CloudBlueprintComponentSelection,
+  CloudBlueprintSpec,
+  CloudBlueprintCreate,
+  CloudBlueprintEstimateLine,
+  CloudBlueprintEstimate,
+  CloudBlueprintPreview,
+  CloudBlueprintRecord,
+} from './platform-v1';
