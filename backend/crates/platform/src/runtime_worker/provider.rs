@@ -71,19 +71,46 @@ fn create_args(lease: &Lease, image_id: &str) -> Result<Vec<String>, &'static st
         lease.disk_mib - 16
     );
     let args = vec![
-        "create".into(), "--pull=never".into(), "--name".into(), name,
-        "--label".into(), format!("neumae.execution={}", lease.id),
-        "--user".into(), "10001:10001".into(), "--read-only".into(),
-        "--network".into(), "none".into(), "--ipc".into(), "private".into(),
-        "--cap-drop".into(), "ALL".into(), "--security-opt".into(), "no-new-privileges=true".into(),
-        "--memory".into(), memory.clone(), "--memory-swap".into(), memory,
-        "--cpus".into(), cpu, "--pids-limit".into(), "64".into(),
-        "--ulimit".into(), "nofile=1024:1024".into(), "--init".into(),
-        "--log-driver".into(), "none".into(),
-        "--tmpfs".into(), "/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777".into(),
-        "--tmpfs".into(), work,
-        "--env".into(), format!("EXECUTION_ID={}", lease.id),
-        format!("sha256:{image_id}"), "python".into(), "-c".into(), script.into(),
+        "create".into(),
+        "--pull=never".into(),
+        "--name".into(),
+        name,
+        "--label".into(),
+        format!("neumae.execution={}", lease.id),
+        "--user".into(),
+        "10001:10001".into(),
+        "--read-only".into(),
+        "--network".into(),
+        "none".into(),
+        "--ipc".into(),
+        "private".into(),
+        "--cap-drop".into(),
+        "ALL".into(),
+        "--security-opt".into(),
+        "no-new-privileges=true".into(),
+        "--memory".into(),
+        memory.clone(),
+        "--memory-swap".into(),
+        memory,
+        "--cpus".into(),
+        cpu,
+        "--pids-limit".into(),
+        "64".into(),
+        "--ulimit".into(),
+        "nofile=1024:1024".into(),
+        "--init".into(),
+        "--log-driver".into(),
+        "none".into(),
+        "--tmpfs".into(),
+        "/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777".into(),
+        "--tmpfs".into(),
+        work,
+        "--env".into(),
+        format!("EXECUTION_ID={}", lease.id),
+        format!("sha256:{image_id}"),
+        "python".into(),
+        "-c".into(),
+        script.into(),
     ];
     Ok(args)
 }
@@ -121,7 +148,10 @@ fn arguments(values: &[&str]) -> Vec<String> {
 impl Provider for DockerFixtures {
     async fn create(&self, lease: &Lease) -> Result<String, &'static str> {
         let tag = image(&lease.profile)?;
-        let id = docker(&arguments(&["image", "inspect", "--format", "{{.Id}}", tag])).await?;
+        let id = docker(&arguments(&[
+            "image", "inspect", "--format", "{{.Id}}", tag,
+        ]))
+        .await?;
         let digest = id.strip_prefix("sha256:").ok_or("invalid image ID")?;
         let id = docker(&create_args(lease, digest)?).await?;
         if !valid_id(&id) {
@@ -143,8 +173,12 @@ impl Provider for DockerFixtures {
             return Err("invalid sandbox identity");
         }
         let result = docker(&arguments(&[
-            "inspect", "--format", "{{.State.Status}} {{.State.ExitCode}} {{.State.OOMKilled}}", sandbox,
-        ])).await?;
+            "inspect",
+            "--format",
+            "{{.State.Status}} {{.State.ExitCode}} {{.State.OOMKilled}}",
+            sandbox,
+        ]))
+        .await?;
         let fields: Vec<_> = result.split_whitespace().collect();
         match fields.as_slice() {
             ["running", _, _] => Ok(Status::Running),
@@ -163,7 +197,16 @@ impl Provider for DockerFixtures {
         docker(&arguments(&["rm", "-f", sandbox])).await?;
         // Confirm absence using a successful query, not an arbitrary inspect error.
         let filter = format!("id={sandbox}");
-        let remaining = docker(&arguments(&["ps", "-a", "--no-trunc", "--filter", &filter, "--format", "{{.ID}}"])).await?;
+        let remaining = docker(&arguments(&[
+            "ps",
+            "-a",
+            "--no-trunc",
+            "--filter",
+            &filter,
+            "--format",
+            "{{.ID}}",
+        ]))
+        .await?;
         if remaining.is_empty() {
             Ok(())
         } else {
@@ -180,7 +223,14 @@ mod tests {
     fn fixed_fixture_no_shared_mounts_devices_or_network() {
         let lease = Lease::test();
         let args = create_args(&lease, &"a".repeat(64)).unwrap();
-        for forbidden in ["--privileged", "--mount", "--volume", "--gpus", "--device", "--pid"] {
+        for forbidden in [
+            "--privileged",
+            "--mount",
+            "--volume",
+            "--gpus",
+            "--device",
+            "--pid",
+        ] {
             assert!(!args.iter().any(|value| value == forbidden));
         }
         assert!(args.windows(2).any(|pair| pair == ["--network", "none"]));

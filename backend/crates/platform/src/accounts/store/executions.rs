@@ -103,13 +103,14 @@ impl Store {
         let (mut tx, actor) = self.authenticated(raw).await?;
         Self::lock_tenant(&mut tx, tenant).await?;
         Self::scope(&mut tx, &actor, tenant).await?;
-        let body: String = sqlx::query_scalar("SELECT public.neumae_execution_timeline($1,$2,$3)::text")
-            .bind(tenant)
-            .bind(workspace)
-            .bind(id)
-            .fetch_one(&mut *tx)
-            .await
-            .map_err(execution_fault)?;
+        let body: String =
+            sqlx::query_scalar("SELECT public.neumae_execution_timeline($1,$2,$3)::text")
+                .bind(tenant)
+                .bind(workspace)
+                .bind(id)
+                .fetch_one(&mut *tx)
+                .await
+                .map_err(execution_fault)?;
         let result = decode(&body)?;
         tx.commit().await?;
         Ok(result)
@@ -301,10 +302,19 @@ mod tests {
     #[tokio::test]
     #[ignore = "requires disposable Cloud database, local Docker and RabbitMQ"]
     async fn real_database_fixture_worker_isolation() {
-        let pool = PgPool::connect(&std::env::var("NEUMAE_BE02_TEST_CLOUD_URL").unwrap()).await.unwrap();
-        let admin = PgPool::connect(&std::env::var("NEUMAE_RT02_TEST_CLOUD_MIGRATION_URL").unwrap()).await.unwrap();
-        let worker_a = PgPool::connect(&std::env::var("NEUMAE_RT03_TEST_WORKER_A_URL").unwrap()).await.unwrap();
-        let worker_b = PgPool::connect(&std::env::var("NEUMAE_RT03_TEST_WORKER_B_URL").unwrap()).await.unwrap();
+        let pool = PgPool::connect(&std::env::var("NEUMAE_BE02_TEST_CLOUD_URL").unwrap())
+            .await
+            .unwrap();
+        let admin =
+            PgPool::connect(&std::env::var("NEUMAE_RT02_TEST_CLOUD_MIGRATION_URL").unwrap())
+                .await
+                .unwrap();
+        let worker_a = PgPool::connect(&std::env::var("NEUMAE_RT03_TEST_WORKER_A_URL").unwrap())
+            .await
+            .unwrap();
+        let worker_b = PgPool::connect(&std::env::var("NEUMAE_RT03_TEST_WORKER_B_URL").unwrap())
+            .await
+            .unwrap();
         let dispatcher = std::env::var("NEUMAE_RT02_TEST_CLOUD_DISPATCH_URL").unwrap();
         let broker = std::env::var("NEUMAE_RT02_TEST_CLOUD_AMQP_URL").unwrap();
         let store = Store::new(pool, Service::Cloud);
@@ -312,61 +322,156 @@ mod tests {
         let (b, scope_b) = fixture(&store).await;
         sqlx::query("UPDATE runtime_control.limits SET max_jobs=2,cpu_millis=1000,memory_mib=512,disk_mib=128 WHERE scope_kind='surface'")
             .execute(&admin).await.unwrap();
-        for (kind,id) in [("tenant",scope_a.tenant_id),("tenant",scope_b.tenant_id),("workspace",scope_a.workspace_id),("workspace",scope_b.workspace_id)] {
+        for (kind, id) in [
+            ("tenant", scope_a.tenant_id),
+            ("tenant", scope_b.tenant_id),
+            ("workspace", scope_a.workspace_id),
+            ("workspace", scope_b.workspace_id),
+        ] {
             sqlx::query("INSERT INTO runtime_control.limits(scope_kind,scope_id,max_jobs,cpu_millis,memory_mib,disk_mib) VALUES ($1,$2,1,500,256,64)")
                 .bind(kind).bind(id).execute(&admin).await.unwrap();
         }
-        let fixture_input = || ExecutionInput { memory_mib: "256".into(), disk_mib: "64".into(), ..input() };
-        let first = store.execution_submit(&a,scope_a.tenant_id,scope_a.workspace_id,fixture_input()).await.unwrap();
-        let second = store.execution_submit(&b,scope_b.tenant_id,scope_b.workspace_id,fixture_input()).await.unwrap();
+        let fixture_input = || ExecutionInput {
+            memory_mib: "256".into(),
+            disk_mib: "64".into(),
+            ..input()
+        };
+        let first = store
+            .execution_submit(&a, scope_a.tenant_id, scope_a.workspace_id, fixture_input())
+            .await
+            .unwrap();
+        let second = store
+            .execution_submit(&b, scope_b.tenant_id, scope_b.workspace_id, fixture_input())
+            .await
+            .unwrap();
         // A fixture worker cannot claim arbitrary jobs or use the normal claim.
-        assert!(sqlx::query_scalar::<_, Option<String>>("SELECT public.neumae_execution_claim_fixture($1)::text")
-            .bind(first.id).fetch_one(&worker_a).await.is_err());
-        assert!(sqlx::query("SELECT public.neumae_execution_claim($1)").bind(first.id).execute(&worker_a).await.is_err());
-        for (id, kind) in [(first.id,"isolation"),(second.id,"failure")] {
-            sqlx::query("INSERT INTO runtime_control.fixture_jobs(execution_id,fixture) VALUES($1,$2)")
-                .bind(id).bind(kind).execute(&admin).await.unwrap();
-            crate::runtime_dispatch::dispatch(Service::Cloud,&dispatcher,&broker).await.unwrap();
+        assert!(
+            sqlx::query_scalar::<_, Option<String>>(
+                "SELECT public.neumae_execution_claim_fixture($1)::text"
+            )
+            .bind(first.id)
+            .fetch_one(&worker_a)
+            .await
+            .is_err()
+        );
+        assert!(
+            sqlx::query("SELECT public.neumae_execution_claim($1)")
+                .bind(first.id)
+                .execute(&worker_a)
+                .await
+                .is_err()
+        );
+        for (id, kind) in [(first.id, "isolation"), (second.id, "failure")] {
+            sqlx::query(
+                "INSERT INTO runtime_control.fixture_jobs(execution_id,fixture) VALUES($1,$2)",
+            )
+            .bind(id)
+            .bind(kind)
+            .execute(&admin)
+            .await
+            .unwrap();
+            crate::runtime_dispatch::dispatch(Service::Cloud, &dispatcher, &broker)
+                .await
+                .unwrap();
         }
-        let connection = lapin::Connection::connect(&broker,lapin::ConnectionProperties::default()).await.unwrap();
+        let connection =
+            lapin::Connection::connect(&broker, lapin::ConnectionProperties::default())
+                .await
+                .unwrap();
         let channel_a = connection.create_channel().await.unwrap();
         let channel_b = connection.create_channel().await.unwrap();
-        let (x,y) = tokio::join!(
-            crate::runtime_worker::consume_fixture_once(Service::Cloud,&worker_a,&channel_a),
-            crate::runtime_worker::consume_fixture_once(Service::Cloud,&worker_b,&channel_b)
+        let (x, y) = tokio::join!(
+            crate::runtime_worker::consume_fixture_once(Service::Cloud, &worker_a, &channel_a),
+            crate::runtime_worker::consume_fixture_once(Service::Cloud, &worker_b, &channel_b)
         );
         assert!(x.unwrap());
         assert!(y.unwrap());
-        assert_eq!(store.execution_get(&a,scope_a.tenant_id,scope_a.workspace_id,first.id).await.unwrap().state,"succeeded");
-        assert_eq!(store.execution_get(&b,scope_b.tenant_id,scope_b.workspace_id,second.id).await.unwrap().state,"failed");
-        let events = store.execution_timeline(&a,scope_a.tenant_id,scope_a.workspace_id,first.id).await.unwrap();
-        assert_eq!(events.iter().map(|e| e.state.as_str()).collect::<Vec<_>>(),vec!["queued","leased","running","succeeded"]);
-        assert!(matches!(store.execution_timeline(&b,scope_b.tenant_id,scope_b.workspace_id,first.id).await,Err(Fault::NotFound)));
+        assert_eq!(
+            store
+                .execution_get(&a, scope_a.tenant_id, scope_a.workspace_id, first.id)
+                .await
+                .unwrap()
+                .state,
+            "succeeded"
+        );
+        assert_eq!(
+            store
+                .execution_get(&b, scope_b.tenant_id, scope_b.workspace_id, second.id)
+                .await
+                .unwrap()
+                .state,
+            "failed"
+        );
+        let events = store
+            .execution_timeline(&a, scope_a.tenant_id, scope_a.workspace_id, first.id)
+            .await
+            .unwrap();
+        assert_eq!(
+            events.iter().map(|e| e.state.as_str()).collect::<Vec<_>>(),
+            vec!["queued", "leased", "running", "succeeded"]
+        );
+        assert!(matches!(
+            store
+                .execution_timeline(&b, scope_b.tenant_id, scope_b.workspace_id, first.id)
+                .await,
+            Err(Fault::NotFound)
+        ));
 
-        let third = store.execution_submit(&a,scope_a.tenant_id,scope_a.workspace_id,fixture_input()).await.unwrap();
-        sqlx::query("INSERT INTO runtime_control.fixture_jobs(execution_id,fixture) VALUES($1,'wait')")
-            .bind(third.id).execute(&admin).await.unwrap();
-        crate::runtime_dispatch::dispatch(Service::Cloud,&dispatcher,&broker).await.unwrap();
-        let (cancel, work) = tokio::join!(async {
-            tokio::time::timeout(std::time::Duration::from_secs(30),async {
-                loop {
-                    let status=store.execution_get(&a,scope_a.tenant_id,scope_a.workspace_id,third.id).await.unwrap();
-                    if status.state=="running" {
-                        store.execution_cancel(&a,scope_a.tenant_id,scope_a.workspace_id,third.id).await.unwrap();
-                        break;
+        let third = store
+            .execution_submit(&a, scope_a.tenant_id, scope_a.workspace_id, fixture_input())
+            .await
+            .unwrap();
+        sqlx::query(
+            "INSERT INTO runtime_control.fixture_jobs(execution_id,fixture) VALUES($1,'wait')",
+        )
+        .bind(third.id)
+        .execute(&admin)
+        .await
+        .unwrap();
+        crate::runtime_dispatch::dispatch(Service::Cloud, &dispatcher, &broker)
+            .await
+            .unwrap();
+        let (cancel, work) = tokio::join!(
+            async {
+                tokio::time::timeout(std::time::Duration::from_secs(30), async {
+                    loop {
+                        let status = store
+                            .execution_get(&a, scope_a.tenant_id, scope_a.workspace_id, third.id)
+                            .await
+                            .unwrap();
+                        if status.state == "running" {
+                            store
+                                .execution_cancel(
+                                    &a,
+                                    scope_a.tenant_id,
+                                    scope_a.workspace_id,
+                                    third.id,
+                                )
+                                .await
+                                .unwrap();
+                            break;
+                        }
+                        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
                     }
-                    tokio::time::sleep(std::time::Duration::from_millis(100)).await;
-                }
-            }).await
-        }, crate::runtime_worker::consume_fixture_once(Service::Cloud,&worker_a,&channel_a));
+                })
+                .await
+            },
+            crate::runtime_worker::consume_fixture_once(Service::Cloud, &worker_a, &channel_a)
+        );
         cancel.unwrap();
         assert!(work.unwrap());
-        assert_eq!(store.execution_get(&a,scope_a.tenant_id,scope_a.workspace_id,third.id).await.unwrap().state,"cancelled");
+        assert_eq!(
+            store
+                .execution_get(&a, scope_a.tenant_id, scope_a.workspace_id, third.id)
+                .await
+                .unwrap()
+                .state,
+            "cancelled"
+        );
         let count:i64=sqlx::query_scalar("SELECT count(*) FROM runtime_control.usage WHERE execution_id=$1 OR execution_id=$2 OR execution_id=$3")
             .bind(first.id).bind(second.id).bind(third.id).fetch_one(&admin).await.unwrap();
-        assert_eq!(count,3);
+        assert_eq!(count, 3);
         sqlx::query("UPDATE runtime_control.limits SET max_jobs=0,cpu_millis=0,memory_mib=0,disk_mib=0 WHERE scope_kind='surface'")
             .execute(&admin).await.unwrap();
     }
-
 }
