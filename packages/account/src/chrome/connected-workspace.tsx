@@ -37,9 +37,11 @@ function errorMessage(e: unknown) {
 export function ConnectedWorkspace({
   foundationProgramme,
   foundationModels,
+  cloudWorkspace,
 }: {
   foundationProgramme?: ReactNode;
   foundationModels?: ReactNode;
+  cloudWorkspace?: ReactNode;
 }) {
   const connected = useConnectedAccount();
   const router = useRouter();
@@ -93,11 +95,21 @@ export function ConnectedWorkspace({
               ? [{ href: '/labs/models', label: 'Model registry', Icon: Box }]
               : []),
             ...(foundationProgramme
-              ? [{ href: '/labs/contributors', label: 'Contributor programme', Icon: UsersRound }]
+              ? [
+                  {
+                    href: '/labs/contributors',
+                    label: 'Contributor programme',
+                    Icon: UsersRound,
+                  },
+                ]
               : []),
             ...(selected
               ? [
-                  { href: '/workspaces/' + selected.id, label: selected.name, Icon: Box },
+                  {
+                    href: '/workspaces/' + selected.id,
+                    label: selected.name,
+                    Icon: Box,
+                  },
                   ...(selectedTenant && ['owner', 'administrator'].includes(selectedTenant.role)
                     ? [
                         {
@@ -115,7 +127,11 @@ export function ConnectedWorkspace({
         {
           label: 'Account',
           items: [
-            { href: '/account/profile', label: 'Account settings', Icon: Settings },
+            {
+              href: '/account/profile',
+              label: 'Account settings',
+              Icon: Settings,
+            },
             { href: '/account/sessions', label: 'Sessions', Icon: ShieldCheck },
           ],
         },
@@ -144,6 +160,8 @@ export function ConnectedWorkspace({
               </div>
               {path.endsWith('/members') ? (
                 <WorkspaceAccess key={selected.id} tenant={selectedTenant} workspace={selected} />
+              ) : product === 'cloud' && cloudWorkspace ? (
+                cloudWorkspace
               ) : (
                 <Card>
                   <h2>

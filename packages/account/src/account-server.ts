@@ -18,6 +18,17 @@ const routes: ReadonlyArray<[string, RegExp]> = [
   ['PATCH', new RegExp('^tenants/' + uuid + '/members/' + uuid + '$')],
   ['POST', new RegExp('^tenants/' + uuid + '/workspaces/' + uuid + '/members/' + uuid + '$')],
 ];
+// Explicit Cloud account routes; resource provisioning and operator endpoints are never proxied.
+const cloudScope = 'tenants/' + uuid + '/workspaces/' + uuid + '/cloud/';
+const cloudProject = 'projects/' + uuid;
+const cloudRoutes: ReadonlyArray<[string, RegExp]> = [
+  ['GET', new RegExp('^' + cloudScope + '(projects|providers|pricing/policies|templates)$')],
+  ['POST', new RegExp('^' + cloudScope + 'projects$')],
+  ['GET', new RegExp('^' + cloudScope + cloudProject + '$')],
+  ['PATCH', new RegExp('^' + cloudScope + cloudProject + '$')],
+  ['POST', new RegExp('^' + cloudScope + cloudProject + '/(environments|services)$')],
+  ['PATCH', new RegExp('^' + cloudScope + cloudProject + '/(environments|services)/' + uuid + '$')],
+];
 const contributorRoutes: ReadonlyArray<[string, RegExp]> = [
   ['GET', /^contributors\/(me|review|directory|members)$/],
   ['POST', /^contributors\/applications$/],
@@ -53,9 +64,10 @@ export async function proxyAccount(
     return error(503, 'Account services are disabled.');
   const path = parts.join('/');
   if (
-    ![...routes, ...(surface === 'foundation' ? [...contributorRoutes, ...modelRoutes] : [])].some(
-      ([method, pattern]) => method === request.method && pattern.test(path),
-    )
+    ![
+      ...routes,
+      ...(surface === 'foundation' ? [...contributorRoutes, ...modelRoutes] : cloudRoutes),
+    ].some(([method, pattern]) => method === request.method && pattern.test(path))
   )
     return error(404, 'Route unavailable.');
   try {
@@ -132,7 +144,10 @@ export async function proxyAccount(
       if (value) resultHeaders.set(key, value);
     }
     for (const value of upstream.headers.getSetCookie()) resultHeaders.append('set-cookie', value);
-    return new Response(upstream.body, { status: upstream.status, headers: resultHeaders });
+    return new Response(upstream.body, {
+      status: upstream.status,
+      headers: resultHeaders,
+    });
   } catch {
     return error(503, 'Account services are unavailable.');
   }
