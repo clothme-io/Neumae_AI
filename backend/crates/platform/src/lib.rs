@@ -6,6 +6,7 @@ mod http;
 mod infrastructure;
 mod runtime;
 mod runtime_dispatch;
+mod runtime_worker;
 
 use application::{Probe, Readiness};
 use config::Config;
@@ -42,9 +43,12 @@ async fn start(service: Service) -> Result<(), String> {
     if args == ["--dispatch-runtime-once"] {
         return runtime_dispatch::once(service).await;
     }
+    if args == ["--work-runtime-fixtures"] {
+        return runtime_worker::run(service).await;
+    }
     if !args.is_empty() {
         return Err(
-            "unsupported command: expected no arguments, --migrate or --dispatch-runtime-once"
+            "unsupported command: expected no arguments, --migrate, --dispatch-runtime-once or --work-runtime-fixtures"
                 .into(),
         );
     }
