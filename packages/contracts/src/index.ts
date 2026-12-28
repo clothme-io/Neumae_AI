@@ -119,3 +119,9 @@ export type {
   CloudServicePlanUpdate,
   CloudServicePlanRecord,
 } from './platform-v1';
+
+export type {
+  CloudProviderCatalog,
+  CloudProviderOffer,
+  CloudProviderCatalogPage,
+} from './platform-v1';

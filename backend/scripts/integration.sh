@@ -83,6 +83,10 @@ unset dispatch_password worker_a_password worker_b_password
 # Cloud only: project plans, stable environments, roles and optimistic versions.
 "${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d cloud < scripts/cloud-plan-smoke.sql
 NEUMAE_BE02_TEST_CLOUD_URL="$NEUMAE_CLOUD_DATABASE_URL" cargo test --locked -p neumae-platform real_cloud_plan_isolation_and_versions -- --ignored
+# Catalog fixture imports use a separate role, not the API or runtime worker.
+"${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d cloud -c "CREATE ROLE neumae_catalog_importer NOLOGIN"
+"${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d cloud < "$root/infrastructure/backend/cloud-catalog-grants.sql"
+"${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d cloud < scripts/cloud-catalog-smoke.sql
 # Different databases with the same migration version must not be interchangeable.
 if NEUMAE_FOUNDATION_MIGRATION_DATABASE_URL="$NEUMAE_CLOUD_MIGRATION_DATABASE_URL" target/debug/neumae-foundation-api --migrate; then
   echo "Cross-surface migration was unexpectedly accepted" >&2

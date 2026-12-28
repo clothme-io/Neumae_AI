@@ -15,6 +15,7 @@ macro_rules! row {
         }
     }
 }
+mod cloud_catalog;
 mod cloud_plans;
 mod contributors;
 mod executions;

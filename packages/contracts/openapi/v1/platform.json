@@ -5571,6 +5571,234 @@
           }
         }
       }
+    },
+    "/api/v1/account/tenants/{tenant}/workspaces/{workspace}/cloud/providers": {
+      "get": {
+        "operationId": "listCloudProviderCatalogs",
+        "description": "Cloud only. Authenticated workspace member. Reference catalog prices only, no inventory guarantee, quote, markup or deployment.",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CloudProviderCatalog"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List provider catalogs and observation state"
+      }
+    },
+    "/api/v1/account/tenants/{tenant}/workspaces/{workspace}/cloud/providers/{provider}/offers": {
+      "get": {
+        "operationId": "getCloudProviderCatalogPage",
+        "description": "Cloud only. Authenticated workspace member. Reference catalog prices only, no inventory guarantee, quote, markup or deployment.",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "snapshot",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloudProviderCatalogPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Read a page of observed provider offers"
+      }
     }
   },
   "components": {
@@ -7687,6 +7915,151 @@
             "items": {
               "$ref": "#/components/schemas/CloudServicePlanRecord"
             }
+          }
+        }
+      },
+      "CloudProviderCatalog": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "provider",
+          "name",
+          "catalog_capabilities",
+          "snapshot_state",
+          "snapshot_id",
+          "observed_at"
+        ],
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": ["digitalocean", "hetzner", "runpod", "ovhcloud", "vultr", "hostinger"]
+          },
+          "name": {
+            "type": "string"
+          },
+          "catalog_capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["cpu", "gpu", "storage"]
+            }
+          },
+          "snapshot_state": {
+            "type": "string",
+            "enum": ["not-integrated", "never-synced", "fresh", "stale"]
+          },
+          "snapshot_id": {
+            "type": "string",
+            "description": "Empty before first successful import."
+          },
+          "observed_at": {
+            "type": "string",
+            "description": "UTC source observation timestamp, empty when unsynced."
+          }
+        }
+      },
+      "CloudProviderOffer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sku",
+          "region",
+          "resource_kind",
+          "vcpus",
+          "memory",
+          "memory_unit",
+          "disk_gb",
+          "gpu_count",
+          "gpu_model",
+          "gpu_memory",
+          "gpu_memory_unit",
+          "currency",
+          "tax_basis",
+          "billing_unit",
+          "hourly",
+          "monthly",
+          "availability"
+        ],
+        "properties": {
+          "sku": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string",
+            "description": "Provider-native location identifier; empty means not region-specific."
+          },
+          "resource_kind": {
+            "type": "string",
+            "enum": ["cpu", "gpu", "storage"]
+          },
+          "vcpus": {
+            "type": "string"
+          },
+          "memory": {
+            "type": "string"
+          },
+          "memory_unit": {
+            "type": "string",
+            "description": "Provider-native unit, not converted."
+          },
+          "disk_gb": {
+            "type": "string"
+          },
+          "gpu_count": {
+            "type": "string"
+          },
+          "gpu_model": {
+            "type": "string"
+          },
+          "gpu_memory": {
+            "type": "string"
+          },
+          "gpu_memory_unit": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "tax_basis": {
+            "type": "string",
+            "enum": ["net", "provider-unspecified"]
+          },
+          "billing_unit": {
+            "type": "string",
+            "enum": ["instance", "gb"]
+          },
+          "hourly": {
+            "type": "string",
+            "description": "Exact source decimal string, empty if not applicable."
+          },
+          "monthly": {
+            "type": "string",
+            "description": "Exact source decimal string per billing unit, empty if not applicable."
+          },
+          "availability": {
+            "type": "string",
+            "enum": ["listed", "unavailable", "unknown"]
+          }
+        }
+      },
+      "CloudProviderCatalogPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["provider", "offers", "next_offset"],
+        "properties": {
+          "provider": {
+            "$ref": "#/components/schemas/CloudProviderCatalog"
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CloudProviderOffer"
+            }
+          },
+          "next_offset": {
+            "type": "string",
+            "description": "Empty on final page. Supply snapshot_id with nonzero offset."
           }
         }
       }

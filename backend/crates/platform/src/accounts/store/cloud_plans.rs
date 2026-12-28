@@ -3,7 +3,7 @@ use crate::accounts::cloud_plans as plans;
 
 type Scope = (Uuid, Uuid);
 
-fn fault(error: sqlx::Error) -> Fault {
+pub(super) fn fault(error: sqlx::Error) -> Fault {
     if let sqlx::Error::Database(db) = &error {
         match db.code().as_deref() {
             Some("42501") => return Fault::Forbidden,
@@ -16,14 +16,14 @@ fn fault(error: sqlx::Error) -> Fault {
     error.into()
 }
 
-async fn response<T: serde::de::DeserializeOwned>(tx: Tx<'_>, body: String) -> Result<T, Fault> {
+pub(super) async fn response<T: serde::de::DeserializeOwned>(tx: Tx<'_>, body: String) -> Result<T, Fault> {
     let record = serde_json::from_str(&body).map_err(|_| Fault::Unavailable)?;
     tx.commit().await?;
     Ok(record)
 }
 
 impl Store {
-    async fn cloud_scope(&self, raw: &str, (tenant, _): Scope) -> Result<Tx<'_>, Fault> {
+    pub(super) async fn cloud_scope(&self, raw: &str, (tenant, _): Scope) -> Result<Tx<'_>, Fault> {
         if self.service != Service::Cloud {
             return Err(Fault::NotFound);
         }

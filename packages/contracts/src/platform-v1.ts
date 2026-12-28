@@ -541,3 +541,38 @@ export type CloudProjectDetail = Readonly<{
   environments: ReadonlyArray<CloudEnvironmentRecord>;
   services: ReadonlyArray<CloudServicePlanRecord>;
 }>;
+
+export type CloudProviderCatalog = Readonly<{
+  provider: 'digitalocean' | 'hetzner' | 'runpod' | 'ovhcloud' | 'vultr' | 'hostinger';
+  name: string;
+  catalog_capabilities: ReadonlyArray<'cpu' | 'gpu' | 'storage'>;
+  snapshot_state: 'not-integrated' | 'never-synced' | 'fresh' | 'stale';
+  snapshot_id: string;
+  observed_at: string;
+}>;
+
+export type CloudProviderOffer = Readonly<{
+  sku: string;
+  region: string;
+  resource_kind: 'cpu' | 'gpu' | 'storage';
+  vcpus: string;
+  memory: string;
+  memory_unit: string;
+  disk_gb: string;
+  gpu_count: string;
+  gpu_model: string;
+  gpu_memory: string;
+  gpu_memory_unit: string;
+  currency: string;
+  tax_basis: 'net' | 'provider-unspecified';
+  billing_unit: 'instance' | 'gb';
+  hourly: string;
+  monthly: string;
+  availability: 'listed' | 'unavailable' | 'unknown';
+}>;
+
+export type CloudProviderCatalogPage = Readonly<{
+  provider: CloudProviderCatalog;
+  offers: ReadonlyArray<CloudProviderOffer>;
+  next_offset: string;
+}>;
