@@ -5803,7 +5803,7 @@
     "/api/v1/account/tenants/{tenant}/workspaces/{workspace}/cloud/pricing/policies": {
       "get": {
         "operationId": "listCloudPricingPolicies",
-        "description": "Cloud only. Read versioned operator policy defaults and allowed markup bounds. Template policies are informational until NC-BE-D.",
+        "description": "Cloud only. Read versioned operator policy defaults and allowed markup bounds. Template policies are applied only to versioned blueprints.",
         "parameters": [
           {
             "name": "tenant",
@@ -6785,6 +6785,601 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CloudPlanningQuote"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/tenants/{tenant}/workspaces/{workspace}/cloud/templates": {
+      "get": {
+        "operationId": "listCloudTemplates",
+        "description": "List reviewed immutable recipe versions with current independently governed markup policies.",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CloudTemplateVersion"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/tenants/{tenant}/workspaces/{workspace}/cloud/projects/{project}/environments/{environment}/blueprints/preview": {
+      "post": {
+        "operationId": "previewCloudBlueprint",
+        "description": "Validate scoped preferences and dependencies, calculate partial explicit capacity estimates without writing a plan. Selections must use CPU offers and empty per-component markup.",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "environment",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloudBlueprintPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloudBlueprintSpec"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/tenants/{tenant}/workspaces/{workspace}/cloud/projects/{project}/environments/{environment}/blueprints": {
+      "get": {
+        "operationId": "listCloudBlueprints",
+        "description": "List historical planning blueprints in a selected environment; not deployments.",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "environment",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CloudBlueprintRecord"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createCloudBlueprint",
+        "description": "Atomically save a canonical topology and optional partial catalog-derived estimate. Reject changed policy, stale prices, known over-budget estimates and idempotency conflicts. Never provisions or reserves capacity.",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "environment",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloudBlueprintRecord"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloudBlueprintCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/tenants/{tenant}/workspaces/{workspace}/cloud/projects/{project}/environments/{environment}/blueprints/{blueprint}": {
+      "get": {
+        "operationId": "getCloudBlueprint",
+        "description": "Read an immutable, scoped planning snapshot. Estimate validity is historical, not a live quote.",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "environment",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "blueprint",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloudBlueprintRecord"
                 }
               }
             }
@@ -9431,6 +10026,459 @@
           "monthly_usd_minor": {
             "type": "string",
             "description": "Canonical integer 1–999999999999 USD cents."
+          }
+        }
+      },
+      "CloudBlueprintNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "description",
+          "layer",
+          "required",
+          "dependencies",
+          "price_basis"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "layer": {
+            "type": "string",
+            "enum": ["Foundation", "Data", "Application", "Operations"]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "price_basis": {
+            "type": "string",
+            "enum": ["", "dedicated-cpu-capacity-only", "worker-cpu-capacity-only"]
+          }
+        }
+      },
+      "CloudTemplateNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "description",
+          "layer",
+          "required",
+          "dependencies",
+          "price_basis",
+          "optional_dependencies"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "layer": {
+            "type": "string",
+            "enum": ["Foundation", "Data", "Application", "Operations"]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "price_basis": {
+            "type": "string",
+            "enum": ["", "dedicated-cpu-capacity-only", "worker-cpu-capacity-only"]
+          },
+          "optional_dependencies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "CloudTemplateVersion": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "version",
+          "title",
+          "description",
+          "maintenance_scope",
+          "nodes",
+          "policy"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "maintenance_scope": {
+            "type": "string"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CloudTemplateNode"
+            }
+          },
+          "policy": {
+            "$ref": "#/components/schemas/CloudPricingPolicy"
+          }
+        }
+      },
+      "CloudBlueprintComponentSelection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["component_key", "selection"],
+        "properties": {
+          "component_key": {
+            "type": "string"
+          },
+          "selection": {
+            "$ref": "#/components/schemas/CloudPricingSelection"
+          }
+        }
+      },
+      "CloudBlueprintSpec": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "template_key",
+          "template_version",
+          "policy_version",
+          "name",
+          "traffic",
+          "reliability",
+          "provider",
+          "region",
+          "budget_usd_minor",
+          "markup_bps",
+          "optional_components",
+          "selections"
+        ],
+        "properties": {
+          "template_key": {
+            "type": "string"
+          },
+          "template_version": {
+            "type": "string"
+          },
+          "policy_version": {
+            "type": "string",
+            "description": "Current template policy version; refresh on conflict."
+          },
+          "name": {
+            "type": "string"
+          },
+          "traffic": {
+            "type": "string",
+            "enum": ["development", "steady", "growing"]
+          },
+          "reliability": {
+            "type": "string",
+            "enum": ["standard", "high-availability", "disaster-recovery"]
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "recommend",
+              "digitalocean",
+              "hetzner",
+              "runpod",
+              "ovhcloud",
+              "vultr",
+              "hostinger",
+              "other"
+            ]
+          },
+          "region": {
+            "type": "string",
+            "enum": ["recommend", "canada", "united-states", "europe"]
+          },
+          "budget_usd_minor": {
+            "type": "string",
+            "description": "Optional monthly planning budget in cents; empty means unset."
+          },
+          "markup_bps": {
+            "type": "string",
+            "description": "Empty selects current template default; never below current policy minimum."
+          },
+          "optional_components": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "selections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CloudBlueprintComponentSelection"
+            }
+          }
+        }
+      },
+      "CloudBlueprintCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["request_id", "spec"],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/CloudBlueprintSpec"
+          }
+        }
+      },
+      "CloudBlueprintEstimateLine": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "component_key",
+          "price_basis",
+          "offer",
+          "provider",
+          "snapshot_id",
+          "observed_at",
+          "billing_basis",
+          "quantity",
+          "hours",
+          "currency",
+          "supplier_estimate",
+          "markup_estimate",
+          "subtotal",
+          "valid_until"
+        ],
+        "properties": {
+          "component_key": {
+            "type": "string"
+          },
+          "price_basis": {
+            "type": "string",
+            "enum": ["dedicated-cpu-capacity-only", "worker-cpu-capacity-only"]
+          },
+          "offer": {
+            "$ref": "#/components/schemas/CloudProviderOffer"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "observed_at": {
+            "type": "string"
+          },
+          "billing_basis": {
+            "type": "string",
+            "enum": ["hourly", "monthly"]
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "hours": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "supplier_estimate": {
+            "type": "string"
+          },
+          "markup_estimate": {
+            "type": "string"
+          },
+          "subtotal": {
+            "type": "string"
+          },
+          "valid_until": {
+            "type": "string"
+          }
+        }
+      },
+      "CloudBlueprintEstimate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "currency",
+          "lines",
+          "unestimated_components",
+          "supplier_estimate",
+          "markup_estimate",
+          "subtotal",
+          "budget_usd_minor",
+          "budget_status",
+          "valid_until",
+          "tax_status",
+          "other_charges_status",
+          "complete",
+          "chargeable",
+          "fx_status",
+          "capacity_confirmed"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["not-priced", "partial"]
+          },
+          "currency": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CloudBlueprintEstimateLine"
+            }
+          },
+          "unestimated_components": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "supplier_estimate": {
+            "type": "string"
+          },
+          "markup_estimate": {
+            "type": "string"
+          },
+          "subtotal": {
+            "type": "string",
+            "description": "Partial capacity subtotal only, not a complete stack price."
+          },
+          "budget_usd_minor": {
+            "type": "string",
+            "description": "Conservative ceiling in USD cents, empty for non-USD or no estimate."
+          },
+          "budget_status": {
+            "type": "string",
+            "enum": ["not-evaluated", "not-configured", "known-over-limit", "partial-within-limit"]
+          },
+          "valid_until": {
+            "type": "string"
+          },
+          "tax_status": {
+            "type": "string",
+            "enum": ["not-calculated"]
+          },
+          "other_charges_status": {
+            "type": "string",
+            "enum": ["not-included"]
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "chargeable": {
+            "type": "boolean"
+          },
+          "fx_status": {
+            "type": "string",
+            "enum": ["not-evaluated", "not-required", "not-configured"]
+          },
+          "capacity_confirmed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CloudBlueprintPreview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "template",
+          "preferences",
+          "nodes",
+          "selected_markup_bps",
+          "estimate",
+          "capabilities_verified",
+          "provisioning_enabled"
+        ],
+        "properties": {
+          "template": {
+            "$ref": "#/components/schemas/CloudTemplateVersion"
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/CloudBlueprintSpec"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CloudBlueprintNode"
+            }
+          },
+          "selected_markup_bps": {
+            "type": "string"
+          },
+          "estimate": {
+            "$ref": "#/components/schemas/CloudBlueprintEstimate"
+          },
+          "capabilities_verified": {
+            "type": "boolean"
+          },
+          "provisioning_enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CloudBlueprintRecord": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "project_id", "environment_id", "created_at", "state", "snapshot"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "environment_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": ["planned"]
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/CloudBlueprintPreview"
           }
         }
       }

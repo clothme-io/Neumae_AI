@@ -657,3 +657,114 @@ export type CloudTenantPlanningBudgetSet = Readonly<{
   expected_version: string;
   monthly_usd_minor: string;
 }>;
+
+export type CloudBlueprintNode = Readonly<{
+  id: string;
+  name: string;
+  description: string;
+  layer: 'Foundation' | 'Data' | 'Application' | 'Operations';
+  required: boolean;
+  dependencies: ReadonlyArray<string>;
+  price_basis: '' | 'dedicated-cpu-capacity-only' | 'worker-cpu-capacity-only';
+}>;
+
+export type CloudTemplateNode = Readonly<{
+  id: string;
+  name: string;
+  description: string;
+  layer: 'Foundation' | 'Data' | 'Application' | 'Operations';
+  required: boolean;
+  dependencies: ReadonlyArray<string>;
+  price_basis: '' | 'dedicated-cpu-capacity-only' | 'worker-cpu-capacity-only';
+  optional_dependencies: ReadonlyArray<string>;
+}>;
+
+export type CloudTemplateVersion = Readonly<{
+  key: string;
+  version: string;
+  title: string;
+  description: string;
+  maintenance_scope: string;
+  nodes: ReadonlyArray<CloudTemplateNode>;
+  policy: CloudPricingPolicy;
+}>;
+
+export type CloudBlueprintComponentSelection = Readonly<{
+  component_key: string;
+  selection: CloudPricingSelection;
+}>;
+
+export type CloudBlueprintSpec = Readonly<{
+  template_key: string;
+  template_version: string;
+  policy_version: string;
+  name: string;
+  traffic: 'development' | 'steady' | 'growing';
+  reliability: 'standard' | 'high-availability' | 'disaster-recovery';
+  provider: 'recommend' | 'digitalocean' | 'hetzner' | 'runpod' | 'ovhcloud' | 'vultr' | 'hostinger' | 'other';
+  region: 'recommend' | 'canada' | 'united-states' | 'europe';
+  budget_usd_minor: string;
+  markup_bps: string;
+  optional_components: ReadonlyArray<string>;
+  selections: ReadonlyArray<CloudBlueprintComponentSelection>;
+}>;
+
+export type CloudBlueprintCreate = Readonly<{
+  request_id: string;
+  spec: CloudBlueprintSpec;
+}>;
+
+export type CloudBlueprintEstimateLine = Readonly<{
+  component_key: string;
+  price_basis: 'dedicated-cpu-capacity-only' | 'worker-cpu-capacity-only';
+  offer: CloudProviderOffer;
+  provider: string;
+  snapshot_id: string;
+  observed_at: string;
+  billing_basis: 'hourly' | 'monthly';
+  quantity: string;
+  hours: string;
+  currency: string;
+  supplier_estimate: string;
+  markup_estimate: string;
+  subtotal: string;
+  valid_until: string;
+}>;
+
+export type CloudBlueprintEstimate = Readonly<{
+  status: 'not-priced' | 'partial';
+  currency: string;
+  lines: ReadonlyArray<CloudBlueprintEstimateLine>;
+  unestimated_components: ReadonlyArray<string>;
+  supplier_estimate: string;
+  markup_estimate: string;
+  subtotal: string;
+  budget_usd_minor: string;
+  budget_status: 'not-evaluated' | 'not-configured' | 'known-over-limit' | 'partial-within-limit';
+  valid_until: string;
+  tax_status: 'not-calculated';
+  other_charges_status: 'not-included';
+  complete: boolean;
+  chargeable: boolean;
+  fx_status: 'not-evaluated' | 'not-required' | 'not-configured';
+  capacity_confirmed: boolean;
+}>;
+
+export type CloudBlueprintPreview = Readonly<{
+  template: CloudTemplateVersion;
+  preferences: CloudBlueprintSpec;
+  nodes: ReadonlyArray<CloudBlueprintNode>;
+  selected_markup_bps: string;
+  estimate: CloudBlueprintEstimate;
+  capabilities_verified: boolean;
+  provisioning_enabled: boolean;
+}>;
+
+export type CloudBlueprintRecord = Readonly<{
+  id: string;
+  project_id: string;
+  environment_id: string;
+  created_at: string;
+  state: 'planned';
+  snapshot: CloudBlueprintPreview;
+}>;
