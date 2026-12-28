@@ -11,6 +11,7 @@ import { infraHref, infraSummary, infraTitle } from '../domain/infra-plans';
 import { projectHref, type Service } from '../domain/projects';
 import { projectIcons } from './project-icons';
 import { findGoal } from '../domain/goals';
+import { ServiceManagement } from './service-management';
 
 export function CloudInfraDetail({
   projectId,
@@ -40,6 +41,7 @@ function InfraDetail({ projectId, service }: { projectId: string; service: Servi
     'Connections',
     'Usage',
     'Activity',
+    'Management',
     ...(['database', 'storage', 'volume', 'backups'].includes(service.goal) ? ['Backups'] : []),
     ...(service.goal === 'storage' ? ['Objects'] : []),
     ...(service.goal === 'volume' ? ['Attachments'] : []),
@@ -156,6 +158,8 @@ function InfraDetail({ projectId, service }: { projectId: string; service: Servi
             </Button>
           </Card>
         </>
+      ) : tab === 'Management' ? (
+        <ServiceManagement />
       ) : tab === 'Configuration' ? (
         <Card className="cloud-service-detail">
           <h2>Saved preferences</h2>

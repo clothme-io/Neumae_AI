@@ -66,6 +66,35 @@ describe('template planning', () => {
     }
     expect(filterTemplates('AI', 'training')).toHaveLength(1);
   });
+  it('applies the template default and preserves a customer-selected markup on every component', () => {
+    const web = findTemplate('web-stack')!;
+    expect(web.defaultMarkup).toBe('20');
+    expect(
+      buildTemplatePlans(web, prefs)?.every(({ plan }) => plan.markupPreference === '20'),
+    ).toBe(true);
+    const training = findTemplate('training-stack')!;
+    expect(
+      buildTemplatePlans(training, { ...prefs, markupPreference: '15.25' })?.every(
+        ({ plan }) => plan.markupPreference === '15.25',
+      ),
+    ).toBe(true);
+    expect(buildTemplatePlans(web, { ...prefs, markupPreference: '9.99' })).toBeUndefined();
+    expect(
+      buildTemplatePlans({ ...web, defaultMarkup: '9' }, { ...prefs, markupPreference: '20' }),
+    ).toBeUndefined();
+    const project = newProject('markup', 'Project', 'Empty project', '50')!;
+    const result = applyTemplate(project, 'web-stack', 'site', 'Development', {
+      ...prefs,
+      markupPreference: '10',
+    });
+    expect(result.services.every((service) => service.infraPlan?.markupPreference === '10')).toBe(
+      true,
+    );
+    expect(result.services[0].templateOrigin).toMatchObject({
+      defaultMarkup: '20',
+      maintenanceScope: web.maintenanceScope,
+    });
+  });
   it('splits cents exactly and separates training budget', () => {
     const web = buildTemplatePlans(findTemplate('web-stack')!, prefs)!;
     expect(web.map((n) => n.plan.budget)).toEqual(['3.34', '3.34', '3.33']);

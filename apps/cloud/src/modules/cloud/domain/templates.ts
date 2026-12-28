@@ -1,6 +1,7 @@
 import { initialAIPlan, validAIPlan, type AIKind, type AIPlan } from './ai-plans';
 import { initialInfraPlan, validInfraPlan, type InfraKind, type InfraPlan } from './infra-plans';
 import { regions, validBudget } from './goals';
+import { markupBasisPoints, minimumMarkupPercent } from './transparent-pricing';
 import { budgetCents } from './cost-planner';
 import { addAIPlan, addInfraPlan, isEnvironment, type Project, type Environment } from './projects';
 
@@ -16,6 +17,8 @@ export type TemplateDefinition = {
   description: string;
   category: 'Applications' | 'Data' | 'AI';
   version: string;
+  defaultMarkup: string;
+  maintenanceScope: string;
   nodes: readonly TemplateNode[];
 };
 const node = (
@@ -30,7 +33,10 @@ export const templates: readonly TemplateDefinition[] = [
     title: 'Web application stack',
     description: 'Application, database and cache for a new website or API.',
     category: 'Applications',
-    version: '0.1.0-preview',
+    version: '0.2.0-preview',
+    defaultMarkup: '20',
+    maintenanceScope:
+      'Proposed recipe compatibility and security updates; no managed updates connected.',
     nodes: [
       node('app', 'Application', 'application', ['db', 'cache']),
       node('db', 'Database', 'database'),
@@ -43,6 +49,8 @@ export const templates: readonly TemplateDefinition[] = [
     description: 'A database and separate backup configuration plan.',
     category: 'Data',
     version: '0.1.0-preview',
+    defaultMarkup: minimumMarkupPercent,
+    maintenanceScope: 'No ongoing update service specified.',
     nodes: [node('db', 'Database', 'database'), node('backup', 'Backups', 'backups', ['db'])],
   },
   {
@@ -51,6 +59,8 @@ export const templates: readonly TemplateDefinition[] = [
     description: 'A private inference plan with dedicated object storage preferences.',
     category: 'AI',
     version: '0.1.0-preview',
+    defaultMarkup: minimumMarkupPercent,
+    maintenanceScope: 'No ongoing update service specified.',
     nodes: [
       node('serve', 'Model serving', 'serve', ['storage']),
       node('storage', 'Model storage', 'storage'),
@@ -62,6 +72,8 @@ export const templates: readonly TemplateDefinition[] = [
     description: 'A training plan and dataset storage; model and data chosen later.',
     category: 'AI',
     version: '0.1.0-preview',
+    defaultMarkup: minimumMarkupPercent,
+    maintenanceScope: 'No ongoing update service specified.',
     nodes: [
       node('train', 'Model training', 'train', ['storage']),
       node('storage', 'Dataset storage', 'storage'),
@@ -73,6 +85,8 @@ export const templates: readonly TemplateDefinition[] = [
     description: 'Application, queue and cache for processing tasks.',
     category: 'Applications',
     version: '0.1.0-preview',
+    defaultMarkup: minimumMarkupPercent,
+    maintenanceScope: 'No ongoing update service specified.',
     nodes: [
       node('worker', 'Worker application', 'application', ['queue', 'cache']),
       node('queue', 'Message queue', 'messaging'),
@@ -85,6 +99,8 @@ export const templates: readonly TemplateDefinition[] = [
     description: 'Accelerated compute with persistent volume configuration.',
     category: 'AI',
     version: '0.1.0-preview',
+    defaultMarkup: minimumMarkupPercent,
+    maintenanceScope: 'No ongoing update service specified.',
     nodes: [
       node('gpu', 'GPU compute', 'gpu', ['volume']),
       node('volume', 'Persistent volume', 'volume'),
@@ -108,6 +124,7 @@ export type TemplatePreferences = {
   region: string;
   monthlyBudget: string;
   trainingBudget: string;
+  markupPreference?: string;
 };
 export type PlannedTemplateNode = {
   node: TemplateNode;
@@ -124,8 +141,11 @@ export function buildTemplatePlans(
 ): readonly PlannedTemplateNode[] | undefined {
   const prefix = prefs.name.trim(),
     monthly = budgetCents(prefs.monthlyBudget);
+  const markupPreference = prefs.markupPreference ?? template.defaultMarkup;
   const monthlyCount = template.nodes.filter((n) => n.kind !== 'train').length;
   if (
+    markupBasisPoints(template.defaultMarkup) === undefined ||
+    markupBasisPoints(markupPreference) === undefined ||
     !prefix ||
     prefix.length > 50 ||
     !regions.some((r) => r === prefs.region) ||
@@ -142,7 +162,12 @@ export function buildTemplatePlans(
       n.kind === 'train'
         ? prefs.trainingBudget
         : decimal(Math.floor(monthly / monthlyCount) + (index++ < monthly % monthlyCount ? 1 : 0));
-    const common = { name: prefix + ' / ' + n.name, region: prefs.region, budget };
+    const common = {
+      name: prefix + ' / ' + n.name,
+      region: prefs.region,
+      budget,
+      markupPreference,
+    };
     const plan =
       n.kind === 'train' || n.kind === 'serve'
         ? { ...initialAIPlan(n.kind), ...common }
@@ -185,7 +210,13 @@ export function applyTemplate(
         ? {
             ...s,
             dependencies: entry.node.dependencies.map((key) => ids[key]),
-            templateOrigin: { id: template.id, version: template.version, instanceId },
+            templateOrigin: {
+              id: template.id,
+              version: template.version,
+              instanceId,
+              defaultMarkup: template.defaultMarkup,
+              maintenanceScope: template.maintenanceScope,
+            },
           }
         : s;
     }),

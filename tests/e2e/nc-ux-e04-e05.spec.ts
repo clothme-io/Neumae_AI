@@ -74,6 +74,12 @@ test('template saves linked plans in only the selected environment and works on 
   await page.getByRole('button', { name: 'Configure Web application stack' }).click();
   await page.getByLabel('Template instance name').fill('My site');
   await page.getByLabel('Monthly budget preference (USD)').fill('10.01');
+  await expect(page.getByLabel('Neumae markup (%)')).toHaveValue('20');
+  await expect(page.getByText('$120.00', { exact: true })).toBeVisible();
+  await page.getByLabel('Neumae markup (%)').fill('9.99');
+  await expect(page.getByRole('button', { name: 'Save template plans' })).toBeDisabled();
+  await page.getByRole('button', { name: '10% minimum' }).click();
+  await expect(page.getByText('$110.00', { exact: true })).toBeVisible();
   await expect(
     page.getByText('USD 3.34 per month (budget preference)', { exact: true }),
   ).toHaveCount(2);
