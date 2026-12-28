@@ -243,6 +243,50 @@ try {
     404,
   );
   await call(foundation, scopedPath, 'GET', undefined, 404);
+  stage = 'Connected Cloud project planning via real browser and Rust API';
+  check(createdWorkspace.product === 'cloud', 'Expected a verified Cloud workspace');
+  await page.getByRole('heading', { name: 'Projects', exact: true }).waitFor();
+  await page.getByLabel('Project name', { exact: true }).fill('Browser plan fixture');
+  await page.getByLabel('Monthly budget (USD, optional)', { exact: true }).fill('123.45');
+  await page.getByRole('button', { name: 'Create project', exact: true }).click();
+  await page.getByRole('heading', { name: 'Environments', exact: true }).waitFor();
+  const projectRows = await call(cloud, scopedPath + '/cloud/projects');
+  const planned = projectRows.find((p) => p.name === 'Browser plan fixture');
+  check(
+    planned && planned.budget_usd_minor === '12345',
+    'Project did not persist with exact budget',
+  );
+  await page.getByLabel('New environment', { exact: true }).fill('Integration');
+  await page.getByRole('button', { name: 'Add environment', exact: true }).click();
+  await page.getByText('Integration · custom', { exact: true }).waitFor();
+  const planPath = scopedPath + '/cloud/projects/' + planned.id;
+  let plan = await call(cloud, planPath);
+  const integrationEnvironment = plan.environments.find((e) => e.name === 'Integration');
+  check(integrationEnvironment, 'Environment did not persist');
+  await page.getByLabel('Service name', { exact: true }).fill('Fixture service');
+  await page.getByLabel('Environment', { exact: true }).selectOption(integrationEnvironment.id);
+  await page.getByRole('button', { name: 'Save service plan', exact: true }).click();
+  await page.getByText('Fixture service · app · Integration · planned', { exact: true }).waitFor();
+  plan = await call(cloud, planPath);
+  check(
+    plan.services.some(
+      (service) =>
+        service.name === 'Fixture service' &&
+        service.environment_id === integrationEnvironment.id &&
+        service.state === 'planned',
+    ),
+    'Service plan did not persist',
+  );
+  await page.reload();
+  await page.getByRole('heading', { name: 'Browser plan fixture', exact: true }).waitFor();
+  await call(foundation, planPath, 'GET', undefined, 404);
+  await call(
+    cloud,
+    'tenants/' + b.tenants[0].id + '/workspaces/' + createdWorkspace.id + '/cloud/projects',
+    'GET',
+    undefined,
+    404,
+  );
   stage = 'BE-03 private workspace creation and rename';
   const input = { id: randomUUID(), name: 'Additional personal workspace', product: 'personal' };
   const privateCollection = 'tenants/' + b.tenants[0].id + '/workspaces';
