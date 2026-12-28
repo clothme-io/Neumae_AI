@@ -106,3 +106,16 @@ export type {
   RuntimeExecutionInput,
   RuntimeExecutionRecord,
 } from './platform-v1';
+
+export type {
+  CloudProjectCreate,
+  CloudProjectUpdate,
+  CloudProjectRecord,
+  CloudProjectDetail,
+  CloudEnvironmentCreate,
+  CloudEnvironmentUpdate,
+  CloudEnvironmentRecord,
+  CloudServicePlanCreate,
+  CloudServicePlanUpdate,
+  CloudServicePlanRecord,
+} from './platform-v1';
