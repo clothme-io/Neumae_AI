@@ -370,6 +370,20 @@ impl Store {
         }
         let (mut tx, actor) = self.authenticated(raw).await?;
         let id = actor.identity.id;
+        if self.audience == Audience::Labs {
+            // Workspace initialization on this surface is for admitted contributors.
+            // The same transaction owns the identity and requested discipline check.
+            let admitted: bool = sqlx::query_scalar(
+                "SELECT EXISTS(SELECT 1 FROM contributor_profiles WHERE identity_id=$1 AND $2=ANY(disciplines))",
+            )
+            .bind(id)
+            .bind(&request.path)
+            .fetch_one(&mut *tx)
+            .await?;
+            if !admitted {
+                return Err(Fault::Forbidden);
+            }
+        }
         // Serialize onboarding across sessions for the same identity. Identity row ownership
         // and membership are checked by the database context before this advisory lock.
         Self::lock_identity(&mut tx, id).await?;
@@ -1109,6 +1123,10 @@ mod integration_tests {
         assert!(matches!(
             other.account(&lab_session).await,
             Err(Fault::Unauthenticated)
+        ));
+        assert!(matches!(
+            labs.complete(&lab_session, input("researcher")).await,
+            Err(Fault::Forbidden)
         ));
         let foundation_session_id = other.sessions(&session).await.unwrap()[0].id;
         let labs_session_id = labs.sessions(&lab_session).await.unwrap()[0].id;

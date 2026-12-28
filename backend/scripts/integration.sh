@@ -172,7 +172,7 @@ set -a
 source "$identity_dir/identity.env"
 set +a
 "${identity_compose[@]}" --env-file "$identity_dir/identity.env" up -d
-PORT=18083 target/debug/neumae-foundation-api & pids+=("$!")
+NEUMAE_LABS_AUTH_ENABLED=true PORT=18083 target/debug/neumae-foundation-api & pids+=("$!")
 PORT=18084 target/debug/neumae-cloud-api & pids+=("$!")
 # Serve the actual Next.js account proxies, not a synthetic callback rewrite.
 # Do not pass provider or database credentials to either frontend process.
@@ -187,6 +187,7 @@ for spec in foundation:3000:18083 cloud:3001:18084; do
   ) & pids+=("$!")
 done
 node scripts/oidc-smoke.mjs
+node scripts/lab-oidc-smoke.mjs
 node scripts/artifact-browser-smoke.mjs
 # The runtime login must not be able to mutate platform metadata.
 if "${compose[@]}" exec -T -e PGPASSWORD="$FOUNDATION_APP_PASSWORD" foundation-db psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U neumae_app -d foundation -c "UPDATE neumae_platform_meta SET service='foundation'"; then
