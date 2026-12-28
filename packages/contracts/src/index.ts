@@ -157,3 +157,12 @@ export type {
   CloudDeploymentRecord,
   CloudDeploymentEvent,
 } from './platform-v1';
+
+export type {
+  CloudBillingReserveInput,
+  CloudBillingReservation,
+  CloudBillingReceipt,
+  CloudBillingReconciliation,
+  CloudBillingDetail,
+  CloudBillingPeriod,
+} from './platform-v1';
