@@ -26,6 +26,8 @@ CREATE TABLE cloud_pricing.tenant_budgets (
     version bigint NOT NULL DEFAULT 1 CHECK(version>=1),
     updated_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
+-- Enforce the service/project relationship on every stored quote.
+ALTER TABLE cloud_control.services ADD CONSTRAINT cloud_services_project_id_unique UNIQUE(project_id,id);
 CREATE TABLE cloud_pricing.quotes (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id uuid NOT NULL,
@@ -285,6 +287,7 @@ BEGIN
         OR (svc.budget_usd_minor IS NOT NULL AND j.usd_minor>svc.budget_usd_minor) THEN
         RAISE EXCEPTION 'planning budget exceeded or not configured' USING ERRCODE='P0001';
     END IF;
+    IF j.expires_at<=clock_timestamp() THEN RAISE EXCEPTION 'expired or non-USD quote' USING ERRCODE='P0001'; END IF;
     INSERT INTO public.account_audit(id,actor_id,tenant_id,action,target_id)
         SELECT gen_random_uuid(),a,t,'cloud-planning-quote-superseded',id FROM cloud_pricing.quotes WHERE service_id=s AND state='accepted';
     UPDATE cloud_pricing.quotes SET state='superseded' WHERE service_id=s AND state='accepted';
