@@ -39,7 +39,11 @@ fn allowed_url(url: &Url, local: bool) -> bool {
 
 impl Oidc {
     pub fn from_env(service: Service) -> Result<Option<Self>, String> {
-        Self::configured(service, Audience::for_service(service), service.env_prefix())
+        Self::configured(
+            service,
+            Audience::for_service(service),
+            service.env_prefix(),
+        )
     }
 
     pub fn labs_from_env(foundation: Option<&Self>) -> Result<Option<Self>, String> {
