@@ -85,6 +85,53 @@ describe('same-origin account proxy', () => {
     }
     expect(fetch).toHaveBeenCalledTimes(cases.length);
   });
+  it('restricts Cloud planning routes to the Cloud surface and exact scoped paths', async () => {
+    connected();
+    const id = '00000000-0000-4000-8000-000000000001';
+    const base = 'tenants/' + id + '/workspaces/' + id + '/cloud/';
+    const fetch = vi.fn().mockImplementation(async () => new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetch);
+    const routes = [
+      ['GET', 'projects'],
+      ['POST', 'projects'],
+      ['GET', 'projects/' + id],
+      ['PATCH', 'projects/' + id],
+      ['POST', 'projects/' + id + '/environments'],
+      ['POST', 'projects/' + id + '/services'],
+      ['GET', 'providers'],
+      ['GET', 'pricing/policies'],
+      ['GET', 'templates'],
+    ];
+    for (const [method, suffix] of routes) {
+      const path = base + suffix;
+      for (const surface of ['foundation', 'cloud'] as const) {
+        const r = await proxyAccount(
+          new Request('http://app.test/api/account/' + path, { method }),
+          path.split('/'),
+          surface,
+        );
+        expect(r.status).toBe(surface === 'cloud' ? 204 : 404);
+      }
+    }
+    for (const suffix of [
+      'projects/not-a-uuid',
+      'credential-slots',
+      'projects/' + id + '/deployments',
+      'billing/reservations',
+    ]) {
+      const path = base + suffix;
+      expect(
+        (
+          await proxyAccount(
+            new Request('http://app.test/api/account/' + path),
+            path.split('/'),
+            'cloud',
+          )
+        ).status,
+      ).toBe(404);
+    }
+    expect(fetch).toHaveBeenCalledTimes(routes.length);
+  });
   it('only exposes the exact contributor programme routes on Foundation', async () => {
     connected();
     const fetch = vi.fn().mockImplementation(async () => new Response(null, { status: 204 }));
