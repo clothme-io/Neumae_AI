@@ -812,3 +812,86 @@ export type CloudDeploymentEvent = Readonly<{
   code: 'queued' | 'validating' | 'validated' | 'cancelled' | 'quote-invalid' | 'scope-revoked' | 'credential-revoked' | 'budget-invalid' | 'capability-blocked' | 'attempts-exhausted' | 'adapter-failed';
   happened_at: string;
 }>;
+
+export type CloudBillingReserveInput = Readonly<{
+  request_id: string;
+  deployment_id: string;
+}>;
+
+export type CloudBillingReservation = Readonly<{
+  id: string;
+  project_id: string;
+  service_id: string;
+  deployment_id: string;
+  quote_id: string;
+  period: string;
+  provider: string;
+  currency: 'USD';
+  state: 'open' | 'closed';
+  quantity: string;
+  hourly_provider_rate: string;
+  markup_bps: string;
+  reserved_usd_minor: string;
+  max_seconds: string;
+  used_seconds: string;
+  supplier_usd: string;
+  markup_usd: string;
+  subtotal_usd: string;
+  used_usd_minor: string;
+  committed_usd_minor: string;
+  reconciliation_state: 'unreported' | 'matched' | 'discrepancy';
+  created_at: string;
+  closed_at: string;
+  mode: 'rehearsal';
+  chargeable: boolean;
+  spending_enabled: boolean;
+}>;
+
+export type CloudBillingReceipt = Readonly<{
+  id: string;
+  event_id: string;
+  through_seconds: string;
+  delta_seconds: string;
+  supplier_usd: string;
+  markup_usd: string;
+  recorded_at: string;
+  mode: 'rehearsal';
+  chargeable: boolean;
+}>;
+
+export type CloudBillingReconciliation = Readonly<{
+  report_id: string;
+  expected_supplier_usd_minor: string;
+  reported_supplier_usd_minor: string;
+  state: 'matched' | 'discrepancy';
+  recorded_at: string;
+  mode: 'rehearsal';
+  chargeable: boolean;
+}>;
+
+export type CloudBillingDetail = Readonly<{
+  reservation: CloudBillingReservation;
+  receipts: ReadonlyArray<CloudBillingReceipt>;
+  reconciliation: ReadonlyArray<CloudBillingReconciliation>;
+}>;
+
+export type CloudBillingPeriod = Readonly<{
+  period: string;
+  currency: 'USD';
+  mode: 'rehearsal';
+  invoice_state: 'preview-only';
+  supplier_usd: string;
+  markup_usd: string;
+  subtotal_usd: string;
+  preview_total_usd_minor: string;
+  workspace_committed_usd_minor: string;
+  tenant_committed_usd_minor: string;
+  current_tenant_limit_usd_minor: string;
+  open_reservations: string;
+  discrepancies: string;
+  unreported_closed: string;
+  reservations: ReadonlyArray<CloudBillingReservation>;
+  tax_status: 'not-calculated';
+  chargeable: boolean;
+  spending_enabled: boolean;
+}>;

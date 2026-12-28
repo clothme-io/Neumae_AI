@@ -120,6 +120,15 @@ done
 deployment_state="$("${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d cloud -Atc "SELECT state || ':' || attempts FROM cloud_deployments.jobs WHERE tenant_id='e2000000-0000-4000-8000-000000000001'")"
 [[ "$deployment_state" == "validated:1" ]]
 unset deployment_dispatch_password deployment_worker_password
+# Rehearsal money ledger: separate tenant-assigned metering and reconciliation roles.
+"${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d cloud <<'SQL'
+CREATE ROLE neumae_billing_meter NOLOGIN;
+CREATE ROLE neumae_billing_reconciler NOLOGIN;
+CREATE ROLE billing_meter_fixture NOLOGIN IN ROLE neumae_billing_meter;
+CREATE ROLE billing_reconcile_fixture NOLOGIN IN ROLE neumae_billing_reconciler;
+SQL
+"${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d cloud < "$root/infrastructure/backend/cloud-billing-grants.sql"
+"${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d cloud < scripts/cloud-billing-smoke.sql
 # Different databases with the same migration version must not be interchangeable.
 if NEUMAE_FOUNDATION_MIGRATION_DATABASE_URL="$NEUMAE_CLOUD_MIGRATION_DATABASE_URL" target/debug/neumae-foundation-api --migrate; then
   echo "Cross-surface migration was unexpectedly accepted" >&2

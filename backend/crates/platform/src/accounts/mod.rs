@@ -1,4 +1,5 @@
 pub(crate) mod artifacts;
+mod cloud_billing;
 mod cloud_blueprints;
 mod cloud_deployments;
 mod cloud_plans;
