@@ -1,5 +1,6 @@
 mod accounts;
 mod application;
+mod cloud_catalog;
 mod config;
 mod domain;
 mod http;
@@ -46,9 +47,12 @@ async fn start(service: Service) -> Result<(), String> {
     if args == ["--work-runtime-fixtures"] {
         return runtime_worker::run(service).await;
     }
+    if args == ["--refresh-cloud-catalog"] {
+        return cloud_catalog::refresh(service).await;
+    }
     if !args.is_empty() {
         return Err(
-            "unsupported command: expected no arguments, --migrate, --dispatch-runtime-once or --work-runtime-fixtures"
+            "unsupported command: expected no arguments, --migrate, --dispatch-runtime-once, --work-runtime-fixtures or --refresh-cloud-catalog"
                 .into(),
         );
     }
