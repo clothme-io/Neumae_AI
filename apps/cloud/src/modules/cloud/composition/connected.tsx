@@ -1,8 +1,9 @@
 'use client';
-import { useMemo } from 'react';
+import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useConnectedAccount } from '@neumae/account/tenancy';
 import { createConnectedCloudRepository } from '../infrastructure/connected-cloud-api';
+import type { ConnectedCloudScope } from '../application/connected-cloud-repository';
 import { ConnectedProjectDirectory } from '../features/connected-projects';
 
 export function ConnectedCloudProjects() {
@@ -13,22 +14,25 @@ export function ConnectedCloudProjects() {
     (w) => w.id === path.split('/')[2] && w.product === 'cloud',
   );
   const tenant = account?.tenants.find((t) => t.id === workspace?.tenant_id);
-  const identityId = account?.identity.id;
-  const workspaceId = workspace?.id;
-  const tenantId = tenant?.id;
-  const repository = useMemo(
-    () =>
-      identityId && workspaceId && tenantId
-        ? createConnectedCloudRepository({ identityId, workspaceId, tenantId })
-        : null,
-    [identityId, workspaceId, tenantId],
-  );
-  if (!repository || !tenant || !workspace || !identityId) return null;
+  if (!tenant || !workspace || !account) return null;
+  const scope = { identityId: account.identity.id, workspaceId: workspace.id, tenantId: tenant.id };
   return (
-    <ConnectedProjectDirectory
-      key={JSON.stringify([identityId, tenant.id, workspace.id, tenant.role])}
-      repository={repository}
+    <ScopedCloudProjects
+      key={JSON.stringify([scope.identityId, scope.tenantId, scope.workspaceId, tenant.role])}
+      scope={scope}
       canWrite={['owner', 'administrator', 'developer'].includes(tenant.role)}
     />
   );
+}
+
+function ScopedCloudProjects({
+  scope,
+  canWrite,
+}: {
+  scope: ConnectedCloudScope;
+  canWrite: boolean;
+}) {
+  // The parent remounts this boundary on every identity/workspace/role change.
+  const [repository] = useState(() => createConnectedCloudRepository(scope));
+  return <ConnectedProjectDirectory repository={repository} canWrite={canWrite} />;
 }
