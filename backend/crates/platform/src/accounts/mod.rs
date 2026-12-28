@@ -1,5 +1,6 @@
 pub(crate) mod artifacts;
 mod cloud_plans;
+mod cloud_pricing;
 mod contributors;
 mod domain;
 mod executions;
