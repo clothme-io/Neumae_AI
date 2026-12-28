@@ -183,6 +183,9 @@ END $$;
 CREATE FUNCTION cloud_billing.assert_operator(t uuid,purpose_required text) RETURNS void
 LANGUAGE plpgsql SET search_path=pg_catalog AS $$
 BEGIN
+    -- Reject an unassigned tenant before acquiring its lock, then recheck under the lock.
+    IF NOT EXISTS(SELECT 1 FROM cloud_billing.operator_scopes WHERE tenant_id=t AND login_name=session_user AND purpose=purpose_required) THEN
+        RAISE EXCEPTION 'billing operator scope denied' USING ERRCODE='42501'; END IF;
     PERFORM pg_advisory_xact_lock(hashtextextended(t::text,1));
     PERFORM 1 FROM cloud_billing.operator_scopes WHERE tenant_id=t AND login_name=session_user AND purpose=purpose_required FOR SHARE;
     IF NOT FOUND THEN RAISE EXCEPTION 'billing operator scope denied' USING ERRCODE='42501'; END IF;

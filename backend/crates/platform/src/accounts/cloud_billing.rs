@@ -144,7 +144,13 @@ mod tests {
                 .validate()
                 .is_ok()
         );
-        for field in ["hourly_rate", "used_seconds", "chargeable", "mode", "tenant_id"] {
+        for field in [
+            "hourly_rate",
+            "used_seconds",
+            "chargeable",
+            "mode",
+            "tenant_id",
+        ] {
             let mut input = body.clone();
             input[field] = serde_json::json!("untrusted");
             assert!(serde_json::from_value::<ReserveInput>(input).is_err());

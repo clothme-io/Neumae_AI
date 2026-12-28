@@ -15,14 +15,15 @@ impl Store {
     ) -> Result<billing::Reservation, Fault> {
         input.validate()?;
         let mut tx = self.cloud_scope(raw, scope).await?;
-        let body = sqlx::query_scalar("SELECT public.neumae_cloud_billing_reserve($1,$2,$3,$4)::text")
-            .bind(scope.0)
-            .bind(scope.1)
-            .bind(input.request_id)
-            .bind(input.deployment_id)
-            .fetch_one(&mut *tx)
-            .await
-            .map_err(fault)?;
+        let body =
+            sqlx::query_scalar("SELECT public.neumae_cloud_billing_reserve($1,$2,$3,$4)::text")
+                .bind(scope.0)
+                .bind(scope.1)
+                .bind(input.request_id)
+                .bind(input.deployment_id)
+                .fetch_one(&mut *tx)
+                .await
+                .map_err(fault)?;
         response(tx, body).await
     }
 
@@ -50,13 +51,14 @@ impl Store {
         reservation: Uuid,
     ) -> Result<billing::Detail, Fault> {
         let mut tx = self.cloud_scope(raw, scope).await?;
-        let body = sqlx::query_scalar("SELECT public.neumae_cloud_billing_receipts($1,$2,$3)::text")
-            .bind(scope.0)
-            .bind(scope.1)
-            .bind(reservation)
-            .fetch_one(&mut *tx)
-            .await
-            .map_err(fault)?;
+        let body =
+            sqlx::query_scalar("SELECT public.neumae_cloud_billing_receipts($1,$2,$3)::text")
+                .bind(scope.0)
+                .bind(scope.1)
+                .bind(reservation)
+                .fetch_one(&mut *tx)
+                .await
+                .map_err(fault)?;
         response(tx, body).await
     }
 
