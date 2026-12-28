@@ -210,8 +210,15 @@ mod tests {
             .to_owned();
         assert_ne!(id, "untrusted");
         assert_eq!(response.headers()[CACHE_CONTROL], "no-store");
-        let body = serde_json::from_slice(&to_bytes(response.into_body(), 256_000).await.unwrap())
-            .unwrap();
+        // The versioned contract grows as new backend slices are added. Keep a bounded
+        // test reader without changing any production request-body limits.
+        let limit = if path == "/api/v1/openapi.json" {
+            512_000
+        } else {
+            256_000
+        };
+        let bytes = to_bytes(response.into_body(), limit).await.unwrap();
+        let body = serde_json::from_slice(&bytes).unwrap();
         (status, body, id)
     }
 
