@@ -31,6 +31,12 @@ pub struct ExecutionRecord {
     pub allocation_seconds: String,
 }
 
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct ExecutionEvent {
+    pub state: String,
+    pub happened_at: String,
+}
+
 impl ExecutionInput {
     pub fn quantities(&self) -> Option<[i32; 5]> {
         let values = [

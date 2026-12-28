@@ -101,4 +101,8 @@ export type {
   AiRuntimeProfile,
 } from './platform-v1';
 
-export type { RuntimeExecutionInput, RuntimeExecutionRecord } from './platform-v1';
+export type {
+  RuntimeExecutionEvent,
+  RuntimeExecutionInput,
+  RuntimeExecutionRecord,
+} from './platform-v1';

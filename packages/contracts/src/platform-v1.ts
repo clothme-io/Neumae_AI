@@ -454,3 +454,8 @@ export type RuntimeExecutionRecord = Readonly<{
   wall_seconds: string;
   allocation_seconds: string;
 }>;
+
+export type RuntimeExecutionEvent = Readonly<{
+  state: 'queued' | 'leased' | 'running' | 'cancelling' | 'orphaned' | 'succeeded' | 'failed' | 'cancelled' | 'timed-out';
+  happened_at: string;
+}>;

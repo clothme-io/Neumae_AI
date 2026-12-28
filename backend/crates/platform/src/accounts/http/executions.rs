@@ -1,5 +1,5 @@
 use super::*;
-use crate::accounts::executions::{ExecutionInput, ExecutionRecord};
+use crate::accounts::executions::{ExecutionEvent, ExecutionInput, ExecutionRecord};
 
 pub(super) fn routes() -> Router<Accounts> {
     Router::new()
@@ -10,6 +10,10 @@ pub(super) fn routes() -> Router<Accounts> {
         .route(
             "/api/v1/account/tenants/{tenant}/workspaces/{workspace}/executions/{id}",
             get(detail),
+        )
+        .route(
+            "/api/v1/account/tenants/{tenant}/workspaces/{workspace}/executions/{id}/timeline",
+            get(timeline),
         )
         .route(
             "/api/v1/account/tenants/{tenant}/workspaces/{workspace}/executions/{id}/cancel",
@@ -62,6 +66,18 @@ async fn cancel(
     Ok(Json(
         a.store
             .execution_cancel(a.mutation(&headers)?, tenant, workspace, id)
+            .await?,
+    ))
+}
+
+async fn timeline(
+    State(a): State<Accounts>,
+    headers: HeaderMap,
+    Path((tenant, workspace, id)): Path<(Uuid, Uuid, Uuid)>,
+) -> ApiResult<Json<Vec<ExecutionEvent>>> {
+    Ok(Json(
+        a.store
+            .execution_timeline(a.session(&headers)?, tenant, workspace, id)
             .await?,
     ))
 }

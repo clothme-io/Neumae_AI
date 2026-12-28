@@ -61,7 +61,25 @@ NEUMAE_RT02_TEST_CLOUD_MIGRATION_URL="$NEUMAE_CLOUD_MIGRATION_DATABASE_URL" \
 NEUMAE_RT02_TEST_CLOUD_DISPATCH_URL="postgres://neumae_rt02_dispatch_fixture:$dispatch_password@127.0.0.1:25432/cloud" \
 NEUMAE_RT02_TEST_CLOUD_AMQP_URL="$NEUMAE_CLOUD_AMQP_URL" \
 cargo test --locked -p neumae-platform real_database_concurrent_execution_admission -- --ignored
-unset dispatch_password
+# Actual trusted CPU fixtures: independent DB logins, disposable Docker host.
+docker build --target python-base -t neumae-python-base:ci "$root/infrastructure/runtime"
+worker_a_password="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+worker_b_password="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+"${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d cloud --set=worker_a_password="$worker_a_password" --set=worker_b_password="$worker_b_password" <<'SQL'
+CREATE ROLE neumae_fixture_worker NOLOGIN;
+CREATE ROLE rt03_worker_a LOGIN PASSWORD :'worker_a_password' IN ROLE neumae_fixture_worker;
+CREATE ROLE rt03_worker_b LOGIN PASSWORD :'worker_b_password' IN ROLE neumae_fixture_worker;
+INSERT INTO runtime_control.workers(login_name,enabled) VALUES ('rt03_worker_a',true),('rt03_worker_b',true);
+SQL
+"${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d cloud < "$root/infrastructure/runtime/fixture-worker-grants.sql"
+NEUMAE_BE02_TEST_CLOUD_URL="$NEUMAE_CLOUD_DATABASE_URL" \
+NEUMAE_RT02_TEST_CLOUD_MIGRATION_URL="$NEUMAE_CLOUD_MIGRATION_DATABASE_URL" \
+NEUMAE_RT02_TEST_CLOUD_DISPATCH_URL="postgres://neumae_rt02_dispatch_fixture:$dispatch_password@127.0.0.1:25432/cloud" \
+NEUMAE_RT02_TEST_CLOUD_AMQP_URL="$NEUMAE_CLOUD_AMQP_URL" \
+NEUMAE_RT03_TEST_WORKER_A_URL="postgres://rt03_worker_a:$worker_a_password@127.0.0.1:25432/cloud" \
+NEUMAE_RT03_TEST_WORKER_B_URL="postgres://rt03_worker_b:$worker_b_password@127.0.0.1:25432/cloud" \
+cargo test --locked -p neumae-platform real_database_fixture_worker_isolation -- --ignored
+unset dispatch_password worker_a_password worker_b_password
 # Different databases with the same migration version must not be interchangeable.
 if NEUMAE_FOUNDATION_MIGRATION_DATABASE_URL="$NEUMAE_CLOUD_MIGRATION_DATABASE_URL" target/debug/neumae-foundation-api --migrate; then
   echo "Cross-surface migration was unexpectedly accepted" >&2
