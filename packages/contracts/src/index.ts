@@ -149,3 +149,11 @@ export type {
   CloudBlueprintPreview,
   CloudBlueprintRecord,
 } from './platform-v1';
+
+export type {
+  CloudCredentialSlotCreate,
+  CloudCredentialSlot,
+  CloudDeploymentCreate,
+  CloudDeploymentRecord,
+  CloudDeploymentEvent,
+} from './platform-v1';

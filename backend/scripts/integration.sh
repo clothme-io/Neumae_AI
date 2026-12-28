@@ -92,6 +92,34 @@ NEUMAE_BE02_TEST_CLOUD_URL="$NEUMAE_CLOUD_DATABASE_URL" cargo test --locked -p n
 "${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d cloud < "$root/infrastructure/backend/cloud-pricing-grants.sql"
 "${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d cloud < scripts/cloud-pricing-smoke.sql
 "${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d cloud < scripts/cloud-blueprints-smoke.sql
+# Deployment rehearsals: independent roles, real Postgres fencing and actual RabbitMQ handoff.
+deployment_dispatch_password="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+deployment_worker_password="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+"${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d cloud --set=dispatch_password="$deployment_dispatch_password" --set=worker_password="$deployment_worker_password" <<'SQL'
+CREATE ROLE neumae_deployment_dispatcher NOLOGIN;
+CREATE ROLE neumae_deployment_worker NOLOGIN;
+CREATE ROLE neumae_dep_dispatch_fixture LOGIN PASSWORD :'dispatch_password' IN ROLE neumae_deployment_dispatcher;
+CREATE ROLE neumae_dep_worker_a LOGIN PASSWORD :'worker_password' IN ROLE neumae_deployment_worker;
+CREATE ROLE neumae_dep_worker_b NOLOGIN IN ROLE neumae_deployment_worker;
+SQL
+"${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d cloud < "$root/infrastructure/backend/cloud-deployment-grants.sql"
+"${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -v broker_fixture=false -U neumae_bootstrap -d cloud < scripts/cloud-deployment-smoke.sql
+"${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -v broker_fixture=true -U neumae_bootstrap -d cloud < scripts/cloud-deployment-smoke.sql
+if target/debug/neumae-foundation-api --work-cloud-deployment-once; then
+  echo "Foundation incorrectly accepted Cloud deployment worker" >&2
+  exit 1
+fi
+for _ in 1 2; do
+  NEUMAE_CLOUD_DEPLOYMENT_DISPATCH_DATABASE_URL="postgres://neumae_dep_dispatch_fixture:$deployment_dispatch_password@127.0.0.1:25432/cloud" \
+  NEUMAE_CLOUD_DEPLOYMENT_DISPATCH_AMQP_URL="$NEUMAE_CLOUD_AMQP_URL" \
+    target/debug/neumae-cloud-api --dispatch-cloud-deployment-once
+  NEUMAE_CLOUD_DEPLOYMENT_WORKER_DATABASE_URL="postgres://neumae_dep_worker_a:$deployment_worker_password@127.0.0.1:25432/cloud" \
+  NEUMAE_CLOUD_DEPLOYMENT_WORKER_AMQP_URL="$NEUMAE_CLOUD_AMQP_URL" \
+    target/debug/neumae-cloud-api --work-cloud-deployment-once
+done
+deployment_state="$("${compose[@]}" exec -T cloud-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d cloud -Atc "SELECT state || ':' || attempts FROM cloud_deployments.jobs WHERE tenant_id='e2000000-0000-4000-8000-000000000001'")"
+[[ "$deployment_state" == "validated:1" ]]
+unset deployment_dispatch_password deployment_worker_password
 # Different databases with the same migration version must not be interchangeable.
 if NEUMAE_FOUNDATION_MIGRATION_DATABASE_URL="$NEUMAE_CLOUD_MIGRATION_DATABASE_URL" target/debug/neumae-foundation-api --migrate; then
   echo "Cross-surface migration was unexpectedly accepted" >&2
