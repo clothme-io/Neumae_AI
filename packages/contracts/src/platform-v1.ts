@@ -459,3 +459,85 @@ export type RuntimeExecutionEvent = Readonly<{
   state: 'queued' | 'leased' | 'running' | 'cancelling' | 'orphaned' | 'succeeded' | 'failed' | 'cancelled' | 'timed-out';
   happened_at: string;
 }>;
+
+export type CloudProjectCreate = Readonly<{
+  request_id: string;
+  name: string;
+  kind: 'empty' | 'ai-application' | 'web-application' | 'living-model';
+  budget_usd_minor: string;
+  budget_threshold: '50' | '80' | '100';
+}>;
+
+export type CloudProjectUpdate = Readonly<{
+  expected_version: string;
+  name: string;
+  budget_usd_minor: string;
+  budget_threshold: '50' | '80' | '100';
+}>;
+
+export type CloudEnvironmentCreate = Readonly<{
+  request_id: string;
+  name: string;
+}>;
+
+export type CloudEnvironmentUpdate = Readonly<{
+  expected_version: string;
+  name: string;
+}>;
+
+export type CloudServicePlanCreate = Readonly<{
+  request_id: string;
+  environment_id: string;
+  name: string;
+  kind: 'train' | 'serve' | 'app' | 'database' | 'storage' | 'cache' | 'monitor' | 'server' | 'virtual' | 'gpu' | 'bare-metal' | 'volume' | 'messaging' | 'network' | 'dns' | 'load-balancer' | 'backups';
+  provider_preference: 'recommend' | 'hetzner' | 'digitalocean' | 'runpod' | 'ovhcloud' | 'vultr' | 'hostinger' | 'other';
+  region_preference: 'recommend' | 'canada' | 'united-states' | 'europe';
+  budget_usd_minor: string;
+}>;
+
+export type CloudServicePlanUpdate = Readonly<{
+  expected_version: string;
+  name: string;
+  provider_preference: 'recommend' | 'hetzner' | 'digitalocean' | 'runpod' | 'ovhcloud' | 'vultr' | 'hostinger' | 'other';
+  region_preference: 'recommend' | 'canada' | 'united-states' | 'europe';
+  budget_usd_minor: string;
+}>;
+
+export type CloudProjectRecord = Readonly<{
+  id: string;
+  tenant_id: string;
+  workspace_id: string;
+  name: string;
+  kind: 'empty' | 'ai-application' | 'web-application' | 'living-model';
+  budget_usd_minor: string;
+  budget_threshold: '50' | '80' | '100';
+  version: string;
+  created_at: string;
+}>;
+
+export type CloudEnvironmentRecord = Readonly<{
+  id: string;
+  project_id: string;
+  name: string;
+  kind: 'production' | 'development' | 'staging' | 'custom';
+  version: string;
+}>;
+
+export type CloudServicePlanRecord = Readonly<{
+  id: string;
+  project_id: string;
+  environment_id: string;
+  name: string;
+  kind: 'train' | 'serve' | 'app' | 'database' | 'storage' | 'cache' | 'monitor' | 'server' | 'virtual' | 'gpu' | 'bare-metal' | 'volume' | 'messaging' | 'network' | 'dns' | 'load-balancer' | 'backups';
+  provider_preference: 'recommend' | 'hetzner' | 'digitalocean' | 'runpod' | 'ovhcloud' | 'vultr' | 'hostinger' | 'other';
+  region_preference: 'recommend' | 'canada' | 'united-states' | 'europe';
+  budget_usd_minor: string;
+  version: string;
+  state: 'planned';
+}>;
+
+export type CloudProjectDetail = Readonly<{
+  project: CloudProjectRecord;
+  environments: ReadonlyArray<CloudEnvironmentRecord>;
+  services: ReadonlyArray<CloudServicePlanRecord>;
+}>;
