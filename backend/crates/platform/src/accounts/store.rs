@@ -17,6 +17,7 @@ macro_rules! row {
 }
 mod cloud_blueprints;
 mod cloud_catalog;
+mod cloud_deployments;
 mod cloud_plans;
 mod cloud_pricing;
 pub(crate) use cloud_pricing::QuoteAction;

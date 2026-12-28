@@ -768,3 +768,47 @@ export type CloudBlueprintRecord = Readonly<{
   state: 'planned';
   snapshot: CloudBlueprintPreview;
 }>;
+
+export type CloudCredentialSlotCreate = Readonly<{
+  request_id: string;
+  provider: 'digitalocean' | 'hetzner' | 'runpod' | 'ovhcloud' | 'vultr' | 'hostinger';
+}>;
+
+export type CloudCredentialSlot = Readonly<{
+  id: string;
+  provider: string;
+  state: 'unconfigured' | 'revoked';
+  created_at: string;
+  secret_configured: boolean;
+}>;
+
+export type CloudDeploymentCreate = Readonly<{
+  request_id: string;
+  quote_id: string;
+  mode: 'rehearsal';
+  credential_slot_id: string;
+}>;
+
+export type CloudDeploymentRecord = Readonly<{
+  id: string;
+  project_id: string;
+  service_id: string;
+  environment_id: string;
+  quote_id: string;
+  provider: string;
+  credential_slot_id: string;
+  mode: 'rehearsal';
+  state: 'queued' | 'validating' | 'validated' | 'blocked' | 'failed' | 'cancelled';
+  attempts: string;
+  created_at: string;
+  updated_at: string;
+  provisioning_enabled: boolean;
+  chargeable: boolean;
+  resources_created: boolean;
+}>;
+
+export type CloudDeploymentEvent = Readonly<{
+  sequence: string;
+  code: 'queued' | 'validating' | 'validated' | 'cancelled' | 'quote-invalid' | 'scope-revoked' | 'credential-revoked' | 'budget-invalid' | 'capability-blocked' | 'attempts-exhausted' | 'adapter-failed';
+  happened_at: string;
+}>;
