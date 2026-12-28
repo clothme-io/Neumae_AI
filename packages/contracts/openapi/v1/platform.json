@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Neumae Platform API",
-    "version": "1.4.0",
-    "description": "Shared operational contract for independently deployed Foundation and Cloud services."
+    "version": "1.5.0",
+    "description": "Shared operational contract for independently deployed Foundation and Cloud services, with the separate Labs authentication audience in Foundation."
   },
   "paths": {
     "/health/live": {
@@ -8744,6 +8744,1064 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CloudBillingPeriod"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/labs/api/v1/account/auth/login": {
+      "get": {
+        "operationId": "labs_auth_login",
+        "responses": {
+          "303": {
+            "description": "Redirect with a server-owned session or login-flow cookie"
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Disabled or forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Labs audience only; this route uses independently scoped Labs authentication. "
+      }
+    },
+    "/labs/api/v1/account/auth/register": {
+      "get": {
+        "operationId": "labs_auth_register",
+        "responses": {
+          "303": {
+            "description": "Redirect with a server-owned session or login-flow cookie"
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Disabled or forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Labs audience only; this route uses independently scoped Labs authentication. "
+      }
+    },
+    "/labs/api/v1/account/auth/callback": {
+      "get": {
+        "operationId": "labs_auth_callback",
+        "responses": {
+          "303": {
+            "description": "Redirect with a server-owned session or login-flow cookie"
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Disabled or forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "description": "Labs audience only; this route uses independently scoped Labs authentication. "
+      }
+    },
+    "/labs/api/v1/account/auth/logout": {
+      "post": {
+        "operationId": "labs_postAccountAuthLogout",
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Labs audience only; this route uses independently scoped Labs authentication. "
+      }
+    },
+    "/labs/api/v1/account/me": {
+      "get": {
+        "operationId": "labs_getAccountMe",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSnapshot"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Labs audience only; this route uses independently scoped Labs authentication. "
+      }
+    },
+    "/labs/api/v1/account/sessions": {
+      "get": {
+        "operationId": "labs_getAccountSessions",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AccountSession"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Labs audience only; this route uses independently scoped Labs authentication. "
+      }
+    },
+    "/labs/api/v1/account/sessions/{id}": {
+      "delete": {
+        "operationId": "labs_deleteAccountSessionsId",
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "description": "Labs audience only; this route uses independently scoped Labs authentication. "
+      }
+    },
+    "/labs/api/v1/account/onboarding/complete": {
+      "post": {
+        "operationId": "labs_postAccountOnboardingComplete",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountContext"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountOnboardingInput"
+              }
+            }
+          }
+        },
+        "description": "Labs audience only; this route uses independently scoped Labs authentication. "
+      }
+    },
+    "/labs/api/v1/account/tenants/{tenant}/workspaces/{workspace}": {
+      "get": {
+        "operationId": "labs_getAccountWorkspace",
+        "description": "Labs audience only; this route uses independently scoped Labs authentication. Return a workspace only with current tenant and explicit workspace membership.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountWorkspace"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/labs/api/v1/account/contributors/me": {
+      "get": {
+        "operationId": "labs_contributorProgrammeState",
+        "description": "Labs audience only; this route uses independently scoped Labs authentication. Foundation only. Read own application and membership.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgrammeState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/labs/api/v1/account/contributors/applications": {
+      "post": {
+        "operationId": "labs_submitContributorApplication",
+        "description": "Labs audience only; this route uses independently scoped Labs authentication. Foundation only. Submit one founding application; UUID enables retries.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgrammeApplicantView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgrammeApplicationInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/labs/api/v1/account/contributors/application/{id}/actions": {
+      "post": {
+        "operationId": "labs_contributorApplicantAction",
+        "description": "Labs audience only; this route uses independently scoped Labs authentication. Foundation only. Respond, withdraw or submit one appeal.",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgrammeAction"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/labs/api/v1/account/contributors/profile": {
+      "patch": {
+        "operationId": "labs_updateContributorProfile",
+        "description": "Labs audience only; this route uses independently scoped Labs authentication. Foundation only. Edit admitted profile, group interests and directory consent.",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Account request unavailable or denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgrammeProfileInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/labs/api/v1/account/contributors/directory": {
+      "get": {
+        "operationId": "labs_contributorDirectory",
+        "description": "Labs audience only; this route uses independently scoped Labs authentication. Foundation only. Public opt-in profiles only.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProgrammePublicProfile"
+                  }
                 }
               }
             }

@@ -57,6 +57,7 @@ pub fn valid_token(value: &str) -> bool {
 pub struct Store {
     pool: PgPool,
     service: Service,
+    audience: Audience,
     artifacts: Option<std::sync::Arc<dyn super::artifacts::ArtifactStorage>>,
 }
 pub struct Actor {
@@ -102,7 +103,31 @@ impl Store {
         Self {
             pool,
             service,
+            audience: Audience::for_service(service),
             artifacts: None,
+        }
+    }
+    pub(crate) async fn for_labs(pool: PgPool) -> Result<Self, String> {
+        let mut store = Self::new(pool, Service::Foundation);
+        store.audience = Audience::Labs;
+        // Refuse to serve Lab credentials until the audience migration is applied.
+        let mut tx = store.begin().await.map_err(|_| "Labs store unavailable")?;
+        sqlx::query("SELECT audience FROM account_sessions LIMIT 0")
+            .execute(&mut *tx)
+            .await
+            .map_err(|_| "Labs session audience migration required")?;
+        sqlx::query("SELECT audience FROM account_login_flows LIMIT 0")
+            .execute(&mut *tx)
+            .await
+            .map_err(|_| "Labs login flow audience migration required")?;
+        tx.commit().await.map_err(|_| "Labs store unavailable")?;
+        Ok(store)
+    }
+    fn auth_digest(&self, value: &str) -> String {
+        if self.audience == Audience::Labs {
+            digest(&format!("labs:{value}"))
+        } else {
+            digest(value)
         }
     }
     pub(crate) fn with_artifacts(
@@ -122,6 +147,7 @@ impl Store {
         if actual != self.service.name() {
             return Err(Fault::Unavailable);
         }
+        setting(&mut tx, "neumae.auth_audience", self.audience.name()).await?;
         Ok(tx)
     }
     async fn lock_identity(tx: &mut Tx<'_>, id: Uuid) -> Result<(), Fault> {
@@ -174,7 +200,7 @@ impl Store {
     }
     pub async fn store_flow(&self, state: &str, nonce: &str, verifier: &str) -> Result<(), Fault> {
         let mut tx = self.begin().await?;
-        let hash = digest(state);
+        let hash = self.auth_digest(state);
         setting(&mut tx, "neumae.flow", &hash).await?;
         sqlx::query("INSERT INTO account_login_flows(digest,nonce,verifier) VALUES($1,$2,$3)")
             .bind(hash)
@@ -187,7 +213,7 @@ impl Store {
     }
     pub async fn consume_flow(&self, state: &str) -> Result<(String, String), Fault> {
         let mut tx = self.begin().await?;
-        let hash = digest(state);
+        let hash = self.auth_digest(state);
         setting(&mut tx, "neumae.flow", &hash).await?;
         let flow=sqlx::query_as::<_,(String,String)>("DELETE FROM account_login_flows WHERE digest=$1 AND expires_at>now() RETURNING nonce,verifier").bind(hash).fetch_optional(&mut *tx).await?.ok_or(Fault::Unauthenticated)?;
         tx.commit().await?;
@@ -226,7 +252,7 @@ impl Store {
         )
         .bind(session)
         .bind(id)
-        .bind(digest(&raw))
+        .bind(self.auth_digest(&raw))
         .bind(strong)
         .execute(&mut *tx)
         .await?;
@@ -239,7 +265,7 @@ impl Store {
             return Err(Fault::Unauthenticated);
         }
         let mut tx = self.begin().await?;
-        let hash = digest(raw);
+        let hash = self.auth_digest(raw);
         setting(&mut tx, "neumae.session", &hash).await?;
         let (session_id,id,strong): (Uuid,Uuid,bool)=sqlx::query_as("SELECT id,identity_id,strong_auth FROM account_sessions WHERE digest=$1 AND revoked_at IS NULL AND expires_at>now() AND last_seen>now()-interval '30 minutes'")
          .bind(hash).fetch_optional(&mut *tx).await?.ok_or(Fault::Unauthenticated)?;
@@ -344,6 +370,20 @@ impl Store {
         }
         let (mut tx, actor) = self.authenticated(raw).await?;
         let id = actor.identity.id;
+        if self.audience == Audience::Labs {
+            // Workspace initialization on this surface is for admitted contributors.
+            // The same transaction owns the identity and requested discipline check.
+            let admitted: bool = sqlx::query_scalar(
+                "SELECT EXISTS(SELECT 1 FROM contributor_profiles WHERE identity_id=$1 AND $2=ANY(disciplines))",
+            )
+            .bind(id)
+            .bind(&request.path)
+            .fetch_one(&mut *tx)
+            .await?;
+            if !admitted {
+                return Err(Fault::Forbidden);
+            }
+        }
         // Serialize onboarding across sessions for the same identity. Identity row ownership
         // and membership are checked by the database context before this advisory lock.
         Self::lock_identity(&mut tx, id).await?;
@@ -1061,6 +1101,66 @@ mod integration_tests {
             )
             .await
             .unwrap();
+        let labs = Store::for_labs(foundation.clone()).await.unwrap();
+        let lab_session = labs
+            .login(
+                "https://identity.example.test",
+                &subject_a,
+                "owner@example.test",
+                "Owner",
+                false,
+            )
+            .await
+            .unwrap();
+        assert_eq!(
+            labs.account(&lab_session).await.unwrap().identity.id,
+            other.account(&session).await.unwrap().identity.id
+        );
+        assert!(matches!(
+            labs.account(&session).await,
+            Err(Fault::Unauthenticated)
+        ));
+        assert!(matches!(
+            other.account(&lab_session).await,
+            Err(Fault::Unauthenticated)
+        ));
+        assert!(matches!(
+            labs.complete(&lab_session, input("researcher")).await,
+            Err(Fault::Forbidden)
+        ));
+        let foundation_session_id = other.sessions(&session).await.unwrap()[0].id;
+        let labs_session_id = labs.sessions(&lab_session).await.unwrap()[0].id;
+        assert_ne!(foundation_session_id, labs_session_id);
+        assert_eq!(labs.sessions(&lab_session).await.unwrap().len(), 1);
+        assert_eq!(other.sessions(&session).await.unwrap().len(), 1);
+        assert!(matches!(
+            labs.revoke_session(&lab_session, Some(foundation_session_id))
+                .await,
+            Err(Fault::NotFound)
+        ));
+        assert!(matches!(
+            other.revoke_session(&session, Some(labs_session_id)).await,
+            Err(Fault::NotFound)
+        ));
+        let flow = Uuid::new_v4().to_string();
+        other.store_flow(&flow, "nonce", "verifier").await.unwrap();
+        assert!(matches!(
+            labs.consume_flow(&flow).await,
+            Err(Fault::Unauthenticated)
+        ));
+        assert!(other.consume_flow(&flow).await.is_ok());
+        labs.store_flow(&flow, "nonce", "verifier").await.unwrap();
+        assert!(matches!(
+            other.consume_flow(&flow).await,
+            Err(Fault::Unauthenticated)
+        ));
+        assert!(labs.consume_flow(&flow).await.is_ok());
+        assert!(matches!(
+            labs.consume_flow(&flow).await,
+            Err(Fault::Unauthenticated)
+        ));
+        labs.revoke_session(&lab_session, None).await.unwrap();
+        assert!(other.account(&session).await.is_ok());
         let foundation_initial = other.account(&session).await.unwrap();
         assert_eq!(foundation_initial.tenants.len(), 1);
         assert_eq!(foundation_initial.tenants[0].kind, "community");

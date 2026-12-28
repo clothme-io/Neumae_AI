@@ -50,8 +50,10 @@ struct ApiError {
 pub fn router_with_accounts(
     state: AppState,
     accounts: Option<crate::accounts::Accounts>,
+    labs: Option<crate::accounts::Accounts>,
 ) -> Router {
-    Router::new()
+    let service = state.service;
+    let router = Router::new()
         .route("/health/live", get(live))
         .route("/health/ready", get(ready))
         .route("/api/v1/openapi.json", get(openapi))
@@ -59,8 +61,13 @@ pub fn router_with_accounts(
         .fallback(not_found)
         .method_not_allowed_fallback(method_not_allowed)
         .with_state(state)
-        .merge(crate::accounts::router(accounts))
-        .layer(middleware::from_fn(request_context))
+        .merge(crate::accounts::router(accounts));
+    let router = if service == Service::Foundation {
+        router.nest("/labs", crate::accounts::labs_router(labs))
+    } else {
+        router
+    };
+    router.layer(middleware::from_fn(request_context))
 }
 
 async fn request_context(mut request: Request, next: Next) -> Response {
@@ -191,6 +198,7 @@ mod tests {
                 },
             },
             None,
+            None,
         );
         let response = app
             .oneshot(
@@ -220,6 +228,34 @@ mod tests {
         let bytes = to_bytes(response.into_body(), limit).await.unwrap();
         let body = serde_json::from_slice(&bytes).unwrap();
         (status, body, id)
+    }
+
+    #[tokio::test]
+    async fn labs_account_is_disabled_until_configured_and_not_on_cloud() {
+        let (status, _, _) = request(None, "GET", "/labs/api/v1/account/me").await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+        let app = router_with_accounts(
+            AppState {
+                service: Service::Foundation,
+                mode: Mode::Standalone,
+                readiness: Readiness {
+                    probe: None,
+                    timeout: Duration::from_millis(10),
+                },
+            },
+            None,
+            None,
+        );
+        let response = app
+            .oneshot(
+                Request::builder()
+                    .uri("/labs/api/v1/account/me")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE);
     }
 
     #[tokio::test]

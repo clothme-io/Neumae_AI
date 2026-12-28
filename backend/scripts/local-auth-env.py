@@ -22,7 +22,7 @@ settings = {
     "IDENTITY_REALM_FILE": str(realm_file),
     "NEUMAE_AUTH_MODE": "development",
 }
-for surface, port in (("foundation", 3000), ("cloud", 3001)):
+for surface, port in (("foundation", 3000), ("cloud", 3001), ("labs", 3002)):
     origin = f"http://127.0.0.1:{port}"
     secret = secrets.token_hex(32)
     client = f"neumae-{surface}"
@@ -41,7 +41,7 @@ for surface, port in (("foundation", 3000), ("cloud", 3001)):
         prefix+"OIDC_CLIENT_SECRET": secret,
         prefix+"OIDC_STRONG_ACR": "2",
         prefix+"PUBLIC_ORIGIN": origin,
-        prefix+"REGISTRATION_ENABLED": "true",
+        prefix+"REGISTRATION_ENABLED": "false" if surface == "labs" else "true",
     })
 realm = {
     "realm": "neumae", "enabled": True, "sslRequired": "none",

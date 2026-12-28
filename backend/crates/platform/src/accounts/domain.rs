@@ -2,6 +2,28 @@ use crate::Service;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Audience {
+    Foundation,
+    Cloud,
+    Labs,
+}
+impl Audience {
+    pub fn for_service(service: Service) -> Self {
+        match service {
+            Service::Foundation => Self::Foundation,
+            Service::Cloud => Self::Cloud,
+        }
+    }
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Foundation => "foundation",
+            Self::Cloud => "cloud",
+            Self::Labs => "labs",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Fault {
     Disabled,
