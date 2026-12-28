@@ -1,3 +1,4 @@
+import { buildStackBlueprint, type StackBlueprint, type StackPreferences } from './stack-builder';
 import {
   infraGoal,
   isResourcePlan,
@@ -38,6 +39,7 @@ export type Service = {
 };
 export const budgetThresholds = ['50', '80', '100'] as const;
 export type BudgetThreshold = (typeof budgetThresholds)[number];
+export type SavedStack = StackBlueprint & { id: string; environment: Environment };
 export type Project = {
   id: string;
   name: string;
@@ -45,6 +47,7 @@ export type Project = {
   budget: string;
   budgetAlertThreshold?: BudgetThreshold;
   services: readonly Service[];
+  stackDrafts?: readonly SavedStack[];
   events: readonly { description: string; environment?: Environment }[];
   example: boolean;
 };
@@ -166,6 +169,31 @@ export function addInfraPlan(
       },
     ],
     events: [{ description: name + ' infrastructure plan saved', environment }, ...project.events],
+  };
+}
+export function addStackDraft(
+  project: Project,
+  id: string,
+  environment: Environment,
+  prefs: StackPreferences,
+): Project {
+  const blueprint = buildStackBlueprint(prefs);
+  if (
+    !blueprint ||
+    !id ||
+    project.example ||
+    !isEnvironment(environment) ||
+    project.services.some((s) => s.id === id) ||
+    project.stackDrafts?.some((s) => s.id === id)
+  )
+    return project;
+  return {
+    ...project,
+    stackDrafts: [...(project.stackDrafts ?? []), { ...blueprint, id, environment }],
+    events: [
+      { description: blueprint.preferences.name + ' stack blueprint saved', environment },
+      ...project.events,
+    ],
   };
 }
 export function servicesIn(project: Project, environment: Environment) {

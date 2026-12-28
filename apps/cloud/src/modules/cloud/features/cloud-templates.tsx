@@ -22,6 +22,7 @@ import {
 import { regions } from '../domain/goals';
 import { projectHref } from '../domain/projects';
 import { TemplateSubmission } from './template-submission';
+import { StackBuilder } from './stack-builder';
 import { MarkupControl } from './markup-control';
 import { transparentPrice } from '../domain/transparent-pricing';
 
@@ -35,7 +36,7 @@ export function CloudTemplates(context: OperationsContext) {
   );
 }
 function Templates({ selection }: { selection: OperationsSelection }) {
-  const [contribute, setContribute] = useState(false);
+  const [mode, setMode] = useState<'browse' | 'contribute' | 'stack'>('browse');
   const [category, setCategory] = useState<TemplateCategory>('All');
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState('');
@@ -48,21 +49,30 @@ function Templates({ selection }: { selection: OperationsSelection }) {
       </Alert>
       <div className="cloud-project-tabs" role="group" aria-label="Template workspace">
         <Button
-          variant={!contribute ? 'secondary' : 'ghost'}
-          aria-pressed={!contribute}
-          onClick={() => setContribute(false)}
+          variant={mode === 'browse' ? 'secondary' : 'ghost'}
+          aria-pressed={mode === 'browse'}
+          onClick={() => setMode('browse')}
         >
           Browse templates
         </Button>
         <Button
-          variant={contribute ? 'secondary' : 'ghost'}
-          aria-pressed={contribute}
-          onClick={() => setContribute(true)}
+          variant={mode === 'contribute' ? 'secondary' : 'ghost'}
+          aria-pressed={mode === 'contribute'}
+          onClick={() => setMode('contribute')}
         >
           Contribute a template
         </Button>
+        <Button
+          variant={mode === 'stack' ? 'secondary' : 'ghost'}
+          aria-pressed={mode === 'stack'}
+          onClick={() => setMode('stack')}
+        >
+          Build a full stack
+        </Button>
       </div>
-      {contribute ? (
+      {mode === 'stack' ? (
+        <StackBuilder selection={selection} />
+      ) : mode === 'contribute' ? (
         <TemplateSubmission />
       ) : (
         <>

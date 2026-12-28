@@ -1,6 +1,7 @@
 import { cloudScopeKey, type CloudPreviewRepository } from '../application/cloud-repository';
 import {
   addPlan,
+  addStackDraft,
   addAIPlan,
   addInfraPlan,
   exampleProject,
@@ -45,7 +46,12 @@ export const previewCloudRepository: CloudPreviewRepository = {
     const project = snapshot.projects.find((p) => p.id === command.projectId);
     if (!project) return { ok: false, reason: 'not-found' };
     if ('environment' in command && !isEnvironment(command.environment)) return invalid;
-    if ('id' in command && (!command.id || project.services.some((s) => s.id === command.id)))
+    if (
+      'id' in command &&
+      (!command.id ||
+        project.services.some((s) => s.id === command.id) ||
+        project.stackDrafts?.some((s) => s.id === command.id))
+    )
       return invalid;
     if (command.kind === 'prepare-marketplace') {
       if (project.example || !validMarketplaceRequirements(command.input)) return invalid;
@@ -73,6 +79,9 @@ export const previewCloudRepository: CloudPreviewRepository = {
         )
           return invalid;
         updated = updateBudgetPreference(project, command.budget, command.threshold);
+        break;
+      case 'save-stack':
+        updated = addStackDraft(project, command.id, command.environment, command.prefs);
         break;
       case 'save-template':
         updated = applyTemplate(
