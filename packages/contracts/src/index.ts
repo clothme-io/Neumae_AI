@@ -125,3 +125,14 @@ export type {
   CloudProviderOffer,
   CloudProviderCatalogPage,
 } from './platform-v1';
+
+export type {
+  CloudPricingPolicy,
+  CloudPricingSelection,
+  CloudPricingCompareInput,
+  CloudQuoteCreate,
+  CloudPricingEstimate,
+  CloudPlanningQuote,
+  CloudTenantPlanningBudget,
+  CloudTenantPlanningBudgetSet,
+} from './platform-v1';

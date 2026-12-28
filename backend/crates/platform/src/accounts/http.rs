@@ -1,6 +1,7 @@
 use super::{domain::*, oidc::Oidc, store::Store};
 mod cloud_catalog;
 mod cloud_plans;
+mod cloud_pricing;
 mod contributors;
 mod executions;
 mod models;
@@ -184,6 +185,7 @@ pub fn router(accounts: Option<Accounts>) -> Router {
         routes
             .merge(cloud_plans::routes())
             .merge(cloud_catalog::routes())
+            .merge(cloud_pricing::routes())
     };
     routes
         .layer(DefaultBodyLimit::max(16384))

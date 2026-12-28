@@ -576,3 +576,84 @@ export type CloudProviderCatalogPage = Readonly<{
   offers: ReadonlyArray<CloudProviderOffer>;
   next_offset: string;
 }>;
+
+export type CloudPricingPolicy = Readonly<{
+  key: 'cpu' | 'gpu' | 'storage' | 'full-backend' | 'kubernetes-backend';
+  scope: 'resource' | 'template';
+  minimum_bps: string;
+  default_bps: string;
+  maximum_bps: string;
+  version: string;
+}>;
+
+export type CloudPricingSelection = Readonly<{
+  provider: string;
+  snapshot_id: string;
+  sku: string;
+  region: string;
+  resource_kind: 'cpu' | 'gpu' | 'storage';
+  quantity: string;
+  billing_basis: 'hourly' | 'monthly';
+  hours: string;
+  markup_bps: string;
+}>;
+
+export type CloudPricingCompareInput = Readonly<{
+  selections: ReadonlyArray<CloudPricingSelection>;
+}>;
+
+export type CloudQuoteCreate = Readonly<{
+  request_id: string;
+  selection: CloudPricingSelection;
+}>;
+
+export type CloudPricingEstimate = Readonly<{
+  offer: CloudProviderOffer;
+  provider: string;
+  snapshot_id: string;
+  observed_at: string;
+  policy: CloudPricingPolicy;
+  markup_bps: string;
+  quantity: string;
+  billing_basis: 'hourly' | 'monthly';
+  hours: string;
+  currency: string;
+  tax_basis: 'net' | 'provider-unspecified';
+  supplier_estimate: string;
+  markup_estimate: string;
+  subtotal: string;
+  hourly_subtotal: string;
+  monthly_rate_subtotal: string;
+  tax_status: 'not-calculated';
+  fx_status: 'not-required' | 'not-configured';
+  other_charges_status: 'not-included';
+  capacity_confirmed: boolean;
+  chargeable: boolean;
+  valid_until: string;
+}>;
+
+export type CloudPlanningQuote = Readonly<{
+  id: string;
+  project_id: string;
+  service_id: string;
+  state: 'draft' | 'expired' | 'accepted' | 'superseded' | 'released';
+  estimate: CloudPricingEstimate;
+  budget_usd_minor: string;
+  budget_status: 'not-evaluated' | 'within-limit' | 'threshold-reached';
+  created_at: string;
+  expires_at: string;
+  accepted_at: string;
+}>;
+
+export type CloudTenantPlanningBudget = Readonly<{
+  monthly_usd_minor: string;
+  version: string;
+  accepted_estimate_usd_minor: string;
+  updated_at: string;
+  spending_enabled: boolean;
+}>;
+
+export type CloudTenantPlanningBudgetSet = Readonly<{
+  expected_version: string;
+  monthly_usd_minor: string;
+}>;
