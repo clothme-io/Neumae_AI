@@ -472,5 +472,64 @@ mod tests {
         let reserved: i64 = sqlx::query_scalar("SELECT reserved_bytes FROM lab_artifact_reservations WHERE dimension='contributor' AND subject=$1")
             .bind(identity).fetch_one(&owner).await.unwrap();
         assert_eq!(reserved, bytes.len() as i64);
+
+        // Give the same contributor a second authorized tenant and race declared
+        // allocations across both scopes. No large data or paid storage is used.
+        let second = labs
+            .complete(
+                &peer,
+                Onboarding {
+                    path: "data-contributor".into(),
+                    workspace_name: "Second private tenant".into(),
+                    focus: String::new(),
+                    preference: String::new(),
+                },
+            )
+            .await
+            .unwrap();
+        let second = (second.tenant_id, second.workspace_id);
+        assert_ne!(scope.0, second.0);
+        sqlx::query("INSERT INTO account_memberships(id,tenant_id,identity_id,role) VALUES($1,$2,$3,'member')")
+            .bind(Uuid::new_v4()).bind(second.0).bind(identity).execute(&owner).await.unwrap();
+        sqlx::query("INSERT INTO account_workspace_memberships(tenant_id,workspace_id,identity_id) VALUES($1,$2,$3)")
+            .bind(second.0).bind(second.1).bind(identity).execute(&owner).await.unwrap();
+        let create = || lab::Create {
+            kind: "dataset".into(),
+            title: "Concurrent reservation".into(),
+            source: "Synthetic metadata only".into(),
+            license_note: "Synthetic fixture permission".into(),
+            previous_id: None,
+            byte_count: lab::MAX_BYTES.to_string(),
+            sha256: "0".repeat(64),
+        };
+        let (a, b, c, d) = tokio::join!(
+            labs.lab_artifacts_create(&token, scope, create()),
+            labs.lab_artifacts_create(&token, scope, create()),
+            labs.lab_artifacts_create(&token, second, create()),
+            labs.lab_artifacts_create(&token, second, create())
+        );
+        let mut admitted = 0;
+        let mut blocked = 0;
+        for result in [a, b, c, d] {
+            match result {
+                Ok(_) => admitted += 1,
+                Err(Fault::Conflict) => blocked += 1,
+                _ => panic!("Unexpected concurrent reservation outcome"),
+            }
+        }
+        assert_eq!((admitted, blocked), (3, 1));
+        let total: (i64, i32) = sqlx::query_as("SELECT reserved_bytes,reserved_versions FROM lab_artifact_reservations WHERE dimension='contributor' AND subject=$1")
+            .bind(identity).fetch_one(&owner).await.unwrap();
+        assert_eq!(total, (reserved + 3 * lab::MAX_BYTES, 4));
+        let tenant_total: (i64, i64) = sqlx::query_as("SELECT sum(reserved_bytes)::bigint,sum(reserved_versions)::bigint FROM lab_artifact_reservations WHERE dimension='tenant' AND subject IN ($1,$2)")
+            .bind(scope.0).bind(second.0).fetch_one(&owner).await.unwrap();
+        assert_eq!(tenant_total, (total.0, i64::from(total.1)));
+        assert!(
+            labs.lab_artifacts_list(&peer, second)
+                .await
+                .unwrap()
+                .artifacts
+                .is_empty()
+        );
     }
 }
