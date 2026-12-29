@@ -224,12 +224,13 @@ impl Store {
             {
                 state = "failed";
             }
-            if let Ok((mut tx, _)) = store.lab_artifact_scope(&raw, scope, id, true).await {
-                if sqlx::query("UPDATE lab_private_artifacts SET state=$3,attempt=NULL,lease_until=NULL WHERE id=$1 AND attempt=$2 AND lease_until>now()")
-                    .bind(id).bind(attempt).bind(state).execute(&mut *tx).await.is_ok()
-                {
-                    let _ = tx.commit().await;
-                }
+            let Ok((mut tx, _)) = store.lab_artifact_scope(&raw, scope, id, true).await else {
+                return;
+            };
+            if sqlx::query("UPDATE lab_private_artifacts SET state=$3,attempt=NULL,lease_until=NULL WHERE id=$1 AND attempt=$2 AND lease_until>now()")
+                .bind(id).bind(attempt).bind(state).execute(&mut *tx).await.is_ok()
+            {
+                let _ = tx.commit().await;
             }
         });
         Ok(())
