@@ -895,3 +895,49 @@ export type CloudBillingPeriod = Readonly<{
   chargeable: boolean;
   spending_enabled: boolean;
 }>;
+
+export type LabRecordCreate = Readonly<{
+  request_id: string;
+  title: string;
+  source: string;
+  content: string;
+}>;
+
+export type LabRecordAppend = Readonly<{
+  request_id: string;
+  expected_version: string;
+  source: string;
+  content: string;
+}>;
+
+export type LabRecordSummary = Readonly<{
+  id: string;
+  title: string;
+  latest_version: string;
+  created_at: string;
+}>;
+
+export type LabRecordList = Readonly<{
+  can_write: boolean;
+  records: ReadonlyArray<LabRecordSummary>;
+}>;
+
+export type LabRecordVersion = Readonly<{
+  id: string;
+  version_number: string;
+  source: string;
+  sha256: string;
+  byte_count: string;
+  created_at: string;
+}>;
+
+export type LabRecordDetail = Readonly<{
+  summary: LabRecordSummary;
+  versions: ReadonlyArray<LabRecordVersion>;
+  can_write: boolean;
+}>;
+
+export type LabRecordContent = Readonly<{
+  version: LabRecordVersion;
+  content: string;
+}>;

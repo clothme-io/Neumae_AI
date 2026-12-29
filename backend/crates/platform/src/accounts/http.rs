@@ -7,6 +7,7 @@ mod cloud_plans;
 mod cloud_pricing;
 mod contributors;
 mod executions;
+mod lab_records;
 mod models;
 mod proposals;
 use axum::{
@@ -201,9 +202,8 @@ pub fn router(accounts: Option<Accounts>) -> Router {
         .layer(DefaultBodyLimit::max(16384))
         .with_state(accounts)
 }
-// The independently authenticated Lab exposes only account and applicant
-// operations. Governance, privileged release and execution routes stay outside
-// this initial surface, even when a Lab member has those Foundation roles.
+// Labs uses a separate audience with a narrow, explicit allowlist.
+// Privileged release and arbitrary execution remain outside this surface.
 pub fn labs_router(accounts: Option<Accounts>) -> Router {
     let Some(accounts) = accounts else {
         return router(None);
@@ -222,6 +222,7 @@ pub fn labs_router(accounts: Option<Accounts>) -> Router {
             get(get_workspace),
         )
         .merge(contributors::applicant_routes())
+        .merge(lab_records::routes())
         .layer(DefaultBodyLimit::max(16384))
         .with_state(accounts)
 }

@@ -7,6 +7,7 @@ mod cloud_pricing;
 mod contributors;
 mod domain;
 mod executions;
+mod lab_records;
 mod http;
 mod models;
 mod oidc;
