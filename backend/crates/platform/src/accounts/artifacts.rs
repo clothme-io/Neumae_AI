@@ -56,7 +56,10 @@ fn signature(secret: &str, region: &str, date: &str, canonical: &str) -> (String
     (scope, signature)
 }
 impl S3 {
-    fn from_env(env_prefix: &str, prefix: &'static str) -> Result<Option<Arc<dyn ArtifactStorage>>, String> {
+    fn from_env(
+        env_prefix: &str,
+        prefix: &'static str,
+    ) -> Result<Option<Arc<dyn ArtifactStorage>>, String> {
         let names = [
             "ENDPOINT",
             "BUCKET",

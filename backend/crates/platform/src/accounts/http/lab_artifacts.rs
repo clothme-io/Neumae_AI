@@ -26,7 +26,9 @@ async fn list(
     Path(scope): Path<(Uuid, Uuid)>,
 ) -> ApiResult<Json<lab::Listing>> {
     Ok(Json(
-        a.store.lab_artifacts_list(a.session(&headers)?, scope).await?,
+        a.store
+            .lab_artifacts_list(a.session(&headers)?, scope)
+            .await?,
     ))
 }
 async fn create(
@@ -36,7 +38,9 @@ async fn create(
     Json(input): Json<lab::Create>,
 ) -> ApiResult<Json<lab::Manifest>> {
     Ok(Json(
-        a.store.lab_artifacts_create(a.mutation(&headers)?, scope, input).await?,
+        a.store
+            .lab_artifacts_create(a.mutation(&headers)?, scope, input)
+            .await?,
     ))
 }
 async fn upload(
@@ -45,7 +49,10 @@ async fn upload(
     request: axum::extract::Request,
 ) -> ApiResult<StatusCode> {
     let raw = a.mutation(request.headers())?.to_owned();
-    if request.headers().get(header::CONTENT_TYPE).and_then(|v| v.to_str().ok())
+    if request
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
         != Some("application/octet-stream")
     {
         return Err(Fault::Invalid);
@@ -53,7 +60,9 @@ async fn upload(
     let bytes = axum::body::to_bytes(request.into_body(), CHUNK_SIZE)
         .await
         .map_err(|_| Fault::Invalid)?;
-    a.store.lab_artifact_upload(&raw, (tenant, workspace), id, index, bytes).await?;
+    a.store
+        .lab_artifact_upload(&raw, (tenant, workspace), id, index, bytes)
+        .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 async fn download(
@@ -61,25 +70,38 @@ async fn download(
     headers: HeaderMap,
     Path((tenant, workspace, id, index)): Path<(Uuid, Uuid, Uuid, u32)>,
 ) -> ApiResult<Response> {
-    let (bytes, hash) = a.store
+    let (bytes, hash) = a
+        .store
         .lab_artifact_download(a.session(&headers)?, (tenant, workspace), id, index)
         .await?;
     Ok((
         [
-            (header::CONTENT_TYPE, HeaderValue::from_static("application/octet-stream")),
-            (header::CONTENT_DISPOSITION, HeaderValue::from_static("attachment")),
+            (
+                header::CONTENT_TYPE,
+                HeaderValue::from_static("application/octet-stream"),
+            ),
+            (
+                header::CONTENT_DISPOSITION,
+                HeaderValue::from_static("attachment"),
+            ),
             (header::CACHE_CONTROL, HeaderValue::from_static("no-store")),
-            (axum::http::HeaderName::from_static("x-artifact-sha256"), HeaderValue::from_str(&hash).expect("hex digest")),
+            (
+                axum::http::HeaderName::from_static("x-artifact-sha256"),
+                HeaderValue::from_str(&hash).expect("hex digest"),
+            ),
         ],
         bytes,
-    ).into_response())
+    )
+        .into_response())
 }
 async fn verify(
     State(a): State<Accounts>,
     headers: HeaderMap,
     Path((tenant, workspace, id)): Path<(Uuid, Uuid, Uuid)>,
 ) -> ApiResult<StatusCode> {
-    a.store.lab_artifact_verify(a.mutation(&headers)?, (tenant, workspace), id).await?;
+    a.store
+        .lab_artifact_verify(a.mutation(&headers)?, (tenant, workspace), id)
+        .await?;
     Ok(StatusCode::ACCEPTED)
 }
 async fn revoke(
@@ -87,6 +109,8 @@ async fn revoke(
     headers: HeaderMap,
     Path((tenant, workspace, id)): Path<(Uuid, Uuid, Uuid)>,
 ) -> ApiResult<StatusCode> {
-    a.store.lab_artifact_revoke(a.mutation(&headers)?, (tenant, workspace), id).await?;
+    a.store
+        .lab_artifact_revoke(a.mutation(&headers)?, (tenant, workspace), id)
+        .await?;
     Ok(StatusCode::NO_CONTENT)
 }

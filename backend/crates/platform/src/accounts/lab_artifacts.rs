@@ -34,7 +34,10 @@ impl Create {
             || !super::contributors::text(&self.source, 3, 400)
             || !super::contributors::text(&self.license_note, 3, 400)
             || self.sha256.len() != 64
-            || !self.sha256.bytes().all(|b| b.is_ascii_digit() || matches!(b, b'a'..=b'f'))
+            || !self
+                .sha256
+                .bytes()
+                .all(|b| b.is_ascii_digit() || matches!(b, b'a'..=b'f'))
         {
             return Err(Fault::Invalid);
         }

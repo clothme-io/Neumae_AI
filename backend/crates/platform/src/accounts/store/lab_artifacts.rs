@@ -24,11 +24,7 @@ row!(
 );
 
 impl Store {
-    pub async fn lab_artifacts_list(
-        &self,
-        raw: &str,
-        scope: Scope,
-    ) -> Result<lab::Listing, Fault> {
+    pub async fn lab_artifacts_list(&self, raw: &str, scope: Scope) -> Result<lab::Listing, Fault> {
         let (mut tx, _, _) = self.lab_scope(raw, scope, "dataset").await?;
         let artifacts = sqlx::query_as(&format!("{MANIFEST} ORDER BY created_at DESC,id"))
             .bind(scope.0)
@@ -75,7 +71,14 @@ impl Store {
                     err.into()
                 }
             })?;
-        audit(&mut tx, actor.identity.id, Some(scope.0), "lab.artifact.created", Some(id)).await?;
+        audit(
+            &mut tx,
+            actor.identity.id,
+            Some(scope.0),
+            "lab.artifact.created",
+            Some(id),
+        )
+        .await?;
         let result = sqlx::query_as(&format!("{MANIFEST} AND id=$3"))
             .bind(scope.0)
             .bind(scope.1)
@@ -101,9 +104,14 @@ impl Store {
             .fetch_one(&mut *tx)
             .await?;
         if writing {
-            let allowed: bool = sqlx::query_scalar("SELECT neumae_lab_artifact_access($1,$2,$3,$4,true)")
-                .bind(scope.0).bind(scope.1).bind(actor.identity.id).bind(&item.kind)
-                .fetch_one(&mut *tx).await?;
+            let allowed: bool =
+                sqlx::query_scalar("SELECT neumae_lab_artifact_access($1,$2,$3,$4,true)")
+                    .bind(scope.0)
+                    .bind(scope.1)
+                    .bind(actor.identity.id)
+                    .bind(&item.kind)
+                    .fetch_one(&mut *tx)
+                    .await?;
             if !allowed {
                 return Err(Fault::Forbidden);
             }
@@ -121,8 +129,14 @@ impl Store {
     ) -> Result<(), Fault> {
         let (mut tx, item) = self.lab_artifact_scope(raw, scope, id, true).await?;
         let storage = self.artifacts.as_ref().ok_or(Fault::Unavailable)?;
-        let size = item.byte_count.parse::<i64>().map_err(|_| Fault::Unavailable)?;
-        let next = item.next_chunk.parse::<u32>().map_err(|_| Fault::Unavailable)?;
+        let size = item
+            .byte_count
+            .parse::<i64>()
+            .map_err(|_| Fault::Unavailable)?;
+        let next = item
+            .next_chunk
+            .parse::<u32>()
+            .map_err(|_| Fault::Unavailable)?;
         if bytes.len() != lab::chunk_length(size, index)? {
             return Err(Fault::Invalid);
         }
@@ -156,7 +170,10 @@ impl Store {
     ) -> Result<(), Fault> {
         let (mut tx, item) = self.lab_artifact_scope(raw, scope, id, true).await?;
         let storage = self.artifacts.clone().ok_or(Fault::Unavailable)?;
-        let size = item.byte_count.parse::<i64>().map_err(|_| Fault::Unavailable)?;
+        let size = item
+            .byte_count
+            .parse::<i64>()
+            .map_err(|_| Fault::Unavailable)?;
         let attempt = Uuid::new_v4();
         let changed = sqlx::query("UPDATE lab_private_artifacts SET state='verifying',attempt=$2,lease_until=now()+interval '5 minutes' WHERE id=$1 AND uploaded_bytes=$3 AND (state='uploading' OR (state='verifying' AND lease_until<now()))")
             .bind(id).bind(attempt).bind(size).execute(&mut *tx).await?.rows_affected();
@@ -174,7 +191,8 @@ impl Store {
             let mut state = "verified";
             for (n, (index, length, expected)) in chunks.into_iter().enumerate() {
                 // Recheck current membership/ownership before each object read.
-                let Ok((mut check, _)) = store.lab_artifact_scope(&raw, scope, id, true).await else {
+                let Ok((mut check, _)) = store.lab_artifact_scope(&raw, scope, id, true).await
+                else {
                     return;
                 };
                 let active: Result<bool, _> = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM lab_private_artifacts WHERE id=$1 AND attempt=$2 AND state='verifying' AND lease_until>now())")
@@ -183,9 +201,10 @@ impl Store {
                     return;
                 }
                 match storage.get(id, index as u32).await {
-                    Ok(bytes) if index as usize == n
-                        && bytes.len() == length as usize
-                        && checksum(&bytes) == expected =>
+                    Ok(bytes)
+                        if index as usize == n
+                            && bytes.len() == length as usize
+                            && checksum(&bytes) == expected =>
                     {
                         count += i64::from(length);
                         hash.update(&bytes);
@@ -200,7 +219,9 @@ impl Store {
                     }
                 }
             }
-            if state == "verified" && (count != size || format!("{:x}", hash.finalize()) != item.sha256) {
+            if state == "verified"
+                && (count != size || format!("{:x}", hash.finalize()) != item.sha256)
+            {
                 state = "failed";
             }
             if let Ok((mut tx, _)) = store.lab_artifact_scope(&raw, scope, id, true).await {
@@ -269,31 +290,76 @@ mod tests {
             PgPool::connect(&std::env::var("NEUMAE_BE04_TEST_FOUNDATION_MIGRATION_URL").unwrap())
                 .await
                 .unwrap();
-        let labs = Store::for_labs(pool.clone()).await.unwrap()
+        let labs = Store::for_labs(pool.clone())
+            .await
+            .unwrap()
             .with_artifacts(Some(Arc::new(Memory::default())));
         let subject = Uuid::new_v4().to_string();
         let issuer = "https://lab-artifact-fixture.invalid";
-        let token = labs.login(issuer, &subject, &format!("{subject}@fixture.invalid"), "Artifact fixture", true).await.unwrap();
+        let token = labs
+            .login(
+                issuer,
+                &subject,
+                &format!("{subject}@fixture.invalid"),
+                "Artifact fixture",
+                true,
+            )
+            .await
+            .unwrap();
         let identity = labs.account(&token).await.unwrap().identity.id;
         sqlx::query("INSERT INTO contributor_profiles(id,identity_id,display_name,disciplines,primary_discipline) VALUES($1,$2,'Artifact fixture',ARRAY['data-contributor'],'data-contributor')")
             .bind(Uuid::new_v4()).bind(identity).execute(&owner).await.unwrap();
-        let scope = labs.complete(&token, Onboarding {
-            path: "data-contributor".into(), workspace_name: "Private artifacts".into(),
-            focus: String::new(), preference: String::new(),
-        }).await.unwrap();
+        let scope = labs
+            .complete(
+                &token,
+                Onboarding {
+                    path: "data-contributor".into(),
+                    workspace_name: "Private artifacts".into(),
+                    focus: String::new(),
+                    preference: String::new(),
+                },
+            )
+            .await
+            .unwrap();
         let scope = (scope.tenant_id, scope.workspace_id);
         let bytes = Bytes::from_static(b"synthetic test dataset");
-        let manifest = labs.lab_artifacts_create(&token, scope, lab::Create {
-            kind: "dataset".into(), title: "Synthetic test".into(), source: "Generated fixture".into(),
-            license_note: "Synthetic fixture permission".into(), previous_id: None,
-            byte_count: bytes.len().to_string(), sha256: checksum(&bytes),
-        }).await.unwrap();
+        let manifest = labs
+            .lab_artifacts_create(
+                &token,
+                scope,
+                lab::Create {
+                    kind: "dataset".into(),
+                    title: "Synthetic test".into(),
+                    source: "Generated fixture".into(),
+                    license_note: "Synthetic fixture permission".into(),
+                    previous_id: None,
+                    byte_count: bytes.len().to_string(),
+                    sha256: checksum(&bytes),
+                },
+            )
+            .await
+            .unwrap();
         let id = manifest.id;
-        assert!(matches!(labs.lab_artifact_download(&token, scope, id, 0).await, Err(Fault::NotFound)));
-        assert!(matches!(labs.lab_artifact_upload(&token, scope, id, 1, bytes.clone()).await, Err(Fault::Invalid)));
-        labs.lab_artifact_upload(&token, scope, id, 0, bytes.clone()).await.unwrap();
-        labs.lab_artifact_upload(&token, scope, id, 0, bytes.clone()).await.unwrap();
-        assert!(matches!(labs.lab_artifact_upload(&token, scope, id, 0, Bytes::from(vec![0; bytes.len()])).await, Err(Fault::Conflict)));
+        assert!(matches!(
+            labs.lab_artifact_download(&token, scope, id, 0).await,
+            Err(Fault::NotFound)
+        ));
+        assert!(matches!(
+            labs.lab_artifact_upload(&token, scope, id, 1, bytes.clone())
+                .await,
+            Err(Fault::Invalid)
+        ));
+        labs.lab_artifact_upload(&token, scope, id, 0, bytes.clone())
+            .await
+            .unwrap();
+        labs.lab_artifact_upload(&token, scope, id, 0, bytes.clone())
+            .await
+            .unwrap();
+        assert!(matches!(
+            labs.lab_artifact_upload(&token, scope, id, 0, Bytes::from(vec![0; bytes.len()]))
+                .await,
+            Err(Fault::Conflict)
+        ));
         labs.lab_artifact_verify(&token, scope, id).await.unwrap();
         tokio::time::timeout(std::time::Duration::from_secs(5), async {
             loop {
@@ -303,10 +369,27 @@ mod tests {
                 }
                 tokio::time::sleep(std::time::Duration::from_millis(20)).await;
             }
-        }).await.unwrap();
-        assert_eq!(labs.lab_artifact_download(&token, scope, id, 0).await.unwrap().0, bytes);
+        })
+        .await
+        .unwrap();
+        assert_eq!(
+            labs.lab_artifact_download(&token, scope, id, 0)
+                .await
+                .unwrap()
+                .0,
+            bytes
+        );
         let subject = Uuid::new_v4().to_string();
-        let peer = labs.login(issuer, &subject, &format!("{subject}@fixture.invalid"), "Peer fixture", true).await.unwrap();
+        let peer = labs
+            .login(
+                issuer,
+                &subject,
+                &format!("{subject}@fixture.invalid"),
+                "Peer fixture",
+                true,
+            )
+            .await
+            .unwrap();
         let peer_id = labs.account(&peer).await.unwrap().identity.id;
         sqlx::query("INSERT INTO contributor_profiles(id,identity_id,display_name,disciplines,primary_discipline) VALUES($1,$2,'Peer fixture',ARRAY['data-contributor'],'data-contributor')")
             .bind(Uuid::new_v4()).bind(peer_id).execute(&owner).await.unwrap();
@@ -314,11 +397,26 @@ mod tests {
             .bind(Uuid::new_v4()).bind(scope.0).bind(peer_id).execute(&owner).await.unwrap();
         sqlx::query("INSERT INTO account_workspace_memberships(tenant_id,workspace_id,identity_id) VALUES($1,$2,$3)")
             .bind(scope.0).bind(scope.1).bind(peer_id).execute(&owner).await.unwrap();
-        assert!(labs.lab_artifacts_list(&peer, scope).await.unwrap().artifacts.is_empty());
-        assert!(matches!(labs.lab_artifact_download(&peer, scope, id, 0).await, Err(Fault::NotFound)));
-        assert!(matches!(labs.lab_artifact_revoke(&peer, scope, id).await, Err(Fault::NotFound)));
+        assert!(
+            labs.lab_artifacts_list(&peer, scope)
+                .await
+                .unwrap()
+                .artifacts
+                .is_empty()
+        );
+        assert!(matches!(
+            labs.lab_artifact_download(&peer, scope, id, 0).await,
+            Err(Fault::NotFound)
+        ));
+        assert!(matches!(
+            labs.lab_artifact_revoke(&peer, scope, id).await,
+            Err(Fault::NotFound)
+        ));
         labs.lab_artifact_revoke(&token, scope, id).await.unwrap();
-        assert!(matches!(labs.lab_artifact_download(&token, scope, id, 0).await, Err(Fault::NotFound)));
+        assert!(matches!(
+            labs.lab_artifact_download(&token, scope, id, 0).await,
+            Err(Fault::NotFound)
+        ));
         let reserved: i64 = sqlx::query_scalar("SELECT reserved_bytes FROM lab_artifact_reservations WHERE dimension='contributor' AND subject=$1")
             .bind(identity).fetch_one(&owner).await.unwrap();
         assert_eq!(reserved, bytes.len() as i64);
