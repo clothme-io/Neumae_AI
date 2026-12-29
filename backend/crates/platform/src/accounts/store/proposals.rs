@@ -668,9 +668,7 @@ mod tests {
         .execute(&mut *tx)
         .await
         .unwrap_err();
-        assert!(
-            matches!(err, sqlx::Error::Database(ref e) if e.code().as_deref()==Some("42501"))
-        );
+        assert!(matches!(err, sqlx::Error::Database(ref e) if e.code().as_deref()==Some("42501")));
         tx.rollback().await.unwrap();
         let (mut tx, _) = store.authenticated(&author).await.unwrap();
         assert!(
