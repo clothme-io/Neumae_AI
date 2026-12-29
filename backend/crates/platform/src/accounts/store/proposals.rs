@@ -659,6 +659,19 @@ mod tests {
             store.proposal_action(&reviewer, public, command).await,
             Err(Fault::Forbidden)
         ));
+        // The assigned independent reviewer cannot bypass the empirical gate using SQL.
+        let (mut tx, _, _) = store.proposal_actor(&reviewer).await.unwrap();
+        let err = sqlx::query(
+            "UPDATE improvement_proposals SET stage='technical-recommendation' WHERE id=$1",
+        )
+        .bind(public)
+        .execute(&mut *tx)
+        .await
+        .unwrap_err();
+        assert!(
+            matches!(err, sqlx::Error::Database(ref e) if e.code().as_deref()==Some("42501"))
+        );
+        tx.rollback().await.unwrap();
         let (mut tx, _) = store.authenticated(&author).await.unwrap();
         assert!(
             sqlx::query(

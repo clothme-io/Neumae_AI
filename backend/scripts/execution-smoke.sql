@@ -91,6 +91,14 @@ SET SESSION AUTHORIZATION neumae_app;
 DO $$
 DECLARE t uuid:='20000000-0000-4000-8000-000000000001'; w uuid:='40000000-0000-4000-8000-000000000001'; key uuid:='50000000-0000-4000-8000-000000000001'; a jsonb; b jsonb; denied boolean:=false;
 BEGIN
+    IF (SELECT service FROM public.neumae_platform_meta)='foundation' THEN
+        PERFORM set_config('neumae.auth_audience','labs',true);
+        BEGIN
+            PERFORM public.neumae_execution_submit(t,w,key,'python-base',500,512,128,0,60);
+            RAISE EXCEPTION 'Lab audience admitted without a provider';
+        EXCEPTION WHEN object_not_in_prerequisite_state THEN NULL; END;
+        PERFORM set_config('neumae.auth_audience','foundation',true);
+    END IF;
     a:=public.neumae_execution_submit(t,w,key,'python-base',500,512,128,0,60);
     b:=public.neumae_execution_submit(t,w,key,'python-base',500,512,128,0,60);
     IF a->>'id' IS DISTINCT FROM b->>'id' OR a->>'state'<>'queued' THEN RAISE EXCEPTION 'idempotency failed'; END IF;
