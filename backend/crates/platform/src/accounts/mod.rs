@@ -8,6 +8,7 @@ mod contributors;
 mod domain;
 mod executions;
 mod http;
+mod lab_artifacts;
 mod lab_records;
 mod models;
 mod oidc;

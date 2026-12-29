@@ -16,7 +16,7 @@ row!(
 );
 
 impl Store {
-    async fn lab_scope(
+    pub(super) async fn lab_scope(
         &self,
         raw: &str,
         scope: Scope,
