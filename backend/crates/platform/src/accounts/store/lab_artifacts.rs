@@ -418,6 +418,42 @@ mod tests {
             labs.lab_artifact_download(&token, scope, id, 0).await,
             Err(Fault::NotFound)
         ));
+        // Repeating revoke is safe and must not change the retention timestamp.
+        let revoked_at: String = {
+            let (mut tx, _) = labs
+                .lab_artifact_scope(&token, scope, id, true)
+                .await
+                .unwrap();
+            let timestamp = sqlx::query_scalar(
+                "SELECT revoked_at::text FROM lab_private_artifacts WHERE id=$1",
+            )
+            .bind(id)
+            .fetch_one(&mut *tx)
+            .await
+            .unwrap();
+            tx.commit().await.unwrap();
+            timestamp
+        };
+        labs.lab_artifact_revoke(&token, scope, id).await.unwrap();
+        let (mut tx, _) = labs
+            .lab_artifact_scope(&token, scope, id, true)
+            .await
+            .unwrap();
+        let repeated: String =
+            sqlx::query_scalar("SELECT revoked_at::text FROM lab_private_artifacts WHERE id=$1")
+                .bind(id)
+                .fetch_one(&mut *tx)
+                .await
+                .unwrap();
+        assert_eq!(revoked_at, repeated);
+        let result = sqlx::query("UPDATE lab_private_artifacts SET state='verified' WHERE id=$1")
+            .bind(id)
+            .execute(&mut *tx)
+            .await;
+        assert!(
+            matches!(result, Err(sqlx::Error::Database(e)) if e.code().as_deref() == Some("42501"))
+        );
+        tx.rollback().await.unwrap();
         let reserved: i64 = sqlx::query_scalar("SELECT reserved_bytes FROM lab_artifact_reservations WHERE dimension='contributor' AND subject=$1")
             .bind(identity).fetch_one(&owner).await.unwrap();
         assert_eq!(reserved, bytes.len() as i64);
