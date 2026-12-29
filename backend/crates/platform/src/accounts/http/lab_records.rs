@@ -73,7 +73,13 @@ async fn content(
 ) -> ApiResult<Json<lab::Content>> {
     Ok(Json(
         a.store
-            .lab_record_content(a.session(&headers)?, (tenant, workspace), &kind, id, version)
+            .lab_record_content(
+                a.session(&headers)?,
+                (tenant, workspace),
+                &kind,
+                id,
+                version,
+            )
             .await?,
     ))
 }

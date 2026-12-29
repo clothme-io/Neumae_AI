@@ -171,7 +171,14 @@ impl Store {
                 .bind(scope.0).bind(scope.1).bind(kind).bind(id).bind(id).bind(&input.source)
                 .bind(&input.content).bind(digest(&input.content)).bind(actor.identity.id)
                 .execute(&mut *tx).await?;
-            audit(&mut tx, actor.identity.id, Some(scope.0), "lab.record.created", Some(id)).await?;
+            audit(
+                &mut tx,
+                actor.identity.id,
+                Some(scope.0),
+                "lab.record.created",
+                Some(id),
+            )
+            .await?;
         }
         tx.commit().await?;
         self.lab_record_detail(raw, scope, kind, id).await
@@ -213,7 +220,14 @@ impl Store {
                 .bind(scope.0).bind(scope.1).bind(kind).bind(id).bind(input.request_id)
                 .bind(latest + 1).bind(&input.source).bind(&input.content).bind(digest(&input.content))
                 .bind(actor.identity.id).execute(&mut *tx).await?;
-            audit(&mut tx, actor.identity.id, Some(scope.0), "lab.record.versioned", Some(id)).await?;
+            audit(
+                &mut tx,
+                actor.identity.id,
+                Some(scope.0),
+                "lab.record.versioned",
+                Some(id),
+            )
+            .await?;
         }
         tx.commit().await?;
         self.lab_record_detail(raw, scope, kind, id).await
@@ -243,7 +257,12 @@ mod tests {
             .login(issuer, &subject, &email, "Lab record fixture", true)
             .await
             .unwrap();
-        let identity = foundation.account(&foundation_token).await.unwrap().identity.id;
+        let identity = foundation
+            .account(&foundation_token)
+            .await
+            .unwrap()
+            .identity
+            .id;
         let labs_token = labs
             .login(issuer, &subject, &email, "Lab record fixture", true)
             .await
@@ -263,19 +282,24 @@ mod tests {
         let scope = labs.complete(&labs_token, onboarding).await.unwrap();
         let scope = (scope.tenant_id, scope.workspace_id);
         assert!(matches!(
-            labs.lab_record_list(&foundation_token, scope, "dataset").await,
+            labs.lab_record_list(&foundation_token, scope, "dataset")
+                .await,
             Err(Fault::Unauthenticated)
         ));
         assert!(matches!(
-            foundation.lab_record_list(&foundation_token, scope, "dataset").await,
+            foundation
+                .lab_record_list(&foundation_token, scope, "dataset")
+                .await,
             Err(Fault::NotFound)
         ));
         assert!(matches!(
-            labs.lab_record_list(&labs_token, scope, "research-note").await,
+            labs.lab_record_list(&labs_token, scope, "research-note")
+                .await,
             Err(Fault::Forbidden)
         ));
         assert!(matches!(
-            labs.lab_record_list(&labs_token, (scope.0, Uuid::new_v4()), "dataset").await,
+            labs.lab_record_list(&labs_token, (scope.0, Uuid::new_v4()), "dataset")
+                .await,
             Err(Fault::Forbidden)
         ));
         let create = lab::Create {
@@ -285,36 +309,57 @@ mod tests {
             content: "a,b\n1,2".into(),
         };
         let id = create.request_id;
-        let first = labs.lab_record_create(&labs_token, scope, "dataset", create.clone())
-            .await.unwrap();
+        let first = labs
+            .lab_record_create(&labs_token, scope, "dataset", create.clone())
+            .await
+            .unwrap();
         assert_eq!(first.summary.latest_version, "1");
         assert_eq!(first.versions[0].sha256, digest(&create.content));
         labs.lab_record_create(&labs_token, scope, "dataset", create.clone())
-            .await.unwrap();
+            .await
+            .unwrap();
         let append = lab::Append {
             request_id: Uuid::new_v4(),
             expected_version: "1".into(),
             source: "Generated test revision".into(),
             content: "a,b\n3,4".into(),
         };
-        let updated = labs.lab_record_append(&labs_token, scope, "dataset", id, append.clone())
-            .await.unwrap();
+        let updated = labs
+            .lab_record_append(&labs_token, scope, "dataset", id, append.clone())
+            .await
+            .unwrap();
         assert_eq!(updated.summary.latest_version, "2");
         labs.lab_record_append(&labs_token, scope, "dataset", id, append.clone())
-            .await.unwrap();
-        let stale = lab::Append { request_id: Uuid::new_v4(), ..append };
+            .await
+            .unwrap();
+        let stale = lab::Append {
+            request_id: Uuid::new_v4(),
+            ..append
+        };
         assert!(matches!(
-            labs.lab_record_append(&labs_token, scope, "dataset", id, stale).await,
+            labs.lab_record_append(&labs_token, scope, "dataset", id, stale)
+                .await,
             Err(Fault::Conflict)
         ));
-        let record = labs.lab_record_content(&labs_token, scope, "dataset", id, id)
-            .await.unwrap();
+        let record = labs
+            .lab_record_content(&labs_token, scope, "dataset", id, id)
+            .await
+            .unwrap();
         assert_eq!(record.content, create.content);
         let other_subject = Uuid::new_v4().to_string();
-        let outsider = labs.login(issuer, &other_subject, &format!("{other_subject}@fixture.invalid"), "Outsider", true)
-            .await.unwrap();
+        let outsider = labs
+            .login(
+                issuer,
+                &other_subject,
+                &format!("{other_subject}@fixture.invalid"),
+                "Outsider",
+                true,
+            )
+            .await
+            .unwrap();
         assert!(matches!(
-            labs.lab_record_content(&outsider, scope, "dataset", id, id).await,
+            labs.lab_record_content(&outsider, scope, "dataset", id, id)
+                .await,
             Err(Fault::NotFound)
         ));
         let outsider_id = labs.account(&outsider).await.unwrap().identity.id;
@@ -324,34 +369,62 @@ mod tests {
             .bind(Uuid::new_v4()).bind(scope.0).bind(outsider_id).execute(&owner).await.unwrap();
         sqlx::query("INSERT INTO account_workspace_memberships(tenant_id,workspace_id,identity_id) VALUES($1,$2,$3)")
             .bind(scope.0).bind(scope.1).bind(outsider_id).execute(&owner).await.unwrap();
-        let viewer = labs.lab_record_list(&outsider, scope, "dataset").await.unwrap();
+        let viewer = labs
+            .lab_record_list(&outsider, scope, "dataset")
+            .await
+            .unwrap();
         assert!(!viewer.can_write);
         assert_eq!(viewer.records.len(), 1);
         assert!(matches!(
-            labs.lab_record_create(&outsider, scope, "dataset", create.clone()).await,
+            labs.lab_record_create(&outsider, scope, "dataset", create.clone())
+                .await,
             Err(Fault::Forbidden)
         ));
         sqlx::query("DELETE FROM account_workspace_memberships WHERE tenant_id=$1 AND workspace_id=$2 AND identity_id=$3")
             .bind(scope.0).bind(scope.1).bind(outsider_id).execute(&owner).await.unwrap();
         assert!(matches!(
-            labs.lab_record_content(&outsider, scope, "dataset", id, id).await,
+            labs.lab_record_content(&outsider, scope, "dataset", id, id)
+                .await,
             Err(Fault::Forbidden)
         ));
-        sqlx::query("UPDATE contributor_profiles SET research_authorized=true WHERE identity_id=$1")
-            .bind(identity).execute(&owner).await.unwrap();
-        assert!(labs.lab_record_list(&labs_token, scope, "research-note").await.unwrap().can_write);
-        sqlx::query("UPDATE contributor_profiles SET research_authorized=false WHERE identity_id=$1")
-            .bind(identity).execute(&owner).await.unwrap();
+        sqlx::query(
+            "UPDATE contributor_profiles SET research_authorized=true WHERE identity_id=$1",
+        )
+        .bind(identity)
+        .execute(&owner)
+        .await
+        .unwrap();
+        assert!(
+            labs.lab_record_list(&labs_token, scope, "research-note")
+                .await
+                .unwrap()
+                .can_write
+        );
+        sqlx::query(
+            "UPDATE contributor_profiles SET research_authorized=false WHERE identity_id=$1",
+        )
+        .bind(identity)
+        .execute(&owner)
+        .await
+        .unwrap();
         assert!(matches!(
-            labs.lab_record_list(&labs_token, scope, "research-note").await,
+            labs.lab_record_list(&labs_token, scope, "research-note")
+                .await,
             Err(Fault::Forbidden)
         ));
         // Even a legitimate Lab session cannot read data without the scoped transaction.
         let (mut tx, _) = labs.authenticated(&labs_token).await.unwrap();
         let count: i64 = sqlx::query_scalar("SELECT count(*) FROM lab_record_versions")
-            .fetch_one(&mut *tx).await.unwrap();
+            .fetch_one(&mut *tx)
+            .await
+            .unwrap();
         assert_eq!(count, 0);
-        assert!(sqlx::query("UPDATE lab_record_versions SET content='tampered'").execute(&mut *tx).await.is_err());
+        assert!(
+            sqlx::query("UPDATE lab_record_versions SET content='tampered'")
+                .execute(&mut *tx)
+                .await
+                .is_err()
+        );
         tx.rollback().await.unwrap();
     }
 }
