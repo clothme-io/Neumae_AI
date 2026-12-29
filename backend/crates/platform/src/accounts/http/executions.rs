@@ -1,6 +1,37 @@
 use super::*;
 use crate::accounts::executions::{ExecutionEvent, ExecutionInput, ExecutionRecord};
 
+// Labs can inspect its own authorized execution history and cancel it.
+// Submission remains disabled until the external execution provider is hardened.
+pub(super) fn labs_routes() -> Router<Accounts> {
+    Router::new()
+        .route(
+            "/api/v1/account/tenants/{tenant}/workspaces/{workspace}/executions",
+            get(list),
+        )
+        .route(
+            "/api/v1/account/tenants/{tenant}/workspaces/{workspace}/executions/{id}",
+            get(detail),
+        )
+        .route(
+            "/api/v1/account/tenants/{tenant}/workspaces/{workspace}/executions/{id}/timeline",
+            get(timeline),
+        )
+        .route(
+            "/api/v1/account/tenants/{tenant}/workspaces/{workspace}/executions/{id}/cancel",
+            post(cancel),
+        )
+        .route("/api/v1/account/runtime/profiles", get(profiles))
+}
+
+async fn profiles(
+    State(a): State<Accounts>,
+    headers: HeaderMap,
+) -> ApiResult<Json<Vec<crate::runtime::Profile>>> {
+    a.store.account(a.session(&headers)?).await?;
+    Ok(Json(crate::runtime::profiles()))
+}
+
 pub(super) fn routes() -> Router<Accounts> {
     Router::new()
         .route(

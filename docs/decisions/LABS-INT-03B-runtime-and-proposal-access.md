@@ -1,0 +1,7 @@
+# LABS-INT-03B — Scoped proposal and execution control-plane integration
+
+The independently authenticated Labs audience may use the existing proposal service, including contributor authorship and separately granted strong-authentication review. The same workflow, immutable revisions, confidential visibility restrictions, reviewer exclusions and independent validation gates remain authoritative. Empirical recommendations for research and implementation remain prohibited until verified evidence exists.
+
+Expose the immutable runtime profile catalog and only the current requester's execution records, event timeline and cancellation via the Labs router. Existing database functions enforce current workspace membership, tenant and requester identity. No execution submission route is registered for Labs, and no sandbox provider, worker, quota grant, GPU resource or Cloud service is activated. Cancel requests are scoped to records owned by the authenticated requester and use the existing fenced cancellation workflow.
+
+The profile catalog describes configured Python, PyTorch, CUDA, Keras and JAX recipes, not a running or installed execution environment. The UI must not advertise available compute or scientific validation. A hardened provider, per-contributor caps, leases, artifact permissions, runtime failure isolation and independently validated evidence are required for the remaining activation gates.

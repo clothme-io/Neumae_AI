@@ -125,6 +125,34 @@ try {
     headers: { cookie: 'neumae-local-foundation-session=' + labCookie.value },
   });
   check(fReplay.status === 401 && lReplay.status === 401, 'Credential replay accepted');
+  stage = 'Lab control-plane boundary';
+  const labHeaders = { cookie: 'neumae-local-labs-session=' + labCookie.value };
+  const profilesPath = '/labs/api/v1/account/runtime/profiles';
+  const profiles = await fetch(api + profilesPath, { headers: labHeaders });
+  check(profiles.status === 200, 'Lab runtime recipe catalog unavailable');
+  check(
+    (await profiles.json()).every((p) => p.execution_enabled === false),
+    'Live execution advertised',
+  );
+  check((await fetch(api + profilesPath)).status === 401, 'Anonymous runtime catalog accepted');
+  const executionsPath =
+    '/labs/api/v1/account/tenants/00000000-0000-4000-8000-000000000001/workspaces/00000000-0000-4000-8000-000000000002/executions';
+  check(
+    (await fetch(api + executionsPath, { method: 'POST', headers: labHeaders })).status === 405,
+    'Lab execution submission enabled',
+  );
+  check(
+    (await fetch(api + executionsPath, { headers: labHeaders })).status === 404,
+    'Foreign workspace execution list accepted',
+  );
+  check(
+    (
+      await fetch(api + '/labs/api/v1/account/proposals', {
+        headers: { cookie: 'neumae-local-labs-session=' + foundationCookie.value },
+      })
+    ).status === 401,
+    'Proposal API accepted Foundation credentials',
+  );
   stage = 'Lab logout and closed registration';
   check(
     (
