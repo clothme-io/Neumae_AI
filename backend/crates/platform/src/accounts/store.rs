@@ -122,6 +122,12 @@ impl Store {
             .execute(&mut *tx)
             .await
             .map_err(|_| "Labs login flow audience migration required")?;
+        // Return no rows: this validates the latest required Foundation schema
+        // using the actual restricted runtime identity, not a migration login.
+        sqlx::query("SELECT revoked_at FROM lab_private_artifacts LIMIT 0")
+            .execute(&mut *tx)
+            .await
+            .map_err(|_| "Labs artifact retention migration required")?;
         tx.commit().await.map_err(|_| "Labs store unavailable")?;
         Ok(store)
     }

@@ -194,7 +194,34 @@ for spec in foundation:3000:18083 cloud:3001:18084; do
 done
 node scripts/oidc-smoke.mjs
 node scripts/lab-oidc-smoke.mjs
+python3 scripts/labs-release-smoke.py --foundation http://127.0.0.1:18083 --cloud http://127.0.0.1:18084
 node scripts/artifact-browser-smoke.mjs
+# OPS-02: restore a real logical backup into a second disposable database.
+# No external database, persistent backup, production object data or Cloud restore.
+restore_db=foundation_restore_ci
+"${compose[@]}" exec -T foundation-db createdb -U neumae_bootstrap "$restore_db"
+"${compose[@]}" exec -T foundation-db pg_dump -U neumae_bootstrap -d foundation -Fc |
+  "${compose[@]}" exec -T foundation-db pg_restore -U neumae_bootstrap -d "$restore_db" --exit-on-error
+snapshot_sql="SELECT concat_ws(':',
+  (SELECT count(*) FROM lab_records),
+  (SELECT count(*) FROM lab_private_artifacts),
+  (SELECT count(*) FROM lab_private_artifacts WHERE state='revoked'),
+  (SELECT coalesce(sum(reserved_bytes),0) FROM lab_artifact_reservations),
+  (SELECT coalesce(sum(reserved_versions),0) FROM lab_artifact_reservations),
+  (SELECT max(version) FROM _sqlx_migrations WHERE success))"
+before_restore=$("${compose[@]}" exec -T foundation-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d foundation -Atc "$snapshot_sql")
+after_restore=$("${compose[@]}" exec -T foundation-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d "$restore_db" -Atc "$snapshot_sql")
+[[ "$before_restore" == "$after_restore" ]]
+# Restored policies still hide all private manifests from unscoped runtime access.
+restored_visible=$("${compose[@]}" exec -T foundation-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d "$restore_db" -Atq -c "SET ROLE neumae_runtime; SELECT count(*) FROM lab_private_artifacts")
+[[ "$restored_visible" == "0" ]]
+if "${compose[@]}" exec -T foundation-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d "$restore_db" -c "SET ROLE neumae_runtime; SELECT reserved_bytes FROM lab_artifact_reservations"; then
+  echo "Restored runtime unexpectedly has reservation-table access" >&2
+  exit 1
+fi
+"${compose[@]}" exec -T foundation-db psql -v ON_ERROR_STOP=1 -U neumae_bootstrap -d "$restore_db" -Atc "SELECT count(*) FROM pg_catalog.pg_trigger WHERE tgname IN ('execution_contributor_cap','lab_artifact_terminal_lifecycle') AND tgenabled='O'" | grep -qx 2
+"${compose[@]}" exec -T foundation-db dropdb -U neumae_bootstrap "$restore_db"
+echo "Disposable Foundation backup and restore gate passed"
 # The runtime login must not be able to mutate platform metadata.
 if "${compose[@]}" exec -T -e PGPASSWORD="$FOUNDATION_APP_PASSWORD" foundation-db psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U neumae_app -d foundation -c "UPDATE neumae_platform_meta SET service='foundation'"; then
   echo "Runtime login unexpectedly has write access" >&2
