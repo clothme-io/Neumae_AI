@@ -439,13 +439,12 @@ mod tests {
             .lab_artifact_scope(&token, scope, id, true)
             .await
             .unwrap();
-        let repeated: String = sqlx::query_scalar(
-            "SELECT revoked_at::text FROM lab_private_artifacts WHERE id=$1",
-        )
-        .bind(id)
-        .fetch_one(&mut *tx)
-        .await
-        .unwrap();
+        let repeated: String =
+            sqlx::query_scalar("SELECT revoked_at::text FROM lab_private_artifacts WHERE id=$1")
+                .bind(id)
+                .fetch_one(&mut *tx)
+                .await
+                .unwrap();
         assert_eq!(revoked_at, repeated);
         let result = sqlx::query("UPDATE lab_private_artifacts SET state='verified' WHERE id=$1")
             .bind(id)
