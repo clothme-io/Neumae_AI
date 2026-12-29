@@ -7,6 +7,7 @@ mod cloud_plans;
 mod cloud_pricing;
 mod contributors;
 mod executions;
+mod lab_artifacts;
 mod lab_records;
 mod models;
 mod proposals;
@@ -223,6 +224,7 @@ pub fn labs_router(accounts: Option<Accounts>) -> Router {
         )
         .merge(contributors::applicant_routes())
         .merge(lab_records::routes())
+        .merge(lab_artifacts::routes())
         .merge(proposals::routes())
         .merge(executions::labs_routes())
         .layer(DefaultBodyLimit::max(16384))

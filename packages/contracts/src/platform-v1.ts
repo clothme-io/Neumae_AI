@@ -941,3 +941,33 @@ export type LabRecordContent = Readonly<{
   version: LabRecordVersion;
   content: string;
 }>;
+
+export type LabPrivateArtifactCreate = Readonly<{
+  kind: 'dataset' | 'checkpoint' | 'research-artifact';
+  title: string;
+  source: string;
+  license_note: string;
+  previous_id?: string;
+  byte_count: string;
+  sha256: string;
+}>;
+
+export type LabPrivateArtifact = Readonly<{
+  id: string;
+  kind: 'dataset' | 'checkpoint' | 'research-artifact';
+  title: string;
+  source: string;
+  license_note: string;
+  previous_id?: string;
+  byte_count: string;
+  sha256: string;
+  state: 'uploading' | 'verifying' | 'verified' | 'failed' | 'revoked';
+  uploaded_bytes: string;
+  next_chunk: string;
+  created_at: string;
+}>;
+
+export type LabPrivateArtifactList = Readonly<{
+  available: boolean;
+  artifacts: ReadonlyArray<LabPrivateArtifact>;
+}>;

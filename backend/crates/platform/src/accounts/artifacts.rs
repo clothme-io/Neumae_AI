@@ -25,6 +25,7 @@ struct S3 {
     endpoint: url::Url,
     host: String,
     bucket: String,
+    prefix: &'static str,
     region: String,
     key: String,
     secret: String,
@@ -55,7 +56,10 @@ fn signature(secret: &str, region: &str, date: &str, canonical: &str) -> (String
     (scope, signature)
 }
 impl S3 {
-    fn from_env() -> Result<Option<Arc<dyn ArtifactStorage>>, String> {
+    fn from_env(
+        env_prefix: &str,
+        prefix: &'static str,
+    ) -> Result<Option<Arc<dyn ArtifactStorage>>, String> {
         let names = [
             "ENDPOINT",
             "BUCKET",
@@ -65,12 +69,12 @@ impl S3 {
         ];
         let values: Vec<_> = names
             .iter()
-            .map(|n| std::env::var(format!("NEUMAE_FOUNDATION_ARTIFACT_{n}")).ok())
+            .map(|n| std::env::var(format!("{env_prefix}{n}")).ok())
             .collect();
         if values.iter().all(Option::is_none) {
             return Ok(None);
         }
-        let invalid = || "Invalid Foundation artifact storage configuration".to_string();
+        let invalid = || "Invalid private artifact storage configuration".to_string();
         let [endpoint, bucket, region, key, secret]: [String; 5] = values
             .into_iter()
             .collect::<Option<Vec<_>>>()
@@ -113,13 +117,14 @@ impl S3 {
             endpoint,
             host,
             bucket,
+            prefix,
             region,
             key,
             secret,
         })))
     }
     fn request(&self, method: &str, id: Uuid, index: u32, body: &[u8]) -> reqwest::RequestBuilder {
-        let path = format!("/{}/foundation-models/{id}/{index}", self.bucket);
+        let path = format!("/{}/{}/{id}/{index}", self.bucket, self.prefix);
         let url = self.endpoint.join(&path).expect("validated path");
         let date = Utc::now().format("%Y%m%dT%H%M%SZ").to_string();
         let hash = checksum(body);
@@ -163,10 +168,13 @@ impl S3 {
 }
 pub fn configured(service: crate::Service) -> Result<Option<Arc<dyn ArtifactStorage>>, String> {
     if service == crate::Service::Foundation {
-        S3::from_env()
+        S3::from_env("NEUMAE_FOUNDATION_ARTIFACT_", "foundation-models")
     } else {
         Ok(None)
     }
+}
+pub fn configured_labs() -> Result<Option<Arc<dyn ArtifactStorage>>, String> {
+    S3::from_env("NEUMAE_LABS_ARTIFACT_", "labs-private")
 }
 #[async_trait::async_trait]
 impl ArtifactStorage for S3 {
@@ -306,6 +314,7 @@ pub mod tests {
             endpoint: url::Url::parse(&format!("http://{host}/")).unwrap(),
             host,
             bucket: "fixture".into(),
+            prefix: "foundation-models",
             region: "us-east-1".into(),
             key: "fixture-key".into(),
             secret: "fixture-secret".into(),

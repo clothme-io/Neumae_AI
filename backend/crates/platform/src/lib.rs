@@ -85,7 +85,9 @@ async fn start(service: Service) -> Result<(), String> {
         }
         if let Some(oidc) = labs_oidc {
             labs_runtime = Some(accounts::Accounts {
-                store: accounts::Store::for_labs(adapter.database.clone()).await?,
+                store: accounts::Store::for_labs(adapter.database.clone())
+                    .await?
+                    .with_artifacts(accounts::artifacts::configured_labs()?),
                 oidc,
                 cache: adapter.cache.clone(),
             });
