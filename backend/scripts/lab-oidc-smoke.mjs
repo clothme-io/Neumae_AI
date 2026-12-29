@@ -153,6 +153,32 @@ try {
     ).status === 401,
     'Proposal API accepted Foundation credentials',
   );
+  stage = 'Private artifact access boundary';
+  const privateArtifactPath = executionsPath.replace(/executions$/, 'private-artifacts');
+  check(
+    (await fetch(api + privateArtifactPath)).status === 401,
+    'Anonymous private artifact listing accepted',
+  );
+  check(
+    (await fetch(api + privateArtifactPath, { headers: labHeaders })).status === 404,
+    'Foreign tenant private artifact list accepted',
+  );
+  check(
+    (
+      await fetch(api + privateArtifactPath, {
+        headers: { cookie: 'neumae-local-labs-session=' + foundationCookie.value },
+      })
+    ).status === 401,
+    'Private artifacts accepted Foundation credentials',
+  );
+  check(
+    (
+      await fetch(api + privateArtifactPath.replace(/^\/labs/, ''), {
+        headers: { cookie: 'neumae-local-foundation-session=' + foundationCookie.value },
+      })
+    ).status === 404,
+    'Foundation router exposed private Lab artifacts',
+  );
   stage = 'Lab logout and closed registration';
   check(
     (

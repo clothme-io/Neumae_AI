@@ -29,6 +29,9 @@ impl Store {
     ) -> Result<ExecutionRecord, Fault> {
         let [cpu, memory, disk, gpu, wall] = input.quantities().ok_or(Fault::Invalid)?;
         let (mut tx, actor) = self.authenticated(raw).await?;
+        if self.audience == Audience::Labs {
+            return Err(Fault::Unavailable);
+        }
         Self::lock_tenant(&mut tx, tenant).await?;
         Self::scope(&mut tx, &actor, tenant).await?;
         let body: String = sqlx::query_scalar(
