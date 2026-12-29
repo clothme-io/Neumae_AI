@@ -291,6 +291,21 @@ mod tests {
             PgPool::connect(&std::env::var("NEUMAE_BE04_TEST_FOUNDATION_MIGRATION_URL").unwrap())
                 .await
                 .unwrap();
+        // On this disposable database only, emulate the previous schema.
+        // Restore the column before asserting the new startup gate.
+        sqlx::query("ALTER TABLE lab_private_artifacts RENAME COLUMN revoked_at TO fixture_old")
+            .execute(&owner)
+            .await
+            .unwrap();
+        let stale = Store::for_labs(pool.clone()).await;
+        sqlx::query("ALTER TABLE lab_private_artifacts RENAME COLUMN fixture_old TO revoked_at")
+            .execute(&owner)
+            .await
+            .unwrap();
+        assert_eq!(
+            stale.err().as_deref(),
+            Some("Labs artifact retention migration required")
+        );
         let labs = Store::for_labs(pool.clone())
             .await
             .unwrap()
