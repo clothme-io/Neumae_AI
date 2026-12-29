@@ -56,6 +56,37 @@ INSERT INTO runtime_control.limits(scope_kind,scope_id,max_jobs,cpu_millis,memor
 ('workspace','40000000-0000-4000-8000-000000000001',1,500,512,128,1),
 ('workspace','40000000-0000-4000-8000-000000000002',1,500,512,128,1);
 
+-- Foundation contributor caps are separately provisioned by the disposable owner.
+-- Tenant/workspace A intentionally has spare capacity: an additional reservation
+-- must still be blocked by its contributor cap. Cloud retains its old limits.
+DO $$ BEGIN
+    IF (SELECT service FROM public.neumae_platform_meta)='foundation' THEN
+        UPDATE runtime_control.limits SET max_jobs=2,cpu_millis=1000,memory_mib=1024,disk_mib=256
+        WHERE scope_id IN ('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001');
+    END IF;
+END $$;
+SET SESSION AUTHORIZATION neumae_app;
+DO $$ BEGIN
+    IF (SELECT service FROM public.neumae_platform_meta)='foundation' THEN
+        BEGIN
+            PERFORM public.neumae_execution_submit('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001',gen_random_uuid(),'python-base',500,512,128,0,60);
+            RAISE EXCEPTION 'ungranted contributor admitted';
+        EXCEPTION WHEN object_not_in_prerequisite_state THEN NULL; END;
+    END IF;
+END $$;
+RESET SESSION AUTHORIZATION;
+DO $$ BEGIN
+    IF (SELECT service FROM public.neumae_platform_meta)='foundation' THEN
+        INSERT INTO runtime_control.contributor_limits(identity_id,max_jobs,cpu_millis,memory_mib,disk_mib,gpu_count) VALUES
+        ('10000000-0000-4000-8000-000000000001',1,500,512,128,1),
+        ('10000000-0000-4000-8000-000000000002',1,500,512,128,1);
+        INSERT INTO public.account_memberships(id,tenant_id,identity_id,role) VALUES
+        (gen_random_uuid(),'20000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001','researcher');
+        INSERT INTO public.account_workspace_memberships(tenant_id,workspace_id,identity_id) VALUES
+        ('20000000-0000-4000-8000-000000000002','40000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001');
+    END IF;
+END $$;
+
 SET SESSION AUTHORIZATION neumae_app;
 DO $$
 DECLARE t uuid:='20000000-0000-4000-8000-000000000001'; w uuid:='40000000-0000-4000-8000-000000000001'; key uuid:='50000000-0000-4000-8000-000000000001'; a jsonb; b jsonb; denied boolean:=false;
@@ -72,8 +103,17 @@ BEGIN
     BEGIN
         PERFORM public.neumae_execution_submit(t,w,gen_random_uuid(),'python-base',250,256,64,0,60);
     EXCEPTION WHEN SQLSTATE 'P0001' THEN denied:=true; END;
-    IF NOT denied THEN RAISE EXCEPTION 'tenant quota overbooked'; END IF;
+    IF NOT denied THEN RAISE EXCEPTION 'tenant or contributor quota overbooked'; END IF;
     IF jsonb_array_length(public.neumae_execution_list(t,w))<>1 THEN RAISE EXCEPTION 'list projection failed'; END IF;
+END $$;
+DO $$ BEGIN
+    IF (SELECT service FROM public.neumae_platform_meta)='foundation' THEN
+        PERFORM set_config('neumae.tenant','20000000-0000-4000-8000-000000000002',true);
+        BEGIN
+            PERFORM public.neumae_execution_submit('20000000-0000-4000-8000-000000000002','40000000-0000-4000-8000-000000000002',gen_random_uuid(),'python-base',500,512,128,0,60);
+            RAISE EXCEPTION 'same contributor bypassed cap via another workspace';
+        EXCEPTION WHEN SQLSTATE 'P0001' THEN NULL; END;
+    END IF;
 END $$;
 SELECT set_config('neumae.actor','10000000-0000-4000-8000-000000000002',true),set_config('neumae.tenant','20000000-0000-4000-8000-000000000002',true);
 DO $$
