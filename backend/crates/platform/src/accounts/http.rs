@@ -223,6 +223,8 @@ pub fn labs_router(accounts: Option<Accounts>) -> Router {
         )
         .merge(contributors::applicant_routes())
         .merge(lab_records::routes())
+        .merge(proposals::routes())
+        .merge(executions::labs_routes())
         .layer(DefaultBodyLimit::max(16384))
         .with_state(accounts)
 }
