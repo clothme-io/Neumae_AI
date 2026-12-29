@@ -43,6 +43,9 @@ cargo test --locked -p neumae-platform real_database_model_release_registry -- -
 NEUMAE_BE04_TEST_FOUNDATION_URL="$NEUMAE_FOUNDATION_DATABASE_URL" \
 NEUMAE_BE04_TEST_FOUNDATION_MIGRATION_URL="$NEUMAE_FOUNDATION_MIGRATION_DATABASE_URL" \
 cargo test --locked -p neumae-platform real_database_proposals -- --ignored
+NEUMAE_BE04_TEST_FOUNDATION_URL="$NEUMAE_FOUNDATION_DATABASE_URL" \
+NEUMAE_BE04_TEST_FOUNDATION_MIGRATION_URL="$NEUMAE_FOUNDATION_MIGRATION_DATABASE_URL" \
+cargo test --locked -p neumae-platform real_database_lab_records -- --ignored
 # Atomic admission, dispatcher leases, independent worker failure, cancellation,
 # quarantine, GPU gate and usage settlement in both physical databases.
 for service in foundation cloud; do

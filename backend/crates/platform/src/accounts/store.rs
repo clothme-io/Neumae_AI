@@ -24,6 +24,7 @@ mod cloud_pricing;
 pub(crate) use cloud_pricing::QuoteAction;
 mod contributors;
 mod executions;
+mod lab_records;
 mod model_artifacts;
 mod models;
 mod proposals;
